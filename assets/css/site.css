@@ -2584,6 +2584,7 @@ html:not([dir="rtl"]) .ow-row>input{text-align:right}
 .ow-pay .dsel{margin-inline-start:auto;min-width:0;max-width:64%}
 .ow-pay .dsel-btn,.ow-pay .dsel.open .dsel-btn{width:auto;min-height:44px;padding:0;gap:10px;background:none;box-shadow:none;border-radius:8px;font-size:14.5px}
 .ow .dsel-list{top:auto;bottom:calc(100% + 6px);max-height:226px}
+.ow .dsel.down .dsel-list{top:calc(100% + 6px);bottom:auto}
 .ow-pay .dsel-list{inset-inline:auto 0;min-width:230px}
 .ow-fine,.ow .consent,.ow .who{margin:5px 0 0;padding:0;background:none;box-shadow:none;font-size:11.5px;line-height:1.7;color:var(--k-dim);text-align:start;order:0}
 .ow-fine:empty{display:none}
@@ -2689,3 +2690,40 @@ html:not([dir="rtl"]) .ow-row>input{text-align:right}
   .ow-acts{grid-template-columns:auto auto;justify-content:start;align-items:center;gap:8px}
 }
 @media (prefers-reduced-motion:reduce){ .ow-bl,.ow-lid.draw path{animation:none} .ow-tl li{animation:none;opacity:1;transform:none} .ow-ring circle,.ow-ring path{animation:none;stroke-dashoffset:0} .ow-tl li.act i::after{animation:none;opacity:0} .olb .ow{transition:none} }
+/* the contact line: a small two-way switch, then WhatsApp behind its dial code or an Instagram handle after its @ */
+.ow-contact{position:relative;gap:10px}
+.ow-seg{flex:none;display:inline-flex;padding:2px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--oh2)}
+.ow-seg button{height:28px;padding:0 11px;border:0;border-radius:999px;background:none;font:inherit;font-size:12.5px;line-height:28px;color:var(--k-dim);cursor:pointer;transition:color .3s,background .3s}
+.ow-seg button[aria-checked="true"]{color:var(--k-light);background:rgba(var(--k-light-rgb),.1)}
+.ow-row>.ow-tel,.ow-row>.ow-at{flex:1;min-width:0;display:flex;align-items:center;gap:8px;direction:ltr;font-size:inherit;color:inherit}
+.ow-tel .dsel{position:static;flex:none}
+.ow-tel .dsel-btn,.ow-tel .dsel.open .dsel-btn{width:auto;height:32px;min-height:32px;padding:0 9px;gap:6px;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px var(--oh2);font:400 14px/1 var(--latin);color:var(--k-light)}
+.ow-tel .dsel.open .dsel-btn{box-shadow:inset 0 0 0 1px rgba(var(--k-horizon-rgb),.6)}
+.ow-tel .dsel-btn .dv{gap:7px}
+.ow-tel .dsel-btn .flag{width:21px;height:14px;font-size:11px}
+.ow-tel .dsel-btn>i{width:6px;height:6px;border-width:1.2px}
+.ow-tel>input,.ow-at>input{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none;outline:0;font:inherit;font-size:16px;color:var(--k-light);text-align:left}
+.ow-tel>input::placeholder,.ow-at>input::placeholder{color:var(--k-dim);opacity:1}
+.ow .ow-tel>input:focus-visible,.ow .ow-at>input:focus-visible{outline:0}
+.ow-at i{font-style:normal;font-size:16px;color:var(--k-dim)}
+.ow-contact .dsel-list{inset-inline:0;max-height:262px}
+[dir="rtl"] .ow-tel .dsel-list{direction:rtl}   /* the number is written left to right; its list of countries reads with the page */   /* the country list spans the line and opens above it */
+.ow-pay,.ow-date{cursor:pointer}
+/* a long list: a search line that stays at its top, the region first, then the world */
+.dsel-list.has-find{padding-top:0}
+.dsel-list li.dsel-find,.dsel-list li.dsel-find:hover{position:sticky;top:0;z-index:1;display:block;margin:0;padding:6px 0 5px;border-radius:0;background:linear-gradient(160deg,rgba(var(--k-white-rgb),.05),rgba(var(--k-white-rgb),0) 60%),var(--k-card)}
+.dsel-q{display:block;box-sizing:border-box;width:100%;margin:0;padding:9px 12px;border:0;border-radius:11px;outline:0;font:inherit;font-size:16px;color:var(--k-light);background:rgba(var(--k-night-rgb),.6);box-shadow:inset 0 0 0 1px rgba(var(--k-white-rgb),.08)}
+.dsel-q:focus{box-shadow:inset 0 0 0 1px rgba(var(--k-horizon-rgb),.5)}
+.ow .dsel-q:focus-visible{outline:0}
+.dsel-q::-webkit-search-cancel-button{display:none}
+.dsel-list li.sep{margin-top:6px;border-top:1px solid rgba(var(--k-white-rgb),.08);border-radius:0 0 11px 11px}
+.dsel-list li>span:not(.flag):not(.dot0){flex:1;min-width:0}
+.dsel-list li>bdi{flex:none;padding-inline-start:12px;font-family:var(--latin);color:var(--k-mist)}
+.dsel .flag.fcode{display:grid;place-items:center;font:500 10px/1 var(--latin);letter-spacing:.04em;color:var(--k-mist)}
+.dsel .flag.femo{width:auto;height:auto;border-radius:0;box-shadow:none;font-size:17px;line-height:1}
+/* one quiet scrollbar for every such list (payment, currency, countries): a thin rounded thread that lights when touched */
+.dsel-list::-webkit-scrollbar{width:12px}
+.dsel-list::-webkit-scrollbar-track{background:transparent;margin-block:10px}
+.dsel-list::-webkit-scrollbar-thumb{border:4px solid transparent;border-radius:999px;background:rgba(var(--k-light-rgb),.24);background-clip:content-box;min-height:36px}
+.dsel-list::-webkit-scrollbar-thumb:hover,.dsel-list::-webkit-scrollbar-thumb:active{background:rgba(var(--k-horizon-rgb),.75);background-clip:content-box}
+@supports not selector(::-webkit-scrollbar){ .dsel-list{scrollbar-width:thin;scrollbar-color:rgba(var(--k-light-rgb),.28) transparent} }

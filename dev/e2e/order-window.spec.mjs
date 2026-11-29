@@ -6,8 +6,9 @@ test("order window: three shots, then the confirmation", async ({ page }) => {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   // the order API is stood in for, so the test writes nothing and needs no account
-  await page.route("**/api/orders", r => r.request().method() === "POST"
-    ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ code: "EB-TEST1" }) }) : r.continue());
+  const sent = [];
+  await page.route("**/api/orders", r => { if (r.request().method() !== "POST") return r.continue();
+    sent.push(r.request().postDataJSON()); r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ code: "EB-TEST1" }) }); });
   await page.goto("/pricing", { waitUntil: "load" });
   await page.locator('[data-list="packages"] .pkg').first().click();
   await expect(page.locator("#olb")).toBeVisible();
@@ -30,6 +31,18 @@ test("order window: three shots, then the confirmation", async ({ page }) => {
   await page.click("#owGo");
   await expect(page.locator("#owGoSend")).toBeVisible();
 
+  // a tap on the payment line's words opens our own list, never the browser's
+  if (await page.locator(".ow-pay").isVisible()) {
+    await page.click("#owPayL");
+    await expect(page.locator(".ow-pay .dsel-list")).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+  // WhatsApp behind its dial code: found by the code, sent without the leading zero
+  await page.click(".ow-tel .dsel-btn");
+  await page.fill(".dsel-q", "20");
+  await page.locator('.ow-tel .dsel-list li[data-v="EG"]').click();
+  await page.fill("#f-wa", "0100 123 4567");
+
   // send: the window answers in place, and the next request starts clean
   await page.evaluate(() => { window.EBAcct = Object.assign(window.EBAcct || {}, { require: cb => cb({ user: { email: "e2e@example.com" } }) }); });
   await page.click("#owGo");
@@ -37,5 +50,6 @@ test("order window: three shots, then the confirmation", async ({ page }) => {
   await expect(page.locator("#owCode b")).toHaveText("EB-TEST1");
   await expect(page.locator("#owTrack")).toHaveAttribute("href", "account#EB-TEST1");
   await expect(page.locator("#f-details")).toHaveValue("");
+  expect(sent[0].contact, "the panel reads this as a WhatsApp number").toBe("+20 1001234567");
   expect(errors, "no script errors").toEqual([]);
 });

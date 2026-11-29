@@ -8,7 +8,7 @@
   }
   function contactLink(c,text){
     c=String(c||'').trim(); var digits=c.replace(/[^0-9]/g,'');
-    if(/@/.test(c) && /\./.test(c.split('@')[1]||'')) return 'mailto:'+c+'?body='+encodeURIComponent(text);
+    if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) return 'mailto:'+c+'?body='+encodeURIComponent(text);   // an address has a name before its @ (an Instagram handle starts with it)
     if(/^\+?[0-9 ()-]{8,}$/.test(c)) return 'https://wa.me/'+digits+'?text='+encodeURIComponent(text);
     var h=c.replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').split(/[/?]/)[0];
     return h? 'https://ig.me/m/'+h : '';

@@ -244,7 +244,7 @@ input:autofill{-webkit-text-fill-color:var(--light);box-shadow:0 0 0 1000px rgba
     var FL=j.fields||{}; [].forEach.call(f.querySelectorAll('[data-f]'),function(l){ var v=FL[l.dataset.f]||'optional', el=l.querySelector('input:not([type=hidden]),textarea');
       l.hidden=v==='hidden'; if(el) el.required=v==='required'; var s=l.querySelector('.lab'); s.innerHTML=s.textContent.replace(/\s*[*·].*$/,'')+(v==='required'?' <i class="req">*</i>':''); });
     var DN=null; try{ DN=new Intl.DisplayNames(['en'],{type:'region'}); }catch(_){}
-    var cn=function(k){ try{ return DN&&DN.of(k)||k; }catch(_){ return k; } }, top=window.EB_DIAL||[], seen={}; top.forEach(function(x){ seen[x[0]]=1; });
+    var cn=function(k){ if(k==='PS') return 'Palestine'; try{ return DN&&DN.of(k)||k; }catch(_){ return k; } }, top=window.EB_DIAL||[], seen={}; top.forEach(function(x){ seen[x[0]]=1; });
     var ALL=top.concat((window.EB_WORLD||[]).filter(function(x){ return !seen[x[0]]; }).sort(function(a,b){ return cn(a[0]).localeCompare(cn(b[0]),'en'); })), DIAL={}; ALL.forEach(function(x){ DIAL[x[0]]=x[1]; });
     var ds=$('#dialSel'); ds._dial=DIAL; ds.innerHTML=ALL.map(function(x,i){ return '<option value="'+x[0]+'"'+(i===top.length?' data-sep="1"':'')+'>'+cn(x[0])+'  <bdi dir="ltr">'+x[1]+'</bdi></option>'; }).join('');
     bsel(ds,function(v){ return window.EB_FLAG2?EB_FLAG2(v):''; },function(v){ return '<bdi dir="ltr">'+DIAL[v]+'</bdi>'; },'Search a country or code');
