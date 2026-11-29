@@ -1,5 +1,6 @@
 import { isAdmin, json, randHex, currentUser, sha256, SITE } from "../../_lib/shared.js";
 import { s3Ready, r2Sign } from "../../_lib/s3.js";
+import { fits } from "../../_lib/sniff.js";
 // Client uploads straight from the browser to R2: the file never passes through this Function (Cloudflare caps a request
 // body at 100 MB and an isolate at 128 MB). This Function only checks who may write where, and signs short-lived links.
 //   POST /api/up { op:"sign", scope:"project"|"brand", project?, category?|kind?, name, type, size }
@@ -70,6 +71,9 @@ export async function onRequestPost({ request, env }){
       await env.R2.resumeMultipartUpload(key, String(d.uploadId)).complete(parts.sort((a, b) => a.partNumber - b.partNumber));
     }
     const obj = await env.R2.head(key); if (!obj) return json({ ok: false, error: "missing" }, 404);
+    // the file went straight to R2, so its bytes are checked here: a file whose start is not what its name says is removed
+    const head = await env.R2.get(key, { range: { offset: 0, length: 64 } }), first = head ? new Uint8Array(await head.arrayBuffer()) : new Uint8Array(0);
+    if (!fits(first, key.split(".").pop())) { await env.R2.delete(key); return json({ ok: false, error: "content" }, 415); }
     return json({ ok: true, file: await record(env, key, obj, who, d) });
   }
   return json({ ok: false }, 400);

@@ -56,4 +56,10 @@ assert.equal((await get("")).status, 404, "a bare link is not enough");
 assert.equal((await call(files.onRequestPost, req("/api/files", "POST", new TextEncoder().encode("x").buffer, bob, { "x-code": code2, "x-filename": "x.txt", "content-type": "text/plain" }))).status, 401, "bob cannot attach to alice's request");
 assert.equal((await call(orders.onRequestGet, req("/api/orders", "GET", null, alice))).status, 401, "a client cannot list the inbox");
 
+// an attachment must be what its type says: a page sent as a photo is refused
+const fake = await call(files.onRequestPost, req("/api/files", "POST", new TextEncoder().encode("<!doctype html><script>alert(1)</script>").buffer, alice, { "x-code": code2, "x-filename": "photo.jpg", "content-type": "image/jpeg" }));
+assert.equal(fake.status, 415); assert.equal(fake.j.error, "content");
+const jpg = await call(files.onRequestPost, req("/api/files", "POST", new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0, 16]).buffer, alice, { "x-code": code2, "x-filename": "photo.jpg", "content-type": "image/jpeg" }));
+assert.equal(jpg.status, 200, "a real photo goes through");
+
 console.log("orders: ok");

@@ -579,14 +579,14 @@
       up:'رفع ملف',none:'لا يوجد شيء بعد.',del:'حذف',copy:'نسخ',copied:'نُسخ',add:'إضافة',name:'الاسم (اختياري)',hex:'الرمز',fname:'اسم الخط',fuse:'الاستخدام (عناوين، نص…)',
       ffiles:'ملفات الخطوط',saved:'حُفظت مكتبة الهوية.',use:'اعتمد مكتبة الهوية في هذه المهمة',useP:'أزل التحديد إن كانت لهذه المهمة ملفات هوية خاصة، وأضفها في الروابط.',
       drop:'اسحب الملفات وأفلتها هنا',dropOr:'أو',pick:'اختر من جهازك',dropCat:'التصنيف',stored:'محفوظ لدى الاستوديو',
-      st:{wait:'في الانتظار',up:'يُرفع',done:'اكتمل',fail:'تعذّر الرفع',type:'نوع غير مدعوم',size:'الحجم أكبر من 5 GB'},retry:'أعد المحاولة'}
+      st:{wait:'في الانتظار',up:'يُرفع',done:'اكتمل',fail:'تعذّر الرفع',type:'نوع غير مدعوم',content:'محتوى الملف لا يطابق نوعه',size:'الحجم أكبر من 5 GB'},retry:'أعد المحاولة'}
     :{h:'Brand library',p:'Your visual identity in one place. The studio applies it to every new task automatically.',seg:{projects:'Projects',brand:'Brand library',reports:'Reports'},
       logos:'Logos',bg:'Logo on a background',clear:'Transparent logo',vector:'Vector files',bgH:'JPG · PNG',clearH:'PNG · SVG',vectorH:'SVG · AI · EPS · PDF',onL:'Preview on light',onD:'Preview on dark',zip:'Download the whole library',opq:'This picture has a background, so it is not transparent:',opqN:'These pictures have a background, so they are not transparent:',move:'Move to «Logo on a background»',keep:'Keep it here',gapBoth:'Add your transparent logo and your colours to the brand library, so the work arrives fully in your identity.',gapClear:'Add your transparent logo to the brand library, so the work arrives fully in your identity.',gapColors:'Add your brand colours to the library, so the work arrives fully in your identity.',gapGo:'Open the brand library',gapX:'Hide',colors:'Approved colours',fonts:'Approved fonts',style:'Style and music',
       styleL:'Visual style',styleP:'e.g. calm and premium, close-ups, warm tones',musicL:'Music',musicP:'e.g. quiet piano, no vocals',
       up:'Upload a file',none:'Nothing yet.',del:'Delete',copy:'Copy',copied:'Copied',add:'Add',name:'Name (optional)',hex:'Code',fname:'Font name',fuse:'Use (headings, body…)',
       ffiles:'Font files',saved:'Brand library saved.',use:'Use the brand library for this task',useP:'Untick it if this task has its own brand files, and add them under links.',
       drop:'Drag and drop files here',dropOr:'or',pick:'choose from your device',dropCat:'Category',stored:'Kept by the studio',
-      st:{wait:'Waiting',up:'Uploading',done:'Done',fail:'Upload failed',type:'File type not supported',size:'Larger than 5 GB'},retry:'Try again'};
+      st:{wait:'Waiting',up:'Uploading',done:'Done',fail:'Upload failed',type:'File type not supported',content:'The file’s content does not match its type',size:'Larger than 5 GB'},retry:'Try again'};
   // dropping files only where a mouse can drag them (a laptop or desktop)
   var CANDROP=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
   function isUp(u){ return /\/api\/up\//.test(u||''); }
@@ -602,7 +602,7 @@
   function sendFiles(files,meta,list,after){ var q=[], bad=[], okN=0;
     [].forEach.call(files,function(f){ var why=!UPEXT.test(f.name)?BR.st.type:f.size>5*1024*1024*1024?BR.st.size:''; if(why){ upRow(list,f).fail(why); bad.push(f.name+' ('+why+')'); } else q.push(f); });
     var step=function(){ var f=q.shift(); if(!f){ if(okN){ after(); if(bad.length) setTimeout(function(){ toast(BR.st.fail+': '+bad.join('، ')); },700); } return; } var row=upRow(list,f);
-      upload(f,typeof meta==='function'?meta():meta,row.set).then(function(){ okN++; row.done(); step(); },function(){ row.fail(BR.st.fail); bad.push(f.name); step(); }); };
+      upload(f,typeof meta==='function'?meta():meta,row.set).then(function(){ okN++; row.done(); step(); },function(e){ var c=e&&e.error==='content'; row.fail(c?BR.st.content:BR.st.fail); bad.push(f.name+(c?' ('+BR.st.content+')':'')); step(); }); };
     step(); }
   function dropZone(){ return '<div class="wdrop form" tabindex="0" role="button" aria-label="'+(CANDROP?BR.drop:BR.pick)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>'+
     '<p><b class="wd-d">'+BR.drop+'</b> <span class="muted wd-d">'+BR.dropOr+'</span> <u>'+BR.pick+'</u></p><label class="wdrop-c">'+BR.dropCat+' <select>'+['raw','brand','reference','document'].map(function(c){ return '<option value="'+c+'">'+T.fl.cats[c]+'</option>'; }).join('')+'</select></label>'+

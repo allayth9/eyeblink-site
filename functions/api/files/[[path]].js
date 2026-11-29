@@ -1,4 +1,5 @@
 import { isAdmin, json, cookie, randHex, currentUser, limited } from "../../_lib/shared.js";
+import { fits } from "../../_lib/sniff.js";
 // POST /api/files — upload one file into an order's conversation: raw body + headers x-code (EB-XXXXX) and x-filename.
 //                   Allowed for the signed-in client who owns the order, or the admin. Max 20 MB.
 // GET  /api/files/<key> — the file, only for the client who owns the request it belongs to, or the studio (admin cookie). Supports byte ranges for video.
@@ -46,6 +47,7 @@ export async function onRequestPost({ request, env }) {
   const buf = await request.arrayBuffer();
   if (!buf.byteLength) return json({ ok: false }, 400);
   if (buf.byteLength > 20 * 1024 * 1024) return json({ ok: false, error: "size" }, 413);
+  if (!fits(new Uint8Array(buf, 0, Math.min(64, buf.byteLength)), type)) return json({ ok: false, error: "content" }, 415);   // the bytes must be what the type says
   let raw = request.headers.get("x-filename") || "file"; try { raw = decodeURIComponent(raw); } catch {}
   const safe = raw.toLowerCase().replace(/[^a-z0-9.\-_]/g, "-").replace(/-+/g, "-").slice(-50) || "file";
   const key = randHex(12) + "-" + safe.replace(/^[^a-z0-9]+/, "");

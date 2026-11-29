@@ -1,4 +1,5 @@
 import { isAdmin, json } from "../../_lib/shared.js";
+import { fits } from "../../_lib/sniff.js";
 // GET  /api/media/<key> — public: serves an uploaded preview video, image or logo. Answers byte ranges
 //                         (Safari and iPhones only play a video that can be fetched in parts).
 // POST /api/media        — admin: upload a file (raw body, header x-filename); max 24 MB
@@ -24,6 +25,7 @@ export async function onRequestPost({ request, env }) {
   if (!/^(video\/(mp4|webm)|image\/(jpeg|png|webp|gif|avif|svg\+xml))$/.test(type)) return json({ ok: false, error: "only mp4/webm video or images" }, 415);
   const buf = await request.arrayBuffer();
   if (buf.byteLength > 24 * 1024 * 1024) return json({ ok: false, error: "max 24 MB" }, 413);
+  if (!fits(new Uint8Array(buf, 0, Math.min(64, buf.byteLength)), type)) return json({ ok: false, error: "the file is not a " + type }, 415);
   const name = (request.headers.get("x-filename") || "file").toLowerCase().replace(/[^a-z0-9.\-_]/g, "-").slice(-60);
   const key = Date.now().toString(36) + "-" + name;
   await env.EB.put("media:" + key, buf, { metadata: { type, size: buf.byteLength } });
