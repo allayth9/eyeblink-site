@@ -6,14 +6,14 @@
   var BASE=document.body.getAttribute('data-base')||'';
   var SVC_ID=document.body.getAttribute('data-service')||'';
   var UI={
-    ar:{cMail:'للمشاريع والاستفسارات',cIg:'للرسائل السريعة',cWhere:'نعمل عن بُعد',cWhereS:'مع عملاء الخليج والمنطقة العربية',cReply:'خلال 24 ساعة',cReplyS:'في أيام العمل',feeClient:'رسوم التحويل لدى جهة الدفع على العميل، ونوضّح قيمتها قبل الدفع',feeStudio:'نتحمّل رسوم التحويل عنك، فتدفع مبلغ الفاتورة فقط',refund:'سياسة الاسترجاع',details:'التفاصيل',choose:'اطلب',choosePkg:'اطلب الباقة',chosen:'✓ تم الاختيار',save:'وفّر',month:'PACKAGE',signedAs:'سيصل الطلب إلى حسابك: ',needAcct:'بعد الضغط على «أرسل الطلب» تسجّل دخولك بالبريد الإلكتروني أو Google، لتتابع طلبك وتتواصل معنا من حسابك.',goAcct:'افتح حسابي',ask:'السعر حسب الطلب',chooseQuote:'اطلب عرض سعر',from:'يبدأ من',featured:'الأكثر طلباً',watch:'شاهد: ',all:'الكل',
+    ar:{cMail:'للمشاريع والاستفسارات',cIg:'للرسائل السريعة',cWhere:'نعمل عن بُعد',cWhereS:'مع عملاء الخليج والمنطقة العربية',cReply:'خلال 24 ساعة',cReplyS:'في أيام العمل',feeClient:'رسوم التحويل لدى جهة الدفع على العميل، ونوضّح قيمتها قبل الدفع',feeStudio:'نتحمّل رسوم التحويل عنك، فتدفع مبلغ الفاتورة فقط',refund:'سياسة الاسترجاع',details:'التفاصيل',choose:'اطلب',choosePkg:'اطلب الباقة',chosen:'✓ تم الاختيار',save:'وفّر',month:'PACKAGE',signedAs:'سيصل الطلب إلى حسابك: ',needAcct:'عند الإرسال تسجّل دخولك لتتابع طلبك من حسابك',goAcct:'افتح حسابي',ask:'السعر حسب الطلب',chooseQuote:'اطلب عرض سعر',from:'يبدأ من',featured:'الأكثر طلباً',watch:'شاهد: ',all:'الكل',
         svc:{editing:'مونتاج',motion:'موشن غرافيك',social:'سوشال ميديا',films:'أفلام'},total:'المجموع التقديري',quote:'حسب المتطلبات',
-        sending:'جارٍ الإرسال…',sent:'وصل طلبك',sentP:'رقم طلبك أدناه. سنراجع التفاصيل ونرد عليك خلال 24 ساعة بخطة واضحة.',
+        sending:'جارٍ الإرسال…',sent:'وصلنا طلبك',gotStep:'استلمنا طلبك',now:'الآن',stepOf:'الخطوة {n} من 3',notSet:'لم تُحدَّد',later:'يُحدَّد لاحقاً',copiedNo:'نُسخ رقم الطلب',
         offline:'جهّزنا طلبك',offlineP:'نسخنا تفاصيل الطلب. أرسلها لنا على إنستغرام وسنرد عليك بخطة واضحة.',copy:'نسخ التفاصيل',copied:'تم النسخ',openIG:'افتح إنستغرام',
         pickFirst:'اختر خدمة أولاً',reel:'الشوريل',watchReel:'شاهد الشوريل',brief:'البريف',challenge:'التحدي',idea:'الفكرة',execution:'التنفيذ',result:'النتيجة',wa:'راسلنا على واتساب',draft:'أنت تشاهد مسودة من لوحة التحكم.',exit:'إلغاء المعاينة',pkg:'الباقة',addons:'الإضافات',none:'بدون',qty:'عدد الفيديوهات',platform:'المنصة',payPref:'طريقة الدفع المفضّلة',any:'نحدّدها لاحقاً',next:'ماذا يحدث بعد الإرسال؟',email:'البريد',ig:'إنستغرام',orderT:'طلبك'},
-    en:{cMail:'For projects and questions',cIg:'For quick messages',cWhere:'Working remotely',cWhereS:'With clients across the Gulf and the Arab region',cReply:'Within 24 hours',cReplyS:'On working days',feeClient:'Transfer fees charged by the payment provider are paid by the client, and we state them before you pay',feeStudio:'We cover the transfer fees, so you pay only the invoice amount',refund:'Refund policy',details:'Details',choose:'Order',choosePkg:'Order the package',chosen:'✓ Selected',save:'Save',month:'PACKAGE',signedAs:'This request goes to your account: ',needAcct:'After you press “Send request” you sign in with email or Google, so you can track the request and talk to us from your account.',goAcct:'Open my account',ask:'Priced on request',chooseQuote:'Request a quote',from:'From',featured:'Most requested',watch:'Watch: ',all:'All',
+    en:{cMail:'For projects and questions',cIg:'For quick messages',cWhere:'Working remotely',cWhereS:'With clients across the Gulf and the Arab region',cReply:'Within 24 hours',cReplyS:'On working days',feeClient:'Transfer fees charged by the payment provider are paid by the client, and we state them before you pay',feeStudio:'We cover the transfer fees, so you pay only the invoice amount',refund:'Refund policy',details:'Details',choose:'Order',choosePkg:'Order the package',chosen:'✓ Selected',save:'Save',month:'PACKAGE',signedAs:'This request goes to your account: ',needAcct:'When you send, you sign in to track the request from your account',goAcct:'Open my account',ask:'Priced on request',chooseQuote:'Request a quote',from:'From',featured:'Most requested',watch:'Watch: ',all:'All',
         svc:{editing:'Editing',motion:'Motion',social:'Social',films:'Films'},total:'Estimated total',quote:'Based on brief',
-        sending:'Sending…',sent:'Request received',sentP:'Your request number is below. We will review the details and reply within 24 hours with a clear plan.',
+        sending:'Sending…',sent:'We have your request',gotStep:'Request received',now:'Now',stepOf:'Step {n} of 3',notSet:'Not set',later:'To be agreed',copiedNo:'Request number copied',
         offline:'Your request is ready',offlineP:'We copied your request details. Send them to us on Instagram and we will reply with a clear plan.',copy:'Copy details',copied:'Copied',openIG:'Open Instagram',
         pickFirst:'Choose a service first',reel:'Showreel',watchReel:'Watch the showreel',brief:'Brief',challenge:'Challenge',idea:'Idea',execution:'Execution',result:'Result',wa:'Message us on WhatsApp',draft:'You are viewing a draft from the admin panel.',exit:'Exit preview',pkg:'Package',addons:'Add-ons',none:'None',qty:'Number of videos',platform:'Platform',payPref:'Preferred payment',any:'Decide later',next:'What happens after you send?',email:'Email',ig:'Instagram',orderT:'Your request'}
   }[lang];
@@ -687,36 +687,46 @@
   function closeLB(){ if(lb.hidden||lb._closing) return; lb._closing=1; [].forEach.call(lb.querySelectorAll('.lb-view'),function(v){ v.remove(); }); fadeAudio(null,0,300,0); lb.classList.remove('show'); if(CP.on) setTimeout(check,800);
     setTimeout(function(){ waves(false); lb.hidden=true; lb._closing=0; lbFrame.innerHTML=''; lbFrame._warm=''; lbFrame._go=0; clearTimeout(lbFrame._fb); document.body.style.overflow=''; root.classList.remove('modal-open'); if(lastFocus) lastFocus.focus(); },340); }
 
-  /* ---------------- order: a popup like the player, same waves ---------------- */
-  var selected=null, qty=1, olb=null;
+  /* ---------------- order: three shots in a window (what, the idea, review), each cut on a blink; then the road ahead ---------------- */
+  var selected=null, qty=1, olb=null, ostep=0;
   function item(){ var P=C.packages||{}; return (P.items||[]).filter(function(x){return x.id===selected})[0]; }
   function isPack(p){ return p&&(p.kind==='package'||(!p.kind&&/month|package|شهر/i.test(JSON.stringify(p.unit||'')))); }
+  function oid(id){ return document.getElementById(id); }
+  function oall(sel,fn){ [].forEach.call(document.querySelectorAll('#order '+sel),fn); }
+  // the same blink the date wheel gives a changed value
+  function oblink(el){ el.classList.remove('ow-bl'); void el.offsetWidth; el.classList.add('ow-bl'); }
+  var OCK='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4l2.7 2.7L10 3.6"/></svg>';
   function setupOrder(){
-    var box=document.getElementById('order'); if(!box) return;
-    olb=document.getElementById('olb');
+    var box=oid('order'); if(!box) return;
+    olb=oid('olb');
     var P=C.packages||{}, cur=P.currency||'$', O=C.order||{};
-    var addonsEl=document.getElementById('addons');
+    var addonsEl=oid('addons');
     addonsEl.innerHTML=(P.addons||[]).map(function(a){ var pr=a.type==='percent'? '+'+a.price+'%' : '+'+money(cur,a.price);
-      return '<li><label><input type="checkbox" value="'+esc(a.id)+'"> <span>'+esc(L(a.name))+'</span><b>'+esc(pr)+'</b></label></li>'}).join('');
-    document.getElementById('payNote').textContent=L(P.payment)||'';
-    document.getElementById('priceNote').textContent=L(P.note)||'';
-    var pl=document.getElementById('platforms'), plist=O.platforms||['Instagram','TikTok','YouTube','Snapchat','Facebook'];
-    if(pl){ pl.hidden=O.askPlatform===false||!plist.length; pl.querySelector('.opts').innerHTML=plist.map(function(x){ var k=bkey(x); return '<label class="pchip" title="'+esc(x)+'"><input type="checkbox" name="platform" value="'+esc(x)+'" aria-label="'+esc(x)+'">'+(k?brand(k):'<i class="bt ini">'+esc(String(x).slice(0,1))+'</i>')+'<span>'+esc(x)+'</span></label>'; }).join(''); }
-    var pp=document.getElementById('f-pay'); if(pp){ var ms=((C.payments&&C.payments.methods)||[]).filter(function(x){return x.enabled!==false});
-      pp.closest('label').hidden=O.askPay===false||!ms.length; pp.innerHTML='<option value="">'+esc(UI.any)+'</option>'+ms.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'}).join(''); dsel(pp,function(v){ var m=ms.filter(function(x){return x.id===v})[0]; return m? payIcon(m) : ''; }); }
+      return '<li><label><input type="checkbox" value="'+esc(a.id)+'"><i class="ow-ck">'+OCK+'</i><span>'+esc(L(a.name))+'</span><b>'+esc(pr)+'</b></label></li>'}).join('');
+    oid('owAdw').hidden=!(P.addons||[]).length;
+    oid('payNote').textContent=L(P.payment)||'';
+    oid('priceNote').textContent=L(P.note)||'';
+    var pl=oid('platforms'), plist=O.platforms||['Instagram','TikTok','YouTube','Snapchat','Facebook'];
+    pl.hidden=O.askPlatform===false||!plist.length;
+    pl.querySelector('.opts').innerHTML=plist.map(function(x){ return '<label class="ow-chip"><input type="checkbox" name="platform" value="'+esc(x)+'"><span>'+esc(x)+'</span></label>'; }).join('');
+    var pp=oid('f-pay'), ms=((C.payments&&C.payments.methods)||[]).filter(function(x){return x.enabled!==false});
+    pp.closest('label').hidden=O.askPay===false||!ms.length; pp.innerHTML='<option value="">'+esc(UI.any)+'</option>'+ms.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'}).join(''); dsel(pp,function(v){ var m=ms.filter(function(x){return x.id===v})[0]; return m? payIcon(m) : ''; });
     var OT=O.text||{};
     [].forEach.call(document.querySelectorAll('#olb [data-ot]'),function(el){ if(el.dataset.def==null) el.dataset.def=el.textContent; var v=L(OT[el.dataset.ot]); el.textContent=v||el.dataset.def; });
     [].forEach.call(document.querySelectorAll('#olb [data-otp]'),function(el){ if(el.dataset.def==null) el.dataset.def=el.placeholder; var v=L(OT[el.dataset.otp]); el.placeholder=v||el.dataset.def; });
-    ['link','deadline','contact'].forEach(function(k){ var f=document.getElementById('f-'+k); if(f) f.closest('label').hidden=O['ask_'+k]===false; });
-    var r2=document.getElementById('f-link'); if(r2){ [].forEach.call(document.querySelectorAll('#orderForm .row2'),function(r){ r.hidden=[].every.call(r.children,function(c){return c.hidden}); }); }
-    var nx=document.getElementById('oNext'), steps=L(O.next)||[];
-    if(nx){ nx.innerHTML=steps.map(function(s,i){ return '<li><i>'+(i+1)+'</i><span>'+esc(s)+'</span></li>'; }).join(''); nx.closest('.onext').hidden=!steps.length; }
+    ['link','deadline','contact'].forEach(function(k){ oid('f-'+k).closest('label').hidden=O['ask_'+k]===false; });
+    var noD=O.ask_deadline===false, wl=oid('owRWhenL'); oid('owRWhenRow').hidden=pl.hidden&&noD; wl.textContent=wl.dataset[pl.hidden?'date':noD?'plat':'both'];
     [].forEach.call(document.querySelectorAll('[data-list="packages"] .pkg'),function(b){ b.addEventListener('click',function(){ pick(b.dataset.id,true); }); });
     addonsEl.onchange=calc;
     if(!box._q){ box._q=1;
-      box.addEventListener('click',function(e){ var q=e.target.closest('[data-q]'); if(!q) return; qty=Math.max(1,Math.min(50,qty+(+q.dataset.q))); calc(); });
-      document.getElementById('olbClose').addEventListener('click',closeOrder);
-      olb.addEventListener('click',function(e){ if(e.target===olb||e.target.classList.contains('oscroll')) closeOrder(); });
+      box.addEventListener('click',function(e){ var t=e.target, q=t.closest('[data-q]');
+        if(q){ qty=Math.max(1,Math.min(50,qty+(+q.dataset.q))); calc(); }
+        else if(t.closest('#owBack')) goStep(ostep-1);
+        else if(t.closest('#owHome')) closeOrder();
+        else if(t.closest('#owCode')){ try{ navigator.clipboard.writeText(oid('owCode').querySelector('b').textContent).then(function(){ toast(UI.copiedNo); },function(){}); }catch(_){} } });
+      box.addEventListener('input',function(e){ var t=e.target; if(t.id!=='f-details') return; oid('owIdea').classList.remove('bad'); t.style.height=''; if(t.scrollHeight>t.clientHeight+2) t.style.height=Math.min(t.scrollHeight,170)+'px'; });   // grows only when the words need it
+      oid('olbClose').addEventListener('click',closeOrder);
+      olb.addEventListener('click',function(e){ if(e.target===olb) closeOrder(); });
       addEventListener('keydown',function(e){ if(e.key==='Escape'&&olb&&!olb.hidden) closeOrder(); }); }
     var want=(location.hash||'').slice(1);
     if(want && (P.items||[]).some(function(p){return p.id===want}) && !selected) pick(want,true); else calc();
@@ -726,18 +736,16 @@
     if(selected!==id){ qty=1; }
     selected=id;
     [].forEach.call(document.querySelectorAll('[data-list="packages"] .pkg'),function(b){ var on=b.dataset.id===id; b.setAttribute('aria-pressed',on); var pk=b.querySelector('.pick'); if(pk) pk.textContent=on?UI.chosen:(b.classList.contains('wide')?UI.choosePkg:UI.choose); });
-    var p=item(), P=C.packages||{}, cur=P.currency||'$'; curPicker(document.querySelector('.olb .curhost'));
+    var p=item(), P=C.packages||{}, cur=P.currency||'$'; [].forEach.call(document.querySelectorAll('.olb .curhost'),function(h){ curPicker(h); });
     if(p){
-      document.getElementById('selName').textContent=L(p.name);
-      document.getElementById('selDesc').textContent=L(p.desc)||'';
-      document.getElementById('selKind').textContent=isPack(p)?'PACKAGE':((C.services||[]).filter(function(s){return s.id===p.service})[0]||{}).label||'SERVICE';
-      var pm=pmode(p); document.getElementById('selPrice').innerHTML=pm==='quote'? esc(L(p.priceText)||UI.quote) : (pm==='from'?'<small class="pfrom">'+esc(UI.from)+'</small> ':'')+'<bdi>'+esc(money(cur,p.price))+'</bdi>'+(+p.oldPrice>+p.price?' <s><bdi>'+esc(money(cur,p.oldPrice))+'</bdi></s>':'');
-      document.getElementById('selUnit').textContent=L(p.unit)||'';
-      document.getElementById('selFeats').innerHTML=(L(p.features)||[]).map(function(f){return '<li>'+esc(f)+'</li>'}).join('');
-      document.getElementById('qtyRow').hidden=isPack(p)||pm==='quote'||(C.order||{}).askQty===false;
+      var sel={name:L(p.name), desc:L(p.desc)||'', kind:isPack(p)?'PACKAGE':((C.services||[]).filter(function(s){return s.id===p.service})[0]||{}).label||'SERVICE'};
+      oall('[data-sel]',function(e){ e.textContent=sel[e.dataset.sel]; }); oid('selName').textContent=sel.name;
+      var pm=pmode(p); oid('selPrice').innerHTML=pm==='quote'? esc(L(p.priceText)||UI.quote) : (pm==='from'?'<small class="pfrom">'+esc(UI.from)+'</small> ':'')+'<bdi>'+esc(money(cur,p.price))+'</bdi>'+(+p.oldPrice>+p.price?' <s><bdi>'+esc(money(cur,p.oldPrice))+'</bdi></s>':'');
+      oid('selUnit').textContent=L(p.unit)||'';
+      oid('qtyRow').hidden=isPack(p)||pm==='quote'||(C.order||{}).askQty===false;
     }
     calc();
-    var done=document.getElementById('orderDone'); if(done&&!done.hidden){ done.hidden=true; document.getElementById('order').hidden=false; }
+    if(!oid('orderDone').hidden) showForm();
     if(open) openOrder();
   }
   // a dark liquid-glass dropdown in place of the browser's grey one (the real <select> stays for the form)
@@ -756,74 +764,103 @@
     }
     w._draw();
   }
-  function openOrder(){ if(!olb||(C.settings||{}).ordersOpen===false) return; lastFocus=document.activeElement; olb.hidden=false; olb._closing=0; void olb.offsetWidth;
+  // one shot at a time: the steps close like an eye, change, and open
+  function goStep(n,now){ n=Math.max(0,Math.min(2,n)); var st=oid('owSteps'), secs=st.children, pr=oid('owProg');
+    var swap=function(){ ostep=n; [].forEach.call(secs,function(s,i){ s.hidden=i!==n; });
+      [].forEach.call(pr.children,function(b,i){ b.classList.toggle('on',i<=n); }); pr.setAttribute('aria-label',UI.stepOf.replace('{n}',n+1));
+      oid('owBack').hidden=!n; oid('owGoNext').hidden=n===2; oid('owGoSend').hidden=n!==2;
+      if(n===2) recap(); secs[n].scrollTop=0;
+      if(!now){ var f=(n===1&&innerWidth>860)?oid('f-details'):secs[n].querySelector('h3'); if(f) f.focus({preventScroll:true}); } };
+    if(now||matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+    oblink(st); setTimeout(swap,150); }
+  // the phone's «back» takes one shot back before it closes the window
+  window.EBOrderBack=function(){ if(!olb||olb.hidden||!ostep||!oid('orderDone').hidden) return false; goStep(ostep-1); return true; };
+  // the review shot repeats the brief, so the whole request is read on one screen
+  function recap(){ var f=oid('orderForm'), E=f.elements, m=/^(\d{4})-(\d\d)-(\d\d)/.exec(E.deadline.value||'');
+    var set=function(id,v,empty){ var e=oid(id); e.textContent=v||empty; e.classList.toggle('ph',!v); };
+    set('owRIdea',E.details.value.trim().replace(/\s+/g,' '),'—');
+    var pv=[].map.call(f.querySelectorAll('input[name=platform]:checked'),function(i){return i.value}).join(AR?'، ':', '), dv=m?new Intl.DateTimeFormat(AR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long'}).format(new Date(+m[1],m[2]-1,+m[3])):'', parts=[];
+    if(!oid('platforms').hidden) parts.push(pv||UI.notSet); if(!E.deadline.closest('label').hidden) parts.push(dv||UI.later);
+    var w=oid('owRWhen'); w.innerHTML=parts.map(function(x){ return '<bdi>'+esc(x)+'</bdi>'; }).join(' · '); w.classList.toggle('ph',!pv&&!dv); }
+  function openOrder(){ if(!olb||(C.settings||{}).ordersOpen===false) return; lastFocus=document.activeElement; goStep(0,true); olb.hidden=false; olb._closing=0; void olb.offsetWidth;
     requestAnimationFrame(function(){ olb.classList.add('show'); }); document.body.style.overflow='hidden'; root.classList.add('modal-open');
-    waves(true,olb,olb.querySelector('.owc')); var sc=olb.querySelector('.oscroll'); if(sc) sc.scrollTop=0;
-    setTimeout(function(){ var f=document.getElementById('f-details'); if(f&&innerWidth>860) f.focus({preventScroll:true}); else document.getElementById('olbClose').focus(); },500);
+    waves(true,olb,olb.querySelector('.owc'));
+    setTimeout(function(){ var h=oid(oid('orderDone').hidden?'selName':'owDoneT'); if(h) h.focus({preventScroll:true}); },500);
     try{ history.replaceState(null,'','#'+selected); }catch(_){} }
   function closeOrder(){ if(!olb||olb.hidden||olb._closing) return; olb._closing=1; olb.classList.remove('show');
     setTimeout(function(){ waves(false,olb); olb.hidden=true; olb._closing=0; document.body.style.overflow=''; root.classList.remove('modal-open'); if(lastFocus) lastFocus.focus(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(_){} },340); }
+  // the estimate, itemised: the service, each fixed add-on, then each percentage on what came before it
   function calc(){
-    var P=C.packages||{}, cur=P.currency||'$', p=item();
-    var t=document.getElementById('total'), qo=document.getElementById('qty'); if(qo) qo.textContent=qty;
-    if(!p){ t.textContent='—'; return; }
-    // «from»: the word sits before the number (an attribute, so the total sent with the order stays a plain amount)
-    if(pmode(p)==='from') t.setAttribute('data-pre',UI.from); else t.removeAttribute('data-pre');
-    if(pmode(p)==='quote'){ t.textContent=UI.quote; return; }
-    var base=+p.price*(isPack(p)?1:qty), fixed=0, pct=0;
-    [].forEach.call(document.querySelectorAll('#addons input:checked'),function(i){ var a=(P.addons||[]).filter(function(x){return x.id===i.value})[0]; if(!a)return; if(a.type==='percent') pct+=+a.price; else fixed+=+a.price; });
-    var sum=Math.round((base+fixed)*(1+pct/100));
-    if(t.textContent!==money(cur,sum)){ t.textContent=money(cur,sum); t.classList.remove('tick'); void t.offsetWidth; t.classList.add('tick'); }
+    var P=C.packages||{}, cur=P.currency||'$', p=item(), qo=oid('qty');
+    if(qo&&qo.textContent!==String(qty)){ qo.textContent=qty; oblink(qo); }
+    if(!p){ ototal('—'); return; }
+    var pm=pmode(p), q=isPack(p)?1:qty, base=pm==='quote'?0:+p.price*q, fixed=0, pct=0;
+    var lines=[[L(p.name)+(q>1&&pm!=='quote'?' × '+q:''), pm==='quote'?UI.quote:money(cur,base)]];
+    var on=[].map.call(document.querySelectorAll('#addons input:checked'),function(i){ return (P.addons||[]).filter(function(x){return x.id===i.value})[0]; }).filter(Boolean);
+    on.forEach(function(a){ if(a.type!=='percent'){ fixed+=+a.price; lines.push([L(a.name),(pm==='quote'?'+':'')+money(cur,a.price)]); } });
+    on.forEach(function(a){ if(a.type==='percent'){ pct+=+a.price; lines.push([L(a.name),pm==='quote'?'+'+a.price+'%':money(cur,Math.round((base+fixed)*a.price/100))]); } });
+    var qh=lines.map(function(l){ return '<div><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></div>'; }).join('');
+    oall('[data-quote]',function(e){ if(e.innerHTML!==qh) e.innerHTML=qh; });
+    // «from»: the word sits beside the number (an attribute, so the total sent with the order stays a plain amount)
+    oall('[data-total]',function(e){ if(pm==='from') e.setAttribute('data-pre',UI.from); else e.removeAttribute('data-pre'); e.classList.toggle('w',pm==='quote'); });
+    ototal(pm==='quote'?UI.quote:money(cur,Math.round((base+fixed)*(1+pct/100))));
   }
+  function ototal(v){ oall('[data-total]',function(e){ if(e.textContent===v) return; e.textContent=v; oblink(e);
+    var l=e.parentNode.querySelector('.ow-lid'); if(l){ l.classList.remove('draw'); void l.getBoundingClientRect(); l.classList.add('draw'); } }); }
   // who the request will be sent as (filled once the account script knows)
-  function who(){ var w=document.getElementById('who'); if(!w) return;
+  function who(){ var w=oid('who'); if(!w) return;
     var A=window.EBAcct; if(!A){ w.textContent=UI.needAcct; return; }
     var show=function(u){ w.innerHTML= u&&u.user? esc(UI.signedAs)+'<b dir="ltr">'+esc(u.user.email)+'</b>' : u===false? '' : esc(UI.needAcct); };
     if(A.user===undefined) A.me().then(show); else show(A.user);
   }
   window.EBWho=who;
+  // after sending: the window itself answers (the tick, the request number, the road ahead); offline, the details to copy
+  function showDone(ok,code,summary){ var box=oid('orderDone'), ta=oid('orderText'), pn=oid('payNote'), steps=L((C.order||{}).next)||[];
+    olb.querySelector('.ow-sum').hidden=true; oid('orderForm').hidden=true; box.hidden=false;
+    oid('owDoneT').textContent=ok?UI.sent:UI.offline; oid('owDoneP').textContent=ok?'':UI.offlineP; oid('owDoneP').hidden=ok;
+    oid('owCode').querySelector('b').textContent=code;
+    oid('oNext').innerHTML='<li class="done"><i>'+OCK+'</i><div><b>'+esc(UI.gotStep)+'</b><span>'+esc(UI.now)+'</span></div></li>'+steps.map(function(s,i){ return '<li'+(i?'':' class="act"')+'><i>'+(i+2)+'</i><div><b>'+esc(s)+'</b></div></li>'; }).join('');
+    oid('owWay').hidden=!ok; pn.hidden=!ok||!pn.textContent;
+    ta.value=code+'\n'+summary; ta.hidden=ok; box.querySelector('.copy').hidden=ok; oid('owIg').hidden=ok;
+    oid('owTrack').hidden=!ok; oid('owTrack').setAttribute('href','account#'+code);
+    if(!ok){ try{ navigator.clipboard.writeText(ta.value).catch(function(){}); }catch(_){} }
+    setTimeout(function(){ oid('owDoneT').focus({preventScroll:true}); },60); }
+  function showForm(){ oid('orderDone').hidden=true; olb.querySelector('.ow-sum').hidden=false; oid('orderForm').hidden=false; }
   document.addEventListener('submit',function(e){
     var f=e.target; if(f.id!=='orderForm') return; e.preventDefault();
-    if(f.reportValidity && !f.reportValidity()) return;
-    var P=C.packages||{}, p=item();
+    var E=f.elements, P=C.packages||{}, p=item(), empty=!E.details.value.trim();
+    // the one button is «next» on the first two shots; the idea is the only thing we must have
+    if(ostep<2||empty){ if(empty&&ostep){ if(ostep!==1) goStep(1); oid('owIdea').classList.add('bad'); E.details.focus({preventScroll:true}); return; } goStep(ostep+1); return; }
     if(!p){ toast(UI.pickFirst); closeOrder(); return; }
     var adds=[].map.call(document.querySelectorAll('#addons input:checked'),function(i){ var a=(P.addons||[]).filter(function(x){return x.id===i.value})[0]; return a? L(a.name):i.value; });
     var plats=[].map.call(f.querySelectorAll('input[name=platform]:checked'),function(i){return i.value});
-    var E=f.elements, ps=E.pay, pm=ps&&ps.value? ps.options[ps.selectedIndex].text : '';
+    var ps=E.pay, pm=ps&&ps.value? ps.options[ps.selectedIndex].text : '';
     var items=[], cur=P.currency||'$';
     if(pmode(p)!=='quote'){ var q=isPack(p)?1:qty, run=+p.price*q, pcts=[]; items.push({name:L(p.name),qty:q,unit:+p.price});
       [].forEach.call(document.querySelectorAll('#addons input:checked'),function(i){ var a=(P.addons||[]).filter(function(x){return x.id===i.value})[0]; if(!a) return; if(a.type==='percent') pcts.push(a); else { items.push({name:L(a.name),qty:1,unit:+a.price}); run+=+a.price; } });
       pcts.forEach(function(a){ items.push({name:L(a.name)+' ('+a.price+'%)',qty:1,unit:Math.round(run*a.price)/100}); }); }
     var visit=null; try{ visit=JSON.parse(localStorage.getItem('eb-src')||'null'); }catch(_){}
-    var data={package:p.id, packageName:L(p.name), addons:adds, items:items, cur:cur, visit:visit, total:document.getElementById('total').textContent, qty:isPack(p)?1:qty, platforms:plats, payPref:pm, ccy:VC,
+    var data={package:p.id, packageName:L(p.name), addons:adds, items:items, cur:cur, visit:visit, total:oid('total').textContent, qty:isPack(p)?1:qty, platforms:plats, payPref:pm, ccy:VC,
       contact:E.contact.value.trim(), details:E.details.value.trim(), link:E.link.value.trim(), deadline:E.deadline.value, deadlineAt:E.deadline.dataset.at||'', deadlineTz:E.deadline.dataset.tz||'', lang:lang, website:E.website?E.website.value:''};
-    var btn=f.querySelector('button[type=submit]'), old=btn.innerHTML; btn.disabled=true; btn.textContent=UI.sending;
+    var btn=oid('owGo'), lab=oid('owGoSend'), old=lab.textContent, idle=function(){ btn.disabled=false; lab.textContent=old; };
+    btn.disabled=true; lab.textContent=UI.sending;
     var summary=[UI.pkg+': '+data.packageName+(data.qty>1?' × '+data.qty:''), UI.addons+': '+(adds.join('، ')||UI.none), plats.length?UI.platform+': '+plats.join('، '):'', UI.total+': '+data.total, '—', data.contact, data.details, data.link, data.deadline].filter(Boolean).join('\n');
-    var done=function(ok,code){
-      btn.disabled=false; btn.innerHTML=old;
-      var box=document.getElementById('orderDone'); document.getElementById('order').hidden=true; box.hidden=false;
-      box.querySelector('h2').textContent=ok?UI.sent:UI.offline;
-      box.querySelector('p').textContent=ok?UI.sentP:UI.offlineP;
-      box.querySelector('.code').textContent=code;
-      var ta=box.querySelector('textarea'); ta.value=code+'\n'+summary; ta.hidden=ok; box.querySelector('.copy').hidden=ok;
-      box.querySelector('.pay').textContent=L(P.payment)||'';
-      if(!ok){ try{ navigator.clipboard.writeText(ta.value).catch(function(){}); }catch(_){} }
-      var sc=olb&&olb.querySelector('.oscroll'); if(sc) sc.scrollTop=0;
-    };
-    var offline=function(){ done(false,'EB-'+Math.random().toString(36).slice(2,7).toUpperCase()); };
+    var offline=function(){ idle(); showDone(false,'EB-'+Math.random().toString(36).slice(2,7).toUpperCase(),summary); };
     var send=function(){
       fetch(BASE+'api/orders',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
         .then(function(r){ if(r.status===401) return 'login'; if(!r.ok) throw 0; return r.json(); })
-        .then(function(j){ if(j==='login'){ btn.disabled=false; btn.innerHTML=old; window.EBAcct.require(function(u){ if(u) send(); else if(u===false) offline(); }); return; }
-          btn.textContent='✓'; location.href='account#'+j.code; })
+        .then(function(j){ if(j==='login'){ idle(); window.EBAcct.require(function(u){ if(u){ btn.disabled=true; lab.textContent=UI.sending; send(); } else if(u===false) offline(); }); return; }
+          idle(); showDone(true,j.code,summary);
+          // the next request starts clean: this project's own fields, the add-ons and the count
+          E.details.value=''; E.details.style.height=''; E.link.value=''; E.deadline.value=''; [].forEach.call(f.querySelectorAll('#addons input,input[name=platform]'),function(i){ i.checked=false; }); qty=1; calc(); })
         .catch(offline);
     };
     if(!/^https?:/.test(location.protocol) || !window.EBAcct) return offline();
-    window.EBAcct.require(function(u){ who(); if(u) send(); else if(u===false) offline(); else { btn.disabled=false; btn.innerHTML=old; } });
+    window.EBAcct.require(function(u){ who(); if(u) send(); else if(u===false) offline(); else idle(); });
   });
   document.addEventListener('click',function(e){
     var c=e.target.closest('#orderDone .copy'); if(!c) return;
-    var ta=document.querySelector('#orderDone textarea');
+    var ta=oid('orderText');
     var ok=function(){ toast(UI.copied); };
     try{ navigator.clipboard.writeText(ta.value).then(ok,function(){ ta.select(); }); }catch(_){ ta.select(); }
   });
