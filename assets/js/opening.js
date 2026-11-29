@@ -15,7 +15,7 @@
   // W: core, halo, glow, haze widths at the centre. F: how far the inside light reaches. P: the inner planet's arcs (x, y, r).
   // S: the small sphere on the horizon (x, y, r, edge softness). T: the thickest its lit crescent gets.
   var G={ d:{w:1600,h:1000,apex:640,R:2300,keep:150,ns:112,ny:388,ss:38, W:[2.6,7,19,115], F:[60,313], P:[811,1000,467], S:[800,678,183,1.6], T:24},
-          m:{w:390,h:844,apex:560,R:720,keep:120,ns:36,ny:420,ss:13, W:[1.25,3.4,9,52], F:[34,230], P:[198,650,140], S:[195,588,68,.8], T:9} };
+          m:{w:390,h:844,apex:560,R:720,keep:120,ns:36,ny:444,ss:13,lw:96,lg:16, W:[1.25,3.4,9,52], F:[34,230], P:[198,650,140], S:[195,588,68,.8], T:9} };
 
   var clamp=function(t){ return t<0?0:t>1?1:t; }, mix=function(a,b,t){ return a+(b-a)*t; }, smooth=function(t){ var c=clamp(t); return c*c*(3-2*c); };
   // CSS cubic-bezier, so the light keeps the curves that were approved
@@ -145,10 +145,16 @@
     function spaced(txt,size,weight,y,alpha){ o.font=weight+' '+size+'px Manrope'; var sp=size*.3, w=0, ws=[]; for(var i=0;i<txt.length;i++){ var m=o.measureText(txt[i]).width; ws.push(m); w+=m+(i<txt.length-1?sp:0); }
       var x=W/2-w/2; o.globalAlpha=alpha; for(i=0;i<txt.length;i++){ o.fillText(txt[i],x+ws[i]/2,y); x+=ws[i]+sp; } o.globalAlpha=1; }
     spaced('EYEBLINK',g.ns*s,600,by,1); spaced('STUDIO',g.ss*s,300,by+g.ss*1.9*s,.75);
+    // phones only: the eye mark (the menu's own logo, its exact paths) above the name; it gathers from the dust with it
+    var top=by-g.ns*s, mark=g.lw&&document.querySelector('header .brand .eb-mark');
+    if(mark){ var bb=null; try{ bb=mark.getBBox(); }catch(e){} if(!bb||!bb.width){ var vb=mark.viewBox.baseVal; bb={x:vb.x,y:vb.y,width:vb.width,height:vb.height}; }
+      var lsc=g.lw*s/bb.width, ly=by-g.ns*.72*s-g.lg*s-bb.height*lsc; top=Math.min(top,ly);
+      o.save(); o.translate(W/2-g.lw*s/2,ly); o.scale(lsc,lsc); o.translate(-bb.x,-bb.y);
+      [].forEach.call(mark.querySelectorAll('path'),function(pt){ o.fill(new Path2D(pt.getAttribute('d'))); }); o.restore(); }
     var parts=[], cs=2;
     function drawCrisp(){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,nameCv.width,nameCv.height); ctx.drawImage(tc,0,0); }
     if(!playing) return drawCrisp;   // no gathering to prepare
-    var d=o.getImageData(0,0,tc.width,tc.height).data, Y0=Math.max(0,Math.floor((by-g.ns*s)*dpr)), Y1=Math.min(tc.height,Math.ceil((by+g.ss*2.4*s)*dpr)), pts;
+    var d=o.getImageData(0,0,tc.width,tc.height).data, Y0=Math.max(0,Math.floor((top-2)*dpr)), Y1=Math.min(tc.height,Math.ceil((by+g.ss*2.4*s)*dpr)), pts;
     cs=Math.max(2,Math.round(2.2*dpr));
     for(;;){ pts=[]; for(var y=Y0;y<Y1;y+=cs) for(var x=0;x<tc.width;x+=cs){ var hit=false; for(var yy=y;yy<y+cs&&yy<tc.height&&!hit;yy++) for(var xx=x;xx<x+cs&&xx<tc.width;xx++) if(d[(yy*tc.width+xx)*4+3]>40){ hit=true; break; } if(hit) pts.push([x,y]); } if(pts.length<=4200) break; cs++; }
     var r=rng(7), fr=rng(11), minX=1e9, maxX=-1e9, fw=Math.min(W,g.w*s);
