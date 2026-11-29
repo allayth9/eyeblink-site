@@ -98,6 +98,7 @@
   // where the sphere lives on this page
   var anchor=document.querySelector('[data-field-anchor]');
   var mode=document.body.getAttribute('data-field')||'side';
+  if(mode==='none') pts.visible=false;   // the home page has its own sphere now (the opening); only the field by the footer stays
   var W=0,H=0,halfH=Math.tan(THREE.MathUtils.degToRad(35/2))*camera.position.z;
   function size(){
     W=innerWidth; H=innerHeight; renderer.setSize(W,H,false);
