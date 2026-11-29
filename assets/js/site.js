@@ -196,4 +196,6 @@
   };
   EB.blink=blink;
   EB.refresh();
+  // the service worker (notifications, and our own page when the internet is gone), once the page has settled
+  if('serviceWorker' in navigator) addEventListener('load',function(){ setTimeout(function(){ navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){}); },2500); });
 })();

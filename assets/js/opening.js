@@ -6,9 +6,10 @@
    Reduced motion, a later visit, a #link or the panel's «intro» switch: the same scene, still. */
 (function(){
   var cv=document.querySelector('.op-gl'), hero=document.querySelector('.hero.op'), nameCv=hero&&hero.querySelector('.op-name');
-  if(!cv||!hero||!nameCv) return;
+  if(!cv) return;
+  var still=!hero||!nameCv;   // a page with the light alone (the offline page): settled, no name, no glide
   var root=document.documentElement, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var playing=root.classList.contains('op-play')&&!reduce;
+  var playing=root.classList.contains('op-play')&&!reduce&&!still;
   var LIFT=4.2, SETTLED=6.2, NAME_AT=.8, TRAVEL=2.6;   // seconds
 
   // each screen shape on its own grid: landscape 1600×1000, portrait 390×844, laid on the screen like a cover image
@@ -108,6 +109,7 @@
     keepY=g.keep*s; D=Math.round((g.apex-g.h/2)*s+Hs/2-keepY);
     // the CSS has the same numbers in vw/vh; these are exact (the scrollbar is not in 100vw). --op-top: the menu sits above
     // the hero in the page, so the hero reaches back up under it and the name lines up with the light from the very top
+    if(still) return;
     opTop=Math.round(hero.getBoundingClientRect().top+(window.pageYOffset||0));
     hero.style.setProperty('--op-top',opTop+'px'); hero.style.setProperty('--op-d',D+'px'); hero.style.setProperty('--op-rim',Math.round(keepY)+'px');
     seat();
@@ -116,7 +118,7 @@
   // phone's menu dock). The space it leaves below becomes the page's one gap (--sec, kept within a range per screen size):
   // buttons to numbers, numbers to the next section, each section to the next, all the same. Set once per screen size;
   // if the headline block grows later («اقرأ رؤيتنا»), it grows downward and the gap under it stays --sec
-  var inner=hero.querySelector('.op-in'), bt=0, sec=64;
+  var inner=hero&&hero.querySelector('.op-in'), bt=0, sec=64;
   function seat(){
     if(!inner||!g) return;
     var bh=inner.offsetHeight, dk=document.querySelector('.dock'), dr=dk&&dk.offsetHeight? dk.getBoundingClientRect() : null, small=W<861,
@@ -220,20 +222,20 @@
     if(gone!==hidden){ hidden=gone; cv.style.visibility=gone?'hidden':''; }
     if(gl&&!gone) light(t,sy);
     var np=playing? clamp((t-NAME_AT)/TRAVEL) : 1; if(name&&(np<1||drawn!==1)){ name(np); drawn=np; }
-    nameCv.style.opacity=(1-smooth((sy-.15*D)/(.6*D))).toFixed(3);   // the name thins out as it rises under the menu
-    if(!shown&&sy>=.4*D) reveal();
+    if(!still){ nameCv.style.opacity=(1-smooth((sy-.15*D)/(.6*D))).toFixed(3);   // the name thins out as it rises under the menu
+      if(!shown&&sy>=.4*D) reveal(); }
     if(playing&&!lifted&&t>=LIFT){ lifted=true; if(t<LIFT+1&&!handed&&sy<4) glideTo(D,1250); }
     if(playing){ if(t<SETTLED) raf=requestAnimationFrame(frame); else{ playing=false; HAND.forEach(function(n){ removeEventListener(n,hand,true); }); name=gather(); drawn=-1; kick(); } }
   }
   function kick(){ if(!raf) raf=requestAnimationFrame(frame); }
   function reveal(){ shown=true; hero.classList.add('in'); }
-  hero.addEventListener('focusin',function(){ if(!shown) reveal(); });
+  if(hero) hero.addEventListener('focusin',function(){ if(!shown) reveal(); });
   addEventListener('scroll',kick,{passive:true});
-  addEventListener('resize',function(){ var w=cv.clientWidth, h=cv.clientHeight; if(w===W&&Math.abs(h-H)<2) return; measure(); name=gather(); drawn=-1; kick(); });
+  addEventListener('resize',function(){ var w=cv.clientWidth, h=cv.clientHeight; if(w===W&&Math.abs(h-H)<2) return; measure(); name=still? null : gather(); drawn=-1; kick(); });
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) kick(); });
 
   function start(){
-    measure(); name=gather();
+    measure(); name=still? null : gather();
     if(playing){
       if('scrollRestoration' in history) history.scrollRestoration='manual';
       if(scrollY) scrollTo(0,0);
