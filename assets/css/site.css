@@ -2577,3 +2577,5 @@ nav.dock{view-transition-name:eb-dock}
 html:not(.js) .hero.op{height:auto}
 html:not(.js) .hero.op .op-in{position:static;padding-block:140px 60px}
 html:not(.js) .hero.op .op-name,html:not(.js) .op-gl{display:none}
+/* the hero's coloured words in the identity blue of the light above (29 Nov, option A), in place of the cyan */
+.hero.op h1 .grad{color:var(--k-hour)}
