@@ -15,7 +15,7 @@
   // W: core, halo, glow, haze widths at the centre. F: how far the inside light reaches. P: the inner planet's arcs (x, y, r).
   // S: the small sphere on the horizon (x, y, r, edge softness). T: the thickest its lit crescent gets.
   var G={ d:{w:1600,h:1000,apex:640,R:2300,keep:150,ns:112,ny:388,ss:38, W:[2.6,7,19,115], F:[60,313], P:[811,1000,467], S:[800,678,183,1.6], T:24},
-          m:{w:390,h:844,apex:560,R:720,keep:120,ns:36,ny:444,ss:13,lw:96,lg:16, W:[1.25,3.4,9,52], F:[34,230], P:[198,650,140], S:[195,588,68,.8], T:9} };
+          m:{w:390,h:844,apex:560,R:720,keep:120,ns:36,ny:456,ss:13,lr:.62,lg:20, W:[1.25,3.4,9,52], F:[34,230], P:[198,650,140], S:[195,588,68,.8], T:9} };
 
   var clamp=function(t){ return t<0?0:t>1?1:t; }, mix=function(a,b,t){ return a+(b-a)*t; }, smooth=function(t){ var c=clamp(t); return c*c*(3-2*c); };
   // CSS cubic-bezier, so the light keeps the curves that were approved
@@ -143,13 +143,13 @@
     // the lockup, as in the menu: EYEBLINK 600, STUDIO 300 at .75, both spaced .3em
     o.fillStyle='rgba(244,248,252,.97)'; o.textBaseline='alphabetic'; o.textAlign='center';
     function spaced(txt,size,weight,y,alpha){ o.font=weight+' '+size+'px Manrope'; var sp=size*.3, w=0, ws=[]; for(var i=0;i<txt.length;i++){ var m=o.measureText(txt[i]).width; ws.push(m); w+=m+(i<txt.length-1?sp:0); }
-      var x=W/2-w/2; o.globalAlpha=alpha; for(i=0;i<txt.length;i++){ o.fillText(txt[i],x+ws[i]/2,y); x+=ws[i]+sp; } o.globalAlpha=1; }
-    spaced('EYEBLINK',g.ns*s,600,by,1); spaced('STUDIO',g.ss*s,300,by+g.ss*1.9*s,.75);
-    // phones only: the eye mark (the menu's own logo, its exact paths) above the name; it gathers from the dust with it
-    var top=by-g.ns*s, mark=g.lw&&document.querySelector('header .brand .eb-mark');
+      var x=W/2-w/2; o.globalAlpha=alpha; for(i=0;i<txt.length;i++){ o.fillText(txt[i],x+ws[i]/2,y); x+=ws[i]+sp; } o.globalAlpha=1; return w; }
+    var ew=spaced('EYEBLINK',g.ns*s,600,by,1); spaced('STUDIO',g.ss*s,300,by+g.ss*1.9*s,.75);
+    // phones only: the eye mark (the menu's own logo, its exact paths) above the name, as wide as the golden part of EYEBLINK; it gathers from the dust with it
+    var top=by-g.ns*s, mark=g.lr&&document.querySelector('header .brand .eb-mark');
     if(mark){ var bb=null; try{ bb=mark.getBBox(); }catch(e){} if(!bb||!bb.width){ var vb=mark.viewBox.baseVal; bb={x:vb.x,y:vb.y,width:vb.width,height:vb.height}; }
-      var lsc=g.lw*s/bb.width, ly=by-g.ns*.72*s-g.lg*s-bb.height*lsc; top=Math.min(top,ly);
-      o.save(); o.translate(W/2-g.lw*s/2,ly); o.scale(lsc,lsc); o.translate(-bb.x,-bb.y);
+      var lw=ew*g.lr, lsc=lw/bb.width, ly=by-g.ns*.72*s-g.lg*s-bb.height*lsc; top=Math.min(top,ly);
+      o.save(); o.translate(W/2-lw/2,ly); o.scale(lsc,lsc); o.translate(-bb.x,-bb.y);
       [].forEach.call(mark.querySelectorAll('path'),function(pt){ o.fill(new Path2D(pt.getAttribute('d'))); }); o.restore(); }
     var parts=[], cs=2;
     function drawCrisp(){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,nameCv.width,nameCv.height); ctx.drawImage(tc,0,0); }
