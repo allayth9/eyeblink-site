@@ -1066,3 +1066,11 @@ html{-webkit-tap-highlight-color:transparent}
 .sl-dot{width:10px;height:10px;border-radius:50%;background:var(--f-info)}
 .sl-dot.ok{background:var(--f-ok)} .sl-dot.wait{background:var(--f-wait)} .sl-dot.bad{background:var(--f-bad)}
 @media (max-width:640px){.sl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-row{grid-template-columns:10px minmax(0,1fr)}.sl-row time{grid-column:2}}
+/* backup encryption: the card, the recovery key, the lock on sealed rows, the open window */
+.bk-enc-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bk-enc-h h3{margin:0}
+.bk-key{font-size:14px;line-height:1.9}
+.bk-note{font-size:13px;margin:0;padding:6px 12px;border-inline-start:3px solid var(--k-amber);border-radius:8px;background:rgba(var(--k-amber-rgb),.06)}
+.bk-lock{width:16px;height:16px;flex:none;fill:none;stroke:var(--k-horizon);stroke-width:1.8;vertical-align:-3px;margin-inline-end:6px}
+.bk-open input{width:100%}
+.bk-open .cfm-act{flex-wrap:wrap}
