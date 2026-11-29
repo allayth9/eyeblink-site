@@ -6,26 +6,26 @@
   "email": ""
  },
  "hero": {
-  "eyebrow": "EYEBLINK STUDIO • VISUAL PRODUCTION",
+  "eyebrow": "",
   "h1": {
-   "ar": "عينٌ ترى الفكرة<br><span class=\"soft\">قبل أن <span class=\"grad\">تُرى</span></span>",
-   "en": "An eye that sees the idea<br><span class=\"soft\">before it's <span class=\"grad\">seen</span></span>"
+   "ar": "نُحوِّل الأفكار إلى <span class=\"grad\">مشاهد لا تُنسى</span>",
+   "en": "We turn your ideas into <span class=\"grad\">scenes no one forgets.</span>"
   },
   "lead": {
-   "ar": "استوديو إبداعي مستقل متخصص في المونتاج الاحترافي والموشن غرافيك والإنتاج السينمائي. نمنح قصّتك الإيقاع والحركة والهوية البصرية التي تستحقها، بدقة في التفاصيل، وبساطة في الأسلوب، والتزام كامل بالمواعيد.",
-   "en": "An independent creative studio for professional editing, motion graphics and film production. We give your story the rhythm, motion and visual identity it deserves: precise in detail, simple in style, and fully committed to deadlines."
+   "ar": "استوديو إبداعي مستقل متخصص في الإنتاج البصري والسينمائي والتصميم الرقمي. نطوّر الأفكار ونحوّلها إلى أعمال وحلول وتجارب متكاملة، تجمع بين الرؤية الإبداعية، والسرد البصري، والإنتاج السينمائي، والمونتاج، والموشن جرافيك، إلى جانب تصميم وتطوير المواقع والتطبيقات الرقمية.\n\nنؤمن أن الإبداع لا يبدأ من الأداة، بل من الرؤية؛ وأن لكل فكرة لغتها وإيقاعها وهويتها الخاصة. لذلك نصنع أعمالاً وتجارب تتجاوز حدود الصورة، وتهتم بالمعنى بقدر اهتمامها بالتفاصيل.",
+   "en": "We're an independent studio specializing in visual and cinematic production, and digital design. We develop ideas and turn them into integrated works, solutions, and experiences that combine creative vision, visual storytelling, film production, editing, motion graphics, as well as web and application design and development.\n\nWe believe that creativity starts with vision, not tools; and that every idea has its own language, rhythm, and identity. That's why we craft works and experiences that transcend the boundaries of image, and care about meaning as much as they care about details."
   }
  },
  "stats": [
   {
-   "value": "+100",
+   "value": "+70",
    "label": {
     "ar": "عميل راضي",
     "en": "happy clients"
    }
   },
   {
-   "value": "7",
+   "value": "8",
    "label": {
     "ar": "دول عربية ",
     "en": "Arab countries"
@@ -34,8 +34,8 @@
   {
    "value": "+500",
    "label": {
-    "ar": "فيديو",
-    "en": "services under one roof"
+    "ar": "إنتاج بصري",
+    "en": "Visual production"
    }
   }
  ],
@@ -332,27 +332,6 @@
  "projects": [
   {
    "title": {
-    "ar": "أبيان المالية",
-    "en": "Abian"
-   },
-   "service": "motion",
-   "summary": {
-    "ar": "حملة تسويقية لصالح شركة أبيان المالية في المملكة العربية السعودية",
-    "en": "Marketing campaign for Abian Financial Company in the Kingdom of Saudi Arabia"
-   },
-   "client": "",
-   "year": "2026",
-   "ratio": "9:16",
-   "preview": "/api/media/mw3qa8rc-4-preview.mp4",
-   "poster": "/api/media/mvymd9fg-screenshot-2026-11-02-050747.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1242183201?share=copy&fl=sv&fe=ci"
-   },
-   "id": "w1wwps6u"
-  },
-  {
-   "title": {
     "ar": "عساف",
     "en": "Assaf"
    },
@@ -371,12 +350,13 @@
     "id": "",
     "src": "https://vimeo.com/1242193564?share=copy&fl=sv&fe=ci"
    },
-   "id": "wz5pp91"
+   "id": "wz5pp91",
+   "slug": "assaf"
   },
   {
    "title": {
-    "ar": "أبيان تداول",
-    "en": "Abian Tadawul"
+    "ar": "أبيان المالية",
+    "en": "Abian"
    },
    "service": "motion",
    "summary": {
@@ -386,14 +366,124 @@
    "client": "",
    "year": "2026",
    "ratio": "9:16",
-   "preview": "/api/media/mw3qd669-wlskfc2-preview.mp4",
-   "poster": "/api/media/mvymu25l-1080x1920--1-.png",
+   "preview": "/api/media/mw3qa8rc-4-preview.mp4",
+   "poster": "/api/media/mvymd9fg-screenshot-2026-11-02-050747.png",
    "full": {
     "type": "vimeo",
-    "id": "",
-    "src": "https://vimeo.com/1242193639?share=copy&fl=sv&fe=ci"
+    "id": "https://vimeo.com/1242183201?share=copy&fl=sv&fe=ci"
    },
-   "id": "wlskfc2"
+   "id": "w1wwps6u",
+   "slug": "abian"
+  },
+  {
+   "title": {
+    "ar": "Dream",
+    "en": "Dream"
+   },
+   "service": "films",
+   "summary": {
+    "ar": "فيلم سينمائي قصير ( تم توليد اللقطات بشكل كامل AI )",
+    "en": "Short cinematic film (fully generated using AI)"
+   },
+   "client": "",
+   "year": "2025",
+   "ratio": "16:9",
+   "preview": "/api/media/mw3qh2pt-dream-thunder-final-preview.mp4",
+   "poster": "/api/media/mw3iearm-91c9c3e8-4a00-4e22-9c85-c56e4cd152b9.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243690300?fl=tl&fe=ec"
+   },
+   "id": "w1e3f2xm",
+   "slug": "dream"
+  },
+  {
+   "title": {
+    "ar": "مؤثر مالي",
+    "en": "Mouther Financial"
+   },
+   "service": "motion",
+   "summary": {
+    "ar": "ريل تسويقي موشن جرافك لصالح المؤثر المالي في الإمارات العربية المتحدة ",
+    "en": "Marketing motion graphics reel for Mouther Financial in the United Arab Emirates"
+   },
+   "client": "علي الحامد",
+   "year": "2026",
+   "ratio": "9:16",
+   "preview": "/api/media/mw3qnnv6-before_after_color_grading_and_editing_o-preview.mp4",
+   "poster": "/api/media/mw3jpcoq-screenshot-2026-11-05-155213.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243697845?fl=tl&fe=ec"
+   },
+   "id": "wemnoac",
+   "slug": "mouther-financial"
+  },
+  {
+   "title": {
+    "ar": "بداية جديدة",
+    "en": "New Beginning"
+   },
+   "service": "motion",
+   "summary": {
+    "ar": "فيديو شخصي استخدمنا فيه 3D موشن جرافك بشكل سينمائي",
+    "en": "Personal video using 3D motion graphics in a cinematic style"
+   },
+   "client": "",
+   "year": "2026",
+   "ratio": "9:16",
+   "preview": "/api/media/mw3qe4x2-w1w3fh74-preview.mp4",
+   "poster": "/api/media/mw3j0bnu-screenshot-2026-11-05-151130.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243689060?fl=tl&fe=ec"
+   },
+   "id": "w1w3fh74",
+   "slug": "new-beginning"
+  },
+  {
+   "title": {
+    "ar": "صندوق التقاعد",
+    "en": "Retirement Fund"
+   },
+   "service": "motion",
+   "summary": {
+    "ar": "ريل تسويقي موشن جرافك لصالح المؤثر المالي في الإمارات العربية المتحدة ",
+    "en": "Marketing motion graphics reel for a financial influencer in the United Arab Emirates"
+   },
+   "client": "علي الحامد",
+   "year": "2025",
+   "ratio": "9:16",
+   "preview": "/api/media/mw3qhkw6-wev5vvh-preview.mp4",
+   "poster": "/api/media/mw3j4492-screenshot-2026-11-05-153539.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243697782?fl=tl&fe=ec"
+   },
+   "id": "wev5vvh",
+   "slug": "retirement-fund"
+  },
+  {
+   "title": {
+    "ar": "أبيان المالية",
+    "en": "Abian Financial"
+   },
+   "service": "motion",
+   "summary": {
+    "ar": "حملة تسويقية لصالح شركة أبيان المالية في المملكة العربية السعودية",
+    "en": "Marketing campaign for Abian Financial in the Kingdom of Saudi Arabia"
+   },
+   "client": "",
+   "year": "2025",
+   "ratio": "9:16",
+   "preview": "/api/media/mw3qmzto-d-preview.mp4",
+   "poster": "/api/media/mw3jm77k-screenshot-2026-11-05-154946.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243688817?fl=tl&fe=ec"
+   },
+   "id": "w10p6jwz",
+   "slug": "abian-financial"
   },
   {
    "title": {
@@ -415,133 +505,8 @@
     "id": "",
     "src": "https://vimeo.com/1242193677?share=copy&fl=sv&fe=ci"
    },
-   "id": "w1toihm0"
-  },
-  {
-   "title": {
-    "ar": "بداية جديدة",
-    "en": "New Beginning"
-   },
-   "service": "motion",
-   "summary": {
-    "ar": "فيديو شخصي استخدمنا فيه 3D موشن جرافك بشكل سينمائي",
-    "en": "Personal video using 3D motion graphics in a cinematic style"
-   },
-   "client": "",
-   "year": "2026",
-   "ratio": "9:16",
-   "preview": "/api/media/mw3qe4x2-w1w3fh74-preview.mp4",
-   "poster": "/api/media/mw3j0bnu-screenshot-2026-11-05-151130.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1243689060?fl=tl&fe=ec"
-   },
-   "id": "w1w3fh74"
-  },
-  {
-   "title": {
-    "ar": "عقيق",
-    "en": "Akik"
-   },
-   "service": "motion",
-   "summary": {
-    "ar": "مشروع عقاري في المملكة العربية السعودية",
-    "en": "Real estate project in the Kingdom of Saudi Arabia"
-   },
-   "client": "",
-   "year": "2025",
-   "ratio": "9:16",
-   "preview": "/api/media/mw3qfttj-akik-preview.mp4",
-   "poster": "/api/media/mw3ibtaz-screenshot-2026-11-05-151334.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1243691363?fl=tl&fe=ec"
-   },
-   "id": "w11o1dsh"
-  },
-  {
-   "title": {
-    "ar": "Dream",
-    "en": "Dream"
-   },
-   "service": "films",
-   "summary": {
-    "ar": "فيلم سينمائي قصير ( تم توليد اللقطات بشكل كامل AI )",
-    "en": "Short cinematic film (fully generated using AI)"
-   },
-   "client": "",
-   "year": "2025",
-   "ratio": "16:9",
-   "preview": "/api/media/mw3qh2pt-dream-thunder-final-preview.mp4",
-   "poster": "/api/media/mw3iearm-91c9c3e8-4a00-4e22-9c85-c56e4cd152b9.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1243690300?fl=tl&fe=ec"
-   },
-   "id": "w1e3f2xm"
-  },
-  {
-   "title": {
-    "ar": "صندوق التقاعد",
-    "en": "Retirement Fund"
-   },
-   "service": "motion",
-   "summary": {
-    "ar": "ريل تسويقي موشن جرافك لصالح المؤثر المالي في الإمارات العربية المتحدة ",
-    "en": "Marketing motion graphics reel for a financial influencer in the United Arab Emirates"
-   },
-   "client": "علي الحامد",
-   "year": "2025",
-   "ratio": "9:16",
-   "preview": "/api/media/mw3qhkw6-wev5vvh-preview.mp4",
-   "poster": "/api/media/mw3j4492-screenshot-2026-11-05-153539.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1243697782?fl=tl&fe=ec"
-   },
-   "id": "wev5vvh"
-  },
-  {
-   "title": {
-    "ar": "مخاوف زبون",
-    "en": "Customer Fears"
-   },
-   "service": "editing",
-   "summary": {
-    "ar": "حملة تسويقية لصالح شركة مختصة في تطوير نظام الاشتراكات ونظام المغاسل في سلطنة عمان",
-    "en": "Marketing campaign for a company specialized in developing subscription and laundry systems in the Sultanate of Oman"
-   },
-   "client": "",
-   "year": "2026",
-   "ratio": "9:16",
-   "preview": "/api/media/mw3qig5p-wjcxht9-preview.mp4",
-   "poster": "/api/media/mw3j90c8-screenshot-2026-11-05-153925.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1243684442?fl=tl&fe=ec"
-   },
-   "id": "wjcxht9"
-  },
-  {
-   "title": {
-    "ar": "Team 26",
-    "en": "Team 26"
-   },
-   "service": "editing",
-   "summary": {
-    "ar": "حملة تسويقية لصالح شركة مختصة في تطوير نظام الاشتراكات ونظام المغاسل في سلطنة عمان",
-    "en": "Marketing campaign for a company specialized in developing subscription and laundry systems in the Sultanate of Oman"
-   },
-   "client": "",
-   "year": "2026",
-   "ratio": "9:16",
-   "preview": "/api/media/mw3qj321-26-preview.mp4",
-   "poster": "/api/media/mw3jd2ch-screenshot-2026-11-05-154237.png",
-   "full": {
-    "type": "vimeo",
-    "id": "https://vimeo.com/1243683934?fl=tl&fe=ec"
-   },
-   "id": "wbly3bb"
+   "id": "w1toihm0",
+   "slug": "mission"
   },
   {
    "title": {
@@ -562,70 +527,97 @@
     "type": "vimeo",
     "id": "https://vimeo.com/1243685590?fl=tl&fe=ec"
    },
-   "id": "wzxub8z"
+   "id": "wzxub8z",
+   "slug": "team-26-2"
   },
   {
    "title": {
-    "ar": "IMMA",
-    "en": "IMMA"
+    "ar": "مخاوف زبون",
+    "en": "Customer Fears"
    },
-   "service": "motion",
+   "service": "editing",
    "summary": {
-    "ar": "فيديو تسويقي لصالح شركة IMMA للعطور في المملكة العربية السعودية",
-    "en": "Promotional video for IMMA Perfumes in the Kingdom of Saudi Arabia"
+    "ar": "حملة تسويقية لصالح شركة مختصة في تطوير نظام الاشتراكات ونظام المغاسل في سلطنة عمان",
+    "en": "Marketing campaign for a company specialized in developing subscription and laundry systems in the Sultanate of Oman"
    },
    "client": "",
    "year": "2026",
    "ratio": "9:16",
-   "preview": "/api/media/mw3qmgc8-imaa-ddd-preview.mp4",
-   "poster": "/api/media/mw3jk78s-screenshot-2026-11-05-154812.png",
+   "preview": "/api/media/mw3qig5p-wjcxht9-preview.mp4",
+   "poster": "/api/media/mw3j90c8-screenshot-2026-11-05-153925.png",
    "full": {
     "type": "vimeo",
-    "id": "https://vimeo.com/1243688309?fl=tl&fe=ec"
+    "id": "https://vimeo.com/1243684442?fl=tl&fe=ec"
    },
-   "id": "w1lw42r6"
+   "id": "wjcxht9",
+   "slug": "customer-fears"
   },
   {
    "title": {
-    "ar": "أبيان المالية",
-    "en": "Abian Financial"
+    "ar": "Team 26",
+    "en": "Team 26"
+   },
+   "service": "editing",
+   "summary": {
+    "ar": "حملة تسويقية لصالح شركة مختصة في تطوير نظام الاشتراكات ونظام المغاسل في سلطنة عمان",
+    "en": "Marketing campaign for a company specialized in developing subscription and laundry systems in the Sultanate of Oman"
+   },
+   "client": "",
+   "year": "2026",
+   "ratio": "9:16",
+   "preview": "/api/media/mw3qj321-26-preview.mp4",
+   "poster": "/api/media/mw3jd2ch-screenshot-2026-11-05-154237.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243683934?fl=tl&fe=ec"
+   },
+   "id": "wbly3bb",
+   "slug": "team-26"
+  },
+  {
+   "title": {
+    "ar": "عقيق",
+    "en": "Akik"
    },
    "service": "motion",
    "summary": {
-    "ar": "حملة تسويقية لصالح شركة أبيان المالية في المملكة العربية السعودية",
-    "en": "Marketing campaign for Abian Financial in the Kingdom of Saudi Arabia"
+    "ar": "مشروع عقاري في المملكة العربية السعودية",
+    "en": "Real estate project in the Kingdom of Saudi Arabia"
    },
    "client": "",
    "year": "2025",
    "ratio": "9:16",
-   "preview": "/api/media/mw3qmzto-d-preview.mp4",
-   "poster": "/api/media/mw3jm77k-screenshot-2026-11-05-154946.png",
+   "preview": "/api/media/mw3qfttj-akik-preview.mp4",
+   "poster": "/api/media/mw3ibtaz-screenshot-2026-11-05-151334.png",
    "full": {
     "type": "vimeo",
-    "id": "https://vimeo.com/1243688817?fl=tl&fe=ec"
+    "id": "https://vimeo.com/1243691363?fl=tl&fe=ec"
    },
-   "id": "w10p6jwz"
+   "id": "w11o1dsh",
+   "slug": "akik"
   },
   {
    "title": {
-    "ar": "مؤثر مالي",
-    "en": "Mouther Financial"
+    "ar": "أبيان تداول",
+    "en": "Abian Tadawul"
    },
    "service": "motion",
    "summary": {
-    "ar": "ريل تسويقي موشن جرافك لصالح المؤثر المالي في الإمارات العربية المتحدة ",
-    "en": "Marketing motion graphics reel for Mouther Financial in the United Arab Emirates"
+    "ar": "حملة تسويقية لصالح شركة أبيان المالية في المملكة العربية السعودية",
+    "en": "Marketing campaign for Abian Financial Company in the Kingdom of Saudi Arabia"
    },
-   "client": "علي الحامد",
+   "client": "",
    "year": "2026",
    "ratio": "9:16",
-   "preview": "/api/media/mw3qnnv6-before_after_color_grading_and_editing_o-preview.mp4",
-   "poster": "/api/media/mw3jpcoq-screenshot-2026-11-05-155213.png",
+   "preview": "/api/media/mw3qd669-wlskfc2-preview.mp4",
+   "poster": "/api/media/mvymu25l-1080x1920--1-.png",
    "full": {
     "type": "vimeo",
-    "id": "https://vimeo.com/1243697845?fl=tl&fe=ec"
+    "id": "",
+    "src": "https://vimeo.com/1242193639?share=copy&fl=sv&fe=ci"
    },
-   "id": "wemnoac"
+   "id": "wlskfc2",
+   "slug": "abian-tadawul"
   },
   {
    "title": {
@@ -646,7 +638,30 @@
     "type": "vimeo",
     "id": "https://vimeo.com/1243693964?fl=tl&fe=ec"
    },
-   "id": "w2u3yhy"
+   "id": "w2u3yhy",
+   "slug": "team-26-competition"
+  },
+  {
+   "title": {
+    "ar": "IMMA",
+    "en": "IMMA"
+   },
+   "service": "motion",
+   "summary": {
+    "ar": "فيديو تسويقي لصالح شركة IMMA للعطور في المملكة العربية السعودية",
+    "en": "Promotional video for IMMA Perfumes in the Kingdom of Saudi Arabia"
+   },
+   "client": "",
+   "year": "2026",
+   "ratio": "9:16",
+   "preview": "/api/media/mw3qmgc8-imaa-ddd-preview.mp4",
+   "poster": "/api/media/mw3jk78s-screenshot-2026-11-05-154812.png",
+   "full": {
+    "type": "vimeo",
+    "id": "https://vimeo.com/1243688309?fl=tl&fe=ec"
+   },
+   "id": "w1lw42r6",
+   "slug": "imma"
   }
  ],
  "packages": {
@@ -709,7 +724,7 @@
     },
     "desc": {
      "ar": "فيديو موشن 30 إلى 50 ثانية انطلاقاً من التعليق الصوتي.",
-     "en": "A 30 to 60 second motion piece built from your voiceover."
+     "en": "Motion video 30 to 50 seconds based on the voiceover."
     },
     "features": {
      "ar": [
@@ -946,7 +961,10 @@
   "ordersOpen": true,
   "whatsapp": "+963992779858",
   "email": "info@eyeblinkstudio.com",
-  "googleClientId": "504114974547-pkdhrkgj6o1qjecv6ta84am02bkd66tj.apps.googleusercontent.com"
+  "googleClientId": "504114974547-pkdhrkgj6o1qjecv6ta84am02bkd66tj.apps.googleusercontent.com",
+  "bgOpacity": 25,
+  "bgTheme": "",
+  "adminBgOpacity": 55
  },
  "contact": {
   "h": {
@@ -1277,17 +1295,9 @@
   "k9se84:16cai5q": 1,
   "nuhh0m:1teha73": 1,
   "clpqhq:1uol3v2": 1,
-  "5dp09q:1wpom5f": 1
- },
- "launch": {
-  "show": true,
-  "text": {
-   "ar": "إطلاق Eyeblink Studio · نستقبل عدداً محدوداً من المشاريع بشروط الإطلاق",
-   "en": "launch of Eyeblink Studio · we are accepting a limited number of projects under launch terms"
-  },
-  "total": 50,
-  "taken": 38,
-  "counter": true,
-  "until": "2026-11-30"
+  "5dp09q:1wpom5f": 1,
+  "pjsoec:13uaqw3": 1,
+  "8v5u3p:1pzvdwg": 1,
+  "nneynn:t7ppd5": 1
  }
 }
