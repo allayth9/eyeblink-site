@@ -27,7 +27,7 @@
   var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS=[
   'precision highp float;',
-  'uniform vec2 uRes,uGrid;uniform float uR,uRim,uSpread,uFill,uOn;uniform vec4 uW,uP,uS,uL,uX;uniform vec2 uF;',
+  'uniform vec2 uRes,uGrid;uniform float uR,uRim,uSpread,uFill,uOn,uVH;uniform vec4 uW,uP,uS,uL,uX;uniform vec2 uF;',
   // linear-light colours: core white, a cyan halo (ours, where the reference has violet), the identity blues
   'const vec3 CORE=vec3(.908,.966,1.);const vec3 HALO=vec3(.12,.78,.95);const vec3 GLOW=vec3(.008,.08,.80);',
   'const vec3 BLUE=vec3(.0078,.056,.797);const vec3 FILL=vec3(.004,.035,.80);const vec3 HOUR=vec3(.023,.122,1.);',
@@ -35,7 +35,7 @@
   'float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}',
   'void main(){',
   ' vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);',
-  ' float s=max(uRes.x/uGrid.x,uRes.y/uGrid.y);vec2 p=(px-.5*uRes)/s+.5*uGrid;',
+  ' float s=max(uRes.x/uGrid.x,uVH/uGrid.y);vec2 p=(px-vec2(.5*uRes.x,.5*uVH))/s+.5*uGrid;',
   ' float cx=.5*uGrid.x,hx=abs(p.x-cx);',
   ' float d=length(p-vec2(cx,uRim-uR))-uR,ad=abs(d);',          // < 0 inside the sphere, which hangs above
   ' float e=min(hx/cx,1.25),e2=e*e;',                             // toward the sides the limb turns into a lit crescent
@@ -89,30 +89,53 @@
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     var al=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-    ['uRes','uGrid','uR','uRim','uSpread','uFill','uOn','uW','uP','uS','uL','uX','uF'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
+    ['uRes','uGrid','uR','uRim','uSpread','uFill','uOn','uVH','uW','uP','uS','uL','uX','uF'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
   }
   if(gl){ try{ setup(); }catch(e){ gl=null; } }
   if(!gl) root.classList.add('op-nogl');
   cv.addEventListener('webglcontextlost',function(e){ e.preventDefault(); gl=null; root.classList.add('op-nogl'); });
 
   /* ---------- the screen: which grid, its scale, how far the page glides ---------- */
-  var k, g, W, H, s, D;
+  var k, g, W, H, Hs, s, D, keepY, opTop=0;
+  // a phone's browser bar hides part of 100vh: the scene is laid on the part that shows (100svh); the canvas still fills
+  // 100vh so nothing opens up when the bar slides away
+  var probe=document.createElement('i'); probe.setAttribute('aria-hidden','true');
+  probe.style.cssText='position:fixed;left:0;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
   function measure(){
-    W=cv.clientWidth; H=cv.clientHeight; k=W<H?'m':'d'; g=G[k]; s=Math.max(W/g.w,H/g.h);
+    W=cv.clientWidth; H=cv.clientHeight; Hs=Math.min(H,probe.offsetHeight||H); k=W<Hs?'m':'d'; g=G[k]; s=Math.max(W/g.w,Hs/g.h);
     // the glide ends with the lit limb at the same height under the menu on every screen, however tall (a short phone too)
-    var keepY=g.keep*s; D=Math.round((g.apex-g.h/2)*s+H/2-keepY);
+    keepY=g.keep*s; D=Math.round((g.apex-g.h/2)*s+Hs/2-keepY);
     // the CSS has the same numbers in vw/vh; these are exact (the scrollbar is not in 100vw). --op-top: the menu sits above
     // the hero in the page, so the hero reaches back up under it and the name lines up with the light from the very top
-    hero.style.setProperty('--op-top',Math.round(hero.getBoundingClientRect().top+(window.pageYOffset||0))+'px');
-    hero.style.setProperty('--op-d',D+'px'); hero.style.setProperty('--op-rim',Math.round(keepY)+'px');
+    opTop=Math.round(hero.getBoundingClientRect().top+(window.pageYOffset||0));
+    hero.style.setProperty('--op-top',opTop+'px'); hero.style.setProperty('--op-d',D+'px'); hero.style.setProperty('--op-rim',Math.round(keepY)+'px');
+    seat();
   }
+  // the view after the glide: the headline centred between the lit limb and the fold (the screen's foot, or the top of the
+  // phone's menu dock). The space it leaves below becomes the page's one gap (--sec, kept within a range per screen size):
+  // buttons to numbers, numbers to the next section, each section to the next, all the same. Set once per screen size;
+  // if the headline block grows later («اقرأ رؤيتنا»), it grows downward and the gap under it stays --sec
+  var inner=hero.querySelector('.op-in'), bt=0, sec=64;
+  function seat(){
+    if(!inner||!g) return;
+    var bh=inner.offsetHeight, dk=document.querySelector('.dock'), dr=dk&&dk.offsetHeight? dk.getBoundingClientRect() : null, small=W<861,
+        fold=dr? Math.min(Hs,dr.top) : Hs, rb=keepY+Math.round(32*s), free=fold-rb-bh;
+    sec=Math.round(Math.min(small?136:240,Math.max(small?56:96,free/2)));
+    bt=Math.round(D+rb+Math.max(0,free-sec)-opTop);
+    document.body.style.setProperty('--sec',sec+'px'); hero.style.setProperty('--op-bt',bt+'px'); layout();
+  }
+  function layout(){ if(inner&&g) hero.style.setProperty('--op-h',Math.round(bt+inner.offsetHeight+sec)+'px'); }
+  // the block's size changes with the fonts, the panel's text, «اقرأ رؤيتنا»: at the top of the page (nothing of it shown yet)
+  // it is seated again; once the page has moved, it only grows or shrinks downward
+  if(inner&&'ResizeObserver' in window) new ResizeObserver(function(){ if((window.pageYOffset||0)<4) seat(); else layout(); }).observe(inner);
 
   function light(t,sy){
     var dpr=Math.min(1.75,window.devicePixelRatio||1), w=Math.round(W*dpr), h=Math.round(H*dpr);
     if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } gl.viewport(0,0,w,h);
     // the sphere comes down into place, then it moves with the page itself
     var off=-.16*g.h*(1-rise(clamp((t-.05)/2.2)))-sy/s;
-    gl.uniform2f(U.uRes,w,h); gl.uniform2f(U.uGrid,g.w,g.h); gl.uniform1f(U.uR,g.R); gl.uniform1f(U.uRim,g.apex+off);
+    gl.uniform2f(U.uRes,w,h); gl.uniform1f(U.uVH,Math.round(Hs*dpr)); gl.uniform2f(U.uGrid,g.w,g.h); gl.uniform1f(U.uR,g.R); gl.uniform1f(U.uRim,g.apex+off);
     gl.uniform1f(U.uSpread,.04+.96*run(clamp((t-.3)/2.5))); gl.uniform1f(U.uFill,smooth((t-.8)/1.8)); gl.uniform1f(U.uOn,smooth((t-.05)/.9));
     gl.uniform4f(U.uW,g.W[0],g.W[1],g.W[2],g.W[3]); gl.uniform2f(U.uF,g.F[0],g.F[1]);
     var out=1-smooth((t-LIFT+.25)/.5);   // the small things leave just before the glide
@@ -137,7 +160,7 @@
   var ease=function(t){ var c=clamp(t); return c<.5?4*c*c*c:1-Math.pow(-2*c+2,3)/2; };
   var INK=[244,248,252], DUST=[[63,224,232],[46,98,255],[221,248,251]];
   function gather(){
-    var ctx=nameCv.getContext('2d'), dpr=Math.min(2,window.devicePixelRatio||1), oy=H/2-g.h/2*s, by=oy+g.ny*s;
+    var ctx=nameCv.getContext('2d'), dpr=Math.min(2,window.devicePixelRatio||1), oy=Hs/2-g.h/2*s, by=oy+g.ny*s;
     nameCv.width=Math.round(W*dpr); nameCv.height=Math.round(H*dpr);
     var tc=document.createElement('canvas'); tc.width=nameCv.width; tc.height=nameCv.height; var o=tc.getContext('2d'); o.setTransform(dpr,0,0,dpr,0,0);
     // the lockup, as in the menu: EYEBLINK 600, STUDIO 300 at .75, both spaced .3em
@@ -161,7 +184,7 @@
     pts.forEach(function(p){ p.hx=(p[0]+cs/2)/dpr; p.hy=(p[1]+cs/2)/dpr; minX=Math.min(minX,p.hx); maxX=Math.max(maxX,p.hx); });
     parts=pts.map(function(p){ var u=r(), a=fr()*6.2832, q=Math.pow(fr(),.6);
       return { rx:p[0], ry:p[1], hx:p.hx, hy:p.hy, nx:(p.hx-minX)/Math.max(1,maxX-minX), r1:r(), r2:r(), r3:r(), size:(u<.62?.9+r()*.8:u<.9?1.8+r()*1.4:3.4+r()*3.2)*s*1.6,
-        fx:W/2+Math.cos(a)*fw*.42*q, fy:by+Math.sin(a)*H*.22*q, fc:DUST[Math.floor(fr()*3)] }; });
+        fx:W/2+Math.cos(a)*fw*.42*q, fy:by+Math.sin(a)*Hs*.22*q, fc:DUST[Math.floor(fr()*3)] }; });
     return function(prog){
       if(prog>=1){ drawCrisp(); return; }
       ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,nameCv.width,nameCv.height); if(prog<=0) return;
@@ -193,7 +216,7 @@
     raf=0;
     var t=playing? (now-t0)/1000 : SETTLED, sy=window.pageYOffset||0;
     // the scene is drawn only while some of it is on screen
-    var rimY=(g.apex-.16*g.h*(1-rise(clamp((t-.05)/2.2)))-g.h/2)*s+H/2-sy, gone=rimY<-90;
+    var rimY=(g.apex-.16*g.h*(1-rise(clamp((t-.05)/2.2)))-g.h/2)*s+Hs/2-sy, gone=rimY<-90;
     if(gone!==hidden){ hidden=gone; cv.style.visibility=gone?'hidden':''; }
     if(gl&&!gone) light(t,sy);
     var np=playing? clamp((t-NAME_AT)/TRAVEL) : 1; if(name&&(np<1||drawn!==1)){ name(np); drawn=np; }

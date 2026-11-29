@@ -2550,12 +2550,12 @@ nav.dock{view-transition-name:eb-dock}
    Sizes follow the scene's grid (landscape 1600×1000, portrait 390×844, laid like a cover image); opening.js sets them exactly. ===== */
 .op-gl{position:fixed;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;display:block;mix-blend-mode:screen}
 .op-nogl .op-gl{mix-blend-mode:normal;background:radial-gradient(70% 34% at 50% 64%,rgba(var(--k-hour-rgb),.42),transparent 70%),radial-gradient(120% 64% at 50% 0,rgba(var(--k-deep-rgb),.85),transparent 72%)}
-.hero.op{position:relative;display:block;min-height:0;padding:0;--op-top:0px;
-  --op-d:calc(50vh - max(.625vw,1vh));--op-rim:max(9.375vw,15vh);height:calc(var(--op-d) + 100vh - var(--op-top))}
+.hero.op{position:relative;display:block;min-height:0;padding:0;--op-top:0px;--op-bt:calc(var(--op-d) + var(--op-rim) + 40px - var(--op-top));
+  --op-d:calc(50vh - max(.625vw,1vh));--op-rim:max(9.375vw,15vh);height:calc(var(--op-d) + 100vh - var(--op-top));height:var(--op-h,calc(var(--op-d) + 100svh - var(--op-top)))}
 @media (orientation:portrait){.hero.op{--op-d:calc(50vh + max(4.615vw,2.133vh));--op-rim:max(30.77vw,14.22vh)}}
 .hero.op .op-name{position:absolute;left:0;top:calc(-1 * var(--op-top));width:100%;height:100vh;pointer-events:none;display:block}
-.hero.op .op-in{position:absolute;left:0;right:0;top:calc(var(--op-d) + var(--op-rim) + 24px - var(--op-top));bottom:0;margin-inline:auto;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:clamp(20px,4vh,48px)}
+.hero.op .op-in{position:absolute;left:0;right:0;top:var(--op-bt);margin-inline:auto;
+  display:flex;flex-direction:column;align-items:center;text-align:center}
 .hero.op h1{margin-block:0 18px;text-wrap:balance}
 .hero.op .lead{max-width:62ch;margin-inline:auto}
 .hero.op .actions{justify-content:center}
@@ -2579,3 +2579,9 @@ html:not(.js) .hero.op .op-in{position:static;padding-block:140px 60px}
 html:not(.js) .hero.op .op-name,html:not(.js) .op-gl{display:none}
 /* the hero's coloured words in the identity blue of the light above (29 Nov, option A), in place of the cyan */
 .hero.op h1 .grad{color:var(--k-hour)}
+/* home rhythm (29 Nov): one gap (--sec) between every block of the home page: the hero's buttons, the numbers (to their
+   horizon line), each section and the contact card. opening.js measures it and seats the headline with the same gap */
+body[data-page="index"]{--sec:clamp(64px,8vw,120px)}
+body[data-page="index"] main>section.block{padding-block:0!important;margin-top:var(--sec)}
+body[data-page="index"] main>section[data-sec="stats"]{margin-top:0;padding-bottom:20px!important}
+body[data-page="index"] footer{margin-top:var(--sec)}   /* to its top line: the same gap */
