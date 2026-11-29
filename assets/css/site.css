@@ -2545,3 +2545,35 @@ nav.dock{view-transition-name:eb-dock}
 .wrep-i b{font-size:16px}
 .wrep-i:hover{filter:brightness(1.08)}
 .wrep-i:focus-visible{outline:2px solid var(--k-horizon);outline-offset:2px}
+/* ===== home opening (29 Nov): the lit lower limb of a giant sphere (WebGL, assets/js/opening.js), the name gathering from dust,
+   then the page glides down by itself and the headline sits centred under the lit limb. The eye circle is gone from the hero.
+   Sizes follow the scene's grid (landscape 1600×1000, portrait 390×844, laid like a cover image); opening.js sets them exactly. ===== */
+.op-gl{position:fixed;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;display:block;mix-blend-mode:screen}
+.op-nogl .op-gl{mix-blend-mode:normal;background:radial-gradient(70% 34% at 50% 64%,rgba(var(--k-hour-rgb),.42),transparent 70%),radial-gradient(120% 64% at 50% 0,rgba(var(--k-deep-rgb),.85),transparent 72%)}
+.hero.op{position:relative;display:block;min-height:0;padding:0;--op-top:0px;
+  --op-d:calc(50vh - max(.625vw,1vh));--op-rim:max(9.375vw,15vh);height:calc(var(--op-d) + 100vh - var(--op-top))}
+@media (orientation:portrait){.hero.op{--op-d:calc(50vh + max(4.615vw,2.133vh));--op-rim:max(30.77vw,14.22vh)}}
+.hero.op .op-name{position:absolute;left:0;top:calc(-1 * var(--op-top));width:100%;height:100vh;pointer-events:none;display:block}
+.hero.op .op-in{position:absolute;left:0;right:0;top:calc(var(--op-d) + var(--op-rim) + 24px - var(--op-top));bottom:0;margin-inline:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:clamp(20px,4vh,48px)}
+.hero.op h1{margin-block:0 18px;text-wrap:balance}
+.hero.op .lead{max-width:62ch;margin-inline:auto}
+.hero.op .actions{justify-content:center}
+/* the signature, centred with the rest: its thin line moves from beside it to above it */
+.hero.op .lead-sig{margin:-12px auto 30px}
+.hero.op .lead-sig p{border-inline-start:0;padding-inline-start:0;padding-top:16px;margin-inline:auto;position:relative}
+.hero.op .lead-sig p::before{content:"";position:absolute;inset:0 auto auto 50%;width:28px;height:1px;margin-left:-14px;background:rgba(var(--k-horizon-rgb),.45);transform-origin:center}
+@media (max-width:640px){ .hero.op .lead-sig{margin:-18px auto 20px} .hero.op .lead-sig.open p::before{animation-name:opSigX} }
+@keyframes opSigX{from{transform:scaleX(0)}}
+/* the headline arrives as the page glides down to it */
+.js .hero.op .op-in>*{opacity:0;transform:translateY(18px)}
+.js .hero.op.in .op-in>*{opacity:1;transform:none;transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.js .hero.op.in .op-in>:nth-child(3){transition-delay:.12s}.js .hero.op.in .op-in>:nth-child(4){transition-delay:.2s}.js .hero.op.in .op-in>:nth-child(5){transition-delay:.3s}
+/* while it plays, the menu comes in with the light, as in the approved mockup */
+.op-play header.nav,.op-play .dock{animation:opNav .9s ease .5s both}
+@keyframes opNav{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .js .hero.op .op-in>*{transform:none;transition:none} }   /* still waits for the scroll, then simply appears */
+/* without scripts: an ordinary hero */
+html:not(.js) .hero.op{height:auto}
+html:not(.js) .hero.op .op-in{position:static;padding-block:140px 60px}
+html:not(.js) .hero.op .op-name,html:not(.js) .op-gl{display:none}
