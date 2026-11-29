@@ -79,42 +79,6 @@
   function closeMenu(){ if(nav){ nav.classList.remove('open'); mb&&mb.setAttribute('aria-expanded','false'); } }
   mb&&mb.addEventListener('click',function(){ var o=nav.classList.toggle('open'); mb.setAttribute('aria-expanded',o?'true':'false'); });
 
-  /* ---------- liquid glass: light that leans toward you, a drop on entry ---------- */
-  var glasses=[];
-  function ripple(g,x,y){
-    if(reduce||!fine) return;   // touch screens: no drop ripple (a plain pressed state is enough)
-    var wrap=g.querySelector(':scope > .ripple-wrap');
-    if(!wrap){ wrap=document.createElement('span'); wrap.className='ripple-wrap'; wrap.setAttribute('aria-hidden','true'); g.appendChild(wrap); }
-    var r=g.getBoundingClientRect(), d=document.createElement('i');
-    var size=Math.max(r.width,r.height)*1.15;
-    d.style.cssText='left:'+(x-r.left)+'px;top:'+(y-r.top)+'px;width:'+size+'px;height:'+size+'px;margin:'+(-size/2)+'px 0 0 '+(-size/2)+'px';
-    wrap.appendChild(d); setTimeout(function(){ d.remove(); },1300);
-  }
-  function bindGlass(g){
-    if(g._g) return; g._g=1; glasses.push(g);
-    g.addEventListener('pointerenter',function(ev){ ripple(g,ev.clientX,ev.clientY); });
-  }
-  if(fine && !reduce){
-    (function prox(){
-      var moving=performance.now()-lastMove<1200;
-      if(moving){
-        for(var i=0;i<glasses.length;i++){
-          var g=glasses[i], r=g.getBoundingClientRect();
-          if(r.bottom<0||r.top>innerHeight){ continue; }
-          var dx=Math.max(r.left-px,0,px-r.right), dy=Math.max(r.top-py,0,py-r.bottom), d=Math.hypot(dx,dy);
-          var near=Math.max(0,1-d/160);
-          if(near>0||g._near>0){
-            g.style.setProperty('--near',near.toFixed(3));
-            g.style.setProperty('--mx',(px-r.left).toFixed(0)+'px'); g.style.setProperty('--my',(py-r.top).toFixed(0)+'px');
-            g.style.setProperty('--ang',(Math.atan2(py-(r.top+r.height/2),px-(r.left+r.width/2))*180/Math.PI+90).toFixed(1)+'deg');
-            g._near=near;
-          }
-        }
-      }
-      requestAnimationFrame(prox);
-    })();
-  }
-
   /* ---------- tilt (cards) ---------- */
   function tilt(c){
     if(!fine||reduce||c._tilt) return; c._tilt=1;
@@ -190,7 +154,6 @@
   /* ---------- hooks for render.js ---------- */
   window.EB=window.EB||{};
   EB.refresh=function(){
-    [].forEach.call(document.querySelectorAll('.glass'),bindGlass);
     [].forEach.call(document.querySelectorAll('.card,.slot,.step,.principle,.brief li,.proj,.pkg,.deliver li'),tilt);
     collect(); onScroll(); if(!reduce){ targets(); kick(); }
   };

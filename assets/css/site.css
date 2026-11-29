@@ -69,11 +69,9 @@ a{color:inherit;text-decoration:none}
   background:linear-gradient(160deg,rgba(var(--k-white-rgb),.11),rgba(var(--k-white-rgb),.03) 42%,rgba(var(--k-dusk-rgb),.06));
   -webkit-backdrop-filter:blur(22px) saturate(180%) brightness(1.06);backdrop-filter:blur(22px) saturate(180%) brightness(1.06);
   box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.3),inset 0 -1px 0 rgba(var(--k-white-rgb),.06),inset 0 0 0 1px var(--line),0 24px 60px -24px rgba(var(--k-black-rgb),.65),0 2px 10px -4px rgba(var(--k-black-rgb),.4)}
-.glass{scale:calc(1 + var(--near,0) * .0024);transition:scale .5s var(--ease)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:calc(.25 + var(--near,0) * .15);background:radial-gradient(380px circle at var(--mx,30%) var(--my,0%),rgba(190,225,255,.2),transparent 58%)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.25;background:radial-gradient(380px circle at 30% 0%,rgba(190,225,255,.2),transparent 58%)}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
-  background:conic-gradient(from var(--ang,0deg),rgb(63 224 232 / calc(var(--near,0)*.19)),rgb(46 98 255 / calc(var(--near,0)*.1)) 12%,transparent 28%,transparent 72%,rgb(224 123 224 / calc(var(--near,0)*.11)) 88%,rgb(63 224 232 / calc(var(--near,0)*.19))),
-    linear-gradient(135deg,rgba(var(--k-white-rgb),.5),rgba(var(--k-white-rgb),0) 30%,rgba(var(--k-white-rgb),0) 66%,rgba(var(--k-dusk-rgb),.4) 86%,rgba(var(--k-horizon-rgb),.4));
+  background:linear-gradient(135deg,rgba(var(--k-white-rgb),.5),rgba(var(--k-white-rgb),0) 30%,rgba(var(--k-white-rgb),0) 66%,rgba(var(--k-dusk-rgb),.4) 86%,rgba(var(--k-horizon-rgb),.4));
   -webkit-mask:linear-gradient(var(--k-black) 0 0) content-box,linear-gradient(var(--k-black) 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 /* ---------- progress + header ---------- */
 header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;padding-block:14px}
@@ -288,14 +286,9 @@ footer .c{font-family:var(--latin);font-size:13px;color:var(--dim);direction:ltr
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1!important;transform:none!important;filter:none!important}
-  .glass{scale:none}
 }
 /* ===================== v3 additions ===================== */
 /* ---- particles inside glass on hover ---- */
-/* ---- water drop on entering glass: one soft ring, then gone ---- */
-.ripple-wrap{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}
-.ripple-wrap i{position:absolute;border-radius:50%;transform:scale(0);opacity:0;background:radial-gradient(circle,transparent 52%,rgba(220,240,255,.13) 60%,rgba(var(--k-white-rgb),.05) 64%,transparent 70%);animation:drop 1.25s cubic-bezier(.16,.7,.25,1) forwards}
-@keyframes drop{0%{transform:scale(.02);opacity:.95}100%{transform:scale(1);opacity:0}}
 /* ---- stats ---- */
 .stats{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px;position:relative}
 .stats::after{content:"";position:absolute;left:18%;right:18%;bottom:-20px;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--k-horizon-rgb),.38),transparent)}   /* the horizon under the row */
@@ -402,7 +395,6 @@ div.done .code{font-family:var(--latin);font-size:28px;letter-spacing:.12em;dire
 .draft-bar a,.draft-bar button{text-decoration:underline}.draft-bar button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 @media (max-width:980px){ .svc-hero,.order{grid-template-columns:1fr} .world{max-width:440px} }
 @media (max-width:620px){ .form .row2{grid-template-columns:1fr} .brand .wm{font-size:10.5px;letter-spacing:.22em} }
-@media (prefers-reduced-motion:reduce){ .ripple-wrap{display:none} }
 /* ---- payments ---- */
 .paylist{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:0}
 .paym{height:76px;min-width:150px;flex:1 1 150px;padding:0 22px;display:grid;place-items:center;border-radius:18px}
@@ -552,7 +544,7 @@ select{cursor:pointer}
 @media (max-width:860px){
   .dock{background:rgba(10,14,42,.78);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
     box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.14),inset 0 0 0 1px rgba(var(--k-haze-rgb),.12),0 18px 40px -16px rgba(var(--k-black-rgb),.8)}
-  .dock::before,.dock::after,.dock .ripple-wrap{display:none!important}
+  .dock::before,.dock::after{display:none!important}
   .dock a{color:#9fb0cc}
   .dock a[aria-current="page"]{color:var(--k-white);background:rgba(120,150,255,.16);box-shadow:inset 0 0 0 1px rgba(120,160,255,.22)}
   .dock a[aria-current="page"] svg{stroke:var(--horizon)}
@@ -1735,7 +1727,6 @@ a.wkpi:hover .wk-go{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){ .wrise,.wm-card,.wni.new>i::after,.ws-entry::before{animation:none} .wsx{transition:none} .wkpi,.wproj,.ws-entry{transition:none} }
 /* ===== phones: no ripples, drops or spreading rings — a pressed colour and calm transitions only (desktop unchanged) ===== */
 @media (max-width:860px), (pointer:coarse){
-  .ripple-wrap{display:none!important}
   .lb-waves{display:none}
   .proj .play::after{animation:none;opacity:0}
   .track li.now i::before,.track li.now i::after{animation:none;opacity:0}
