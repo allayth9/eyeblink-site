@@ -6,13 +6,14 @@
 import assert from "node:assert/strict";
 let DatabaseSync; try { ({ DatabaseSync } = await import("node:sqlite")); } catch { console.log("guard: skipped (node:sqlite needs Node 22.13+)"); process.exit(0); }
 
-const told = []; let site = null;
+const told = []; let site = null, ticks = 0, tickFails = false;
 globalThis.fetch = async (url, init) => {
   if (String(url).startsWith("https://api.telegram.org/")) { told.push(JSON.parse(init.body).text); return new Response(JSON.stringify({ ok: true })); }
   if (String(url) === "https://eyeblinkstudio.com/api/health" && site) return site();
+  if (String(url) === "https://eyeblinkstudio.com/api/tick") { ticks++; if (tickFails) throw new Error("tick broke"); return new Response(null, { status: 204 }); }
   throw new Error("unexpected fetch: " + url);
 };
-const { watch, health } = await import("../guard/worker.js");
+const { watch, health, tick } = await import("../guard/worker.js");
 
 function d1(sq) {
   const stmt = (sql, args = []) => ({ bind: (...a) => stmt(sql, a), run: async () => sq.prepare(sql).run(...args), first: async () => sq.prepare(sql).get(...args) ?? null, all: async () => ({ results: sq.prepare(sql).all(...args) }) });
@@ -40,11 +41,15 @@ await watch(bare, mins(t, -10), well); assert.deepEqual([told.length, writes], [
 await watch(env, mins(t, -5), well);
 assert.deepEqual(told, ["🛡 الحارس يعمل\nيفحص eyeblinkstudio.com كل 5 دقائق، ويخبرك هنا إن توقّف أو تأخرت النسخة الاحتياطية.\nالموقع الآن: يعمل، النسخة b1dcb89."]);
 told.length = 0; writes = 0;
-// the site is well: nothing is said or written
-await watch(env, t, well); assert.deepEqual([told.length, writes], [0, 0]);
+// the site is well: nothing is said or written, and the site's own jobs are started (api/tick)
+ticks = 0; await watch(env, t, well); assert.deepEqual([told.length, writes, ticks], [0, 0, 1]);
+// a tick that breaks changes nothing for the guard
+tickFails = true; await tick(); await watch(env, mins(t, 1), well); tickFails = false;
+assert.deepEqual([told.length, writes, ticks], [0, 0, 3]);
 
 // one failed check: quiet (a blip); a second: the note, saying since when and the last answer
-await watch(env, mins(t, 5), sick); assert.equal(told.length, 0); assert.equal(state().fails, 1);
+ticks = 0; await watch(env, mins(t, 5), sick); assert.equal(told.length, 0); assert.equal(state().fails, 1);
+assert.equal(ticks, 0, "no jobs started while the site is not well");
 await watch(env, mins(t, 10), sick); assert.equal(told.length, 1);
 assert.match(told[0], /^🔴 الموقع لا يستجيب\neyeblinkstudio\.com لم يُجب على فحصين متتاليين، منذ 9:05 .\.\nآخر جواب: خطأ 522 \(تعذّر الوصول إلى الخادم\)\.\nستصلك رسالة حين يعود\.$/);
 // still down: nothing more is said, and nothing more is written

@@ -1,5 +1,6 @@
 // The guard: a small Worker of its own beside the site (the site cannot report that it is down). Every 5 minutes it asks
-// the live site's /api/health. The studio hears on Telegram:
+// the live site's /api/health and, when the site is well, calls /api/tick, the site's clock for its own jobs (the morning
+// digest, reminders, the weekly backup…), which used to wait for someone to open the site. The studio hears on Telegram:
 //   when the site stops answering, after two failed checks in a row (a blip stays quiet), and once more when it is back;
 //   each day at 10:00 (Damascus), when the newest weekly backup is more than 8 days old (it is made when the panel opens);
 //   each Sunday at 10:00, the week in a few lines: silence means all is well, and a Sunday with no note means the guard stopped.
@@ -22,6 +23,12 @@ export async function health() {
     if (!j.kv || !j.db) return { ok: false, why: "التخزين لا يجيب (" + [!j.kv && "KV", !j.db && "D1"].filter(Boolean).join(" و") + ")", commit: j.commit };
     return { ok: true, commit: j.commit };
   } catch (e) { return { ok: false, why: e && e.name === "TimeoutError" ? "لم يُجب خلال 10 ثوانٍ" : "تعذّر الاتصال" }; }
+}
+
+// the site's own jobs (api/tick.js: the morning digest, reminders, recurring tasks, the weekly backup…) run on this clock,
+// not only when someone opens the site; whatever the answer, the guard goes on (a job that breaks is told by the site itself)
+export async function tick() {
+  try { await fetch(SITE + "/api/tick", { headers: { "user-agent": "eyeblink-guard" }, signal: AbortSignal.timeout(25000) }); } catch {}
 }
 
 // Damascus wall time: the day (for "once a day"), the hour and the weekday
@@ -48,11 +55,12 @@ async function weekErrors(env, now) {
   catch { return null; }
 }
 
-export async function watch(env, now = new Date(), look = health) {
+export async function watch(env, now = new Date(), look = health, jobs = tick) {
   const say = text => telegram(env, text);
   const before = (await env.EB.get("guard:state")) || "{}", S = JSON.parse(before);
   S.outages = (S.outages || []).filter(o => now - new Date(o.to) < 7 * 864e5);
   const h = await look();
+  if (h.ok) await jobs();
   // the first note that reaches Telegram says the guard is on (until the secrets are set, it is tried again each run)
   if (!S.hello && h.ok && (await say("🛡 الحارس يعمل\nيفحص " + HOST + " كل 5 دقائق، ويخبرك هنا إن توقّف أو تأخرت النسخة الاحتياطية.\nالموقع الآن: يعمل" + (h.commit ? "، النسخة " + h.commit : "") + "."))?.ok) S.hello = 1;
   if (!h.ok) {

@@ -81,6 +81,19 @@ test("a body that is not an object breaks no route", async ({ browser, request }
   await ctx.close();
 });
 
+// the site's clock (api/tick.js, called by the guard every 5 minutes): anyone may call it, it answers nothing, and the
+// jobs keep their own pace; the weekly backup is made when there is none from this week, and only once
+test("the site's clock: anyone may call it, it says nothing, and the weekly backup is made once", async ({ request }) => {
+  const panel = { authorization: "Bearer " + ADMIN_PASSWORD };
+  const snaps = async () => (await (await request.get("/api/backup?list=1", { headers: panel })).json()).snaps.length;
+  const before = await snaps();
+  for (let i = 0; i < 3; i++) {
+    const r = await request.get("/api/tick");
+    expect(r.status()).toBe(204); expect(await r.text()).toBe(""); expect(r.headers()["cache-control"]).toBe("no-store");
+  }
+  expect(await snaps(), "one snapshot when none is a week old, never one per call").toBe(before === 0 ? 1 : before);
+});
+
 // last in the run on purpose: it locks this address out of the panel for the rest of the hour
 test("ten wrong panel passwords lock the address (counted in D1, not KV)", async ({ request }) => {
   for (let i = 0; i < 10; i++) expect((await request.get("/api/auth", { headers: { authorization: "Bearer wrong-" + i } })).status()).toBe(401);

@@ -23,9 +23,11 @@ const EB = {
   get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, String(v)); }, delete: async k => { kv.delete(k); },
   list: async ({ prefix }) => ({ keys: [...kv.keys()].filter(k => k.startsWith(prefix || "")).map(name => ({ name })), list_complete: true }),
 };
-const ran = [];
+const ran = [], lim = new Map();
 const DB = {
-  prepare: sql => ({ bind: (...a) => ({ sql, a, all: async () => ({ results: [] }), first: async () => null, run: async () => ({}) }) }),
+  // a statement, bound or not; the hourly pace is counted in D1's limits table, kept here in «lim»
+  prepare: sql => { const st = (a = []) => ({ sql, a, bind: (...b) => st(b), all: async () => ({ results: [] }), run: async () => ({}),
+    first: async () => /RETURNING n/.test(sql) ? { n: lim.set(a[0], (lim.get(a[0]) || 0) + 1).get(a[0]) } : /FROM limits/.test(sql) && lim.has(a[0]) ? { n: lim.get(a[0]) } : null }); return st(); },
   batch: async list => { for (const s of list) ran.push(s.sql + " ← " + s.a.join(",")); return []; },
 };
 await m.sweepDeletions({ EB, DB });
