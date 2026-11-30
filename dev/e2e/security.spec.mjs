@@ -51,7 +51,7 @@ test("inline scripts run only with the response's nonce (no 'unsafe-inline')", a
 
 test("developer files, dot files and the server's own source are not served", async ({ request }) => {
   for (const path of ["/.env", "/.dev.vars", "/.gitignore", "/.github/workflows/tests.yml", "/dev/README.md", "/dev/package.json", "/dev/test-orders.mjs",
-    "/functions/README.md", "/functions/api/work.js", "/functions/_lib/shared.js"])
+    "/functions/README.md", "/functions/api/work.js", "/functions/_lib/shared.js", "/guard/worker.js", "/guard/wrangler.toml"])
     expect((await request.get(path)).status(), path).toBe(404);
 });
 

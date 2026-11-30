@@ -8,7 +8,8 @@ at the address its path spells; everything under `_lib/` is a plain module the r
 
 | Path | What it is |
 |---|---|
-| `_middleware.js` | Runs on every response: security headers, the page policy (CSP, with a fresh nonce for each page), tab titles written into the pages, `/admin/…` opening the panel, and what is not part of the site kept out of it (`dev/`, `functions/`, dot-files) |
+| `_middleware.js` | Runs on every response: security headers, the page policy (CSP, with a fresh nonce for each page), tab titles written into the pages, `/admin/…` opening the panel, what is not part of the site kept out of it (`dev/`, `functions/`, `guard/`, dot-files), and any request that breaks: a plain 500 for the visitor, and `_lib/errors.js` tells the studio |
+| `_lib/errors.js` | A request that broke: counted in D1 (`errors`, one row per error per hour, 30 days), and told on Telegram the first time in each hour, from the live site only, with the route and the error and nothing the request carried |
 | `api/` | One file per service (the list is below). The head of each file names its requests |
 | `d/`, `quote/`, `agreement/`, `team-agreement/` | A quote or an agreement as its own page: `/d/<token>`, and three addresses that say what the link is |
 | `w/` | One work as its own page, `/w/<slug>`, with the preview a shared link shows |
@@ -19,6 +20,12 @@ at the address its path spells; everything under `_lib/` is a plain module the r
 | `_lib/s3.js` | Signed links, for uploads that go straight from the browser to R2 |
 | `_lib/sniff.js` | What an uploaded file really is, read from its first bytes |
 | `_lib/work/` | The workspace behind `/api/work`, in parts (below) |
+
+Beside the site, in `guard/` (not served, not part of Pages), is **the guard**: a Worker of its own that a timer runs
+every 5 minutes. It asks `/api/health`, and tells the studio on Telegram when the site has failed two checks in a row
+and when it is back; at 10:00 (Damascus) when the newest weekly backup is more than 8 days old; and each Sunday at
+10:00, the week in a few lines. Its state is one KV value (`guard:state`), written only when something changes.
+Setup and deploy: `guard/wrangler.toml`.
 
 ## The routes in `api/`
 
@@ -140,7 +147,7 @@ Run from `dev/` (the first time: `npm install`, then `npx playwright install chr
 | Command | What it proves |
 |---|---|
 | `npm test` | The privacy and security rules, one file per subject (`test-*.mjs`), with no packages |
-| `npm run names` | Every module in `functions/`: no name used without a definition or an import, no import of what is not exported, no circle of imports, and nothing declared, imported or exported that nobody uses |
+| `npm run names` | Every module in `functions/` and `guard/`: no name used without a definition or an import, no import of what is not exported, no circle of imports, and nothing declared, imported or exported that nobody uses |
 | `npm run e2e` | The site on a local, empty copy (wrangler), driven by Playwright: every page on a phone and a desktop, the security headers, the panel's two-step sign-in, a request from the client to the panel, and the whole workspace through `/api/work` |
 
 GitHub runs all three on every push. A second checkout on the same machine runs the e2e on a port of its own:

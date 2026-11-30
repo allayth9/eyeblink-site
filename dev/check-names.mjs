@@ -1,4 +1,4 @@
-// Reads every module under functions/ and fails on what only shows up when a visitor reaches that line, and on what
+// Reads every module under functions/ and guard/ and fails on what only shows up when a visitor reaches that line, and on what
 // is left lying around:
 //   1. a name used that is neither declared, imported, nor given by the Workers runtime (a forgotten import);
 //   2. an import of a name its file does not export, or from a file that is not there;
@@ -18,13 +18,14 @@ const GLOBALS = new Set(`Array ArrayBuffer Blob Boolean DataView Date Error Form
   TextDecoder TextEncoder TypeError URL URLSearchParams Uint8Array Uint32Array WeakMap AbortController atob btoa console crypto decodeURIComponent encodeURIComponent escape fetch isFinite isNaN parseFloat parseInt
   setTimeout clearTimeout structuredClone undefined NaN Infinity globalThis caches`.split(/\s+/));
 const here = p => fileURLToPath(new URL(p, import.meta.url)).replace(/\\/g, "/");
-const root = here("../functions");
-const list = d => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? list(p) : n.endsWith(".js") ? [p.replace(/\\/g, "/")] : []; });
+const repo = here(".."), roots = [here("../functions"), here("../guard")];
+// (a dot-folder is a tool's own output, such as wrangler's .wrangler/, never source)
+const list = d => readdirSync(d).filter(n => !n.startsWith(".")).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? list(p) : n.endsWith(".js") ? [p.replace(/\\/g, "/")] : []; });
 const tests = [...readdirSync(here(".")).filter(n => /^test-.*\.mjs$/.test(n)).map(n => here("./" + n)), ...readdirSync(here("./e2e")).filter(n => n.endsWith(".mjs")).map(n => here("./e2e/" + n))].map(f => readFileSync(f, "utf8"));
-const short = f => f.slice(root.length - "functions".length), errors = [], M = new Map();
+const short = f => f.slice(repo.replace(/\/$/, "").length + 1), errors = [], M = new Map();
 const within = (inner, outer) => outer.range[0] <= inner.range[0] && inner.range[1] <= outer.range[1];
 
-for (const f of list(root)) {
+for (const f of roots.flatMap(list)) {
   const src = readFileSync(f, "utf8"), line = pos => src.slice(0, pos).split("\n").length, at = pos => `${short(f)}:${line(pos)}: `; let ast;
   try { ast = acorn.parse(src, { ecmaVersion: "latest", sourceType: "module", ranges: true }); } catch (e) { errors.push(`${short(f)}: does not parse: ${e.message}`); continue; }
   const sm = analyze(ast, { ecmaVersion: 2022, sourceType: "module" }), mod = sm.globalScope.childScopes[0], exports = new Map(), imports = [];
@@ -55,7 +56,8 @@ for (const [f, m] of M) for (const i of m.imports) {
 }
 // an export is a promise to other modules: one nobody takes up is either dead or should not be exported
 const tested = (f, n) => tests.some(t => t.includes(basename(f)) && new RegExp("\\b" + n + "\\b").test(t));
-for (const [f, m] of M) for (const [n, pos] of m.exports) if (!/^onRequest/.test(n) && !m.asked.has(n) && !m.asked.has("*") && !tested(f, n))
+// (a route's onRequest… and a Worker's default export are taken up by the platform itself)
+for (const [f, m] of M) for (const [n, pos] of m.exports) if (!/^onRequest/.test(n) && n !== "default" && !m.asked.has(n) && !m.asked.has("*") && !tested(f, n))
   errors.push(m.at(pos) + `«${n}» is exported and nothing imports it`);
 const state = new Map(), walk = (f, path) => { if (state.get(f) === 2) return; if (state.get(f) === 1) { errors.push("modules import each other in a circle: " + path.slice(path.indexOf(f)).concat(f).map(short).join(" → ")); return; }
   state.set(f, 1); for (const d of M.get(f).deps) walk(d, path.concat(f)); state.set(f, 2); };
