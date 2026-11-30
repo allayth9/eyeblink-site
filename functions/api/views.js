@@ -1,4 +1,5 @@
 import { isAdmin, telegram, currentUser, limited } from "../_lib/shared.js";
+import { table } from "../_lib/db.js";
 // View counts for the works in the gallery (D1, binding "DB").
 // GET  /api/views         — public: { ok, views: { "<work id>": n } } for every work on the site
 // POST /api/views { id }  — public: one real view of a work (a visitor opened it to watch it).
@@ -15,22 +16,7 @@ async function workIds(env){
   let c = {}; try { c = JSON.parse(await env.EB.get("content", { cacheTtl: 60 }) || "{}"); } catch {}
   return [...new Set((c.projects || []).filter(p => p && p.title).map(workKey))];
 }
-let ready = false;
-async function db(env){
-  if (!env.DB) return null;
-  if (!ready) {
-    await env.DB.batch([
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS work_views (id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, seed INTEGER NOT NULL DEFAULT 0, updated_at TEXT)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS view_hits (k TEXT PRIMARY KEY, day TEXT NOT NULL)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS work_likes (id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS like_seed (id TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS like_hits (k TEXT PRIMARY KEY, id TEXT NOT NULL, at TEXT, who TEXT)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS interest (k TEXT PRIMARY KEY, day TEXT NOT NULL, works TEXT, told INTEGER NOT NULL DEFAULT 0)"),
-    ]);
-    ready = true;
-  }
-  return env.DB;
-}
+const db = env => table(env, "work_views", "view_hits", "work_likes", "like_seed", "like_hits", "interest");
 function seedN(){ return SEED_MIN + (crypto.getRandomValues(new Uint32Array(1))[0] % (SEED_MAX - SEED_MIN + 1)); }
 async function seedMissing(D, ids){
   if (!ids.length) return;

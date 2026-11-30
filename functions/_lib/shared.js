@@ -1,3 +1,4 @@
+import { table } from "./db.js";
 // Shared by every route in functions/api: admin auth, client accounts, notifications, money, invoices, e-mails.
 // ---- admin auth ----
 // Password: a hash saved from the admin panel (KV "auth:hash"), or else the ADMIN_PASSWORD secret.
@@ -42,9 +43,8 @@ export function uaShort(ua){ ua=String(ua||"");
 export async function secLog(env, req, kind, data){
   if(!env.DB) return;
   try {
-    const D=env.DB, cf=req.cf||{}, ip=req.headers.get("cf-connecting-ip")||"";
+    const D=await table(env, "security_log"), cf=req.cf||{}, ip=req.headers.get("cf-connecting-ip")||"";
     const masked=ip.includes(":")?ip.split(":").slice(0,3).join(":")+":…":ip.replace(/\.\d+$/,".xxx");
-    await D.prepare("CREATE TABLE IF NOT EXISTS security_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, ip TEXT, city TEXT, country TEXT, agent TEXT, data TEXT)").run();
     await D.prepare("INSERT INTO security_log (at, kind, ip, city, country, agent, data) VALUES (?,?,?,?,?,?,?)")
       .bind(new Date().toISOString(), kind, masked.slice(0,48), String(cf.city||"").slice(0,60), String(cf.country||"").slice(0,4), uaShort(req.headers.get("user-agent")), data?JSON.stringify(data).slice(0,300):null).run();
     if(Math.random()<0.02) await D.prepare("DELETE FROM security_log WHERE at < ?").bind(new Date(Date.now()-90*86400e3).toISOString()).run();
@@ -104,15 +104,13 @@ export async function pbkdf2(pw, salt){
 // Attempt counters (sign-in tries, codes, messages an hour…) live in D1: one statement each, exact under load, and they never
 // spend KV's daily writes (on the free plan a burst of bad sign-ins could otherwise use them all and stop everyone's sign-in
 // for the rest of the day). Without D1 (local tests) they fall back to KV.
-let LIM = false;
-async function limTable(env){ if (!LIM) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)").run(); LIM = true; } }
 export async function hits(env, key){
   if (!env.DB) return +(await env.EB.get(key) || 0);
-  await limTable(env); const r = await env.DB.prepare("SELECT n FROM limits WHERE k=? AND exp>=?").bind(key, Date.now()).first(); return r ? r.n : 0;
+  const r = await (await table(env, "limits")).prepare("SELECT n FROM limits WHERE k=? AND exp>=?").bind(key, Date.now()).first(); return r ? r.n : 0;
 }
 export async function bump(env, key, ttl){   // +1, the window starting at the first try; returns the new count
   if (!env.DB) { const n = +(await env.EB.get(key) || 0) + 1; await env.EB.put(key, String(n), { expirationTtl: ttl }); return n; }
-  await limTable(env); const now = Date.now();
+  await table(env, "limits"); const now = Date.now();
   const r = await env.DB.prepare("INSERT INTO limits (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN exp < ?3 THEN 1 ELSE n + 1 END, exp = CASE WHEN exp < ?3 THEN ?2 ELSE exp END RETURNING n")
     .bind(key, now + ttl * 1000, now).first();
   if (Math.random() < 0.01) await env.DB.prepare("DELETE FROM limits WHERE exp < ?").bind(now).run();
@@ -389,7 +387,7 @@ export async function newInvoice(env, kind, amount){
   // The first time it carries on from the old KV counter; KV keeps a copy (for the backup, and the counter where there is no D1).
   // If D1 fails the invoice is not made (an error, tried again) rather than risk a number that D1 would hand out again.
   let seq = +(await env.EB.get("invseq") || 0) + 1, no;
-  if (env.DB) await env.DB.prepare("CREATE TABLE IF NOT EXISTS seq (name TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
+  await table(env, "seq");
   // a number an imported (earlier) invoice already carries is skipped
   for (let k = 0; k < 50; k++) {
     if (env.DB) seq = (await env.DB.prepare("INSERT INTO seq (name, n) VALUES ('inv', ?) ON CONFLICT(name) DO UPDATE SET n = n + 1 RETURNING n").bind(seq).first()).n;

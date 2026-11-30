@@ -1,3 +1,4 @@
+import { table } from "../_lib/db.js";
 // A page for one work: /w/<slug> (Arabic) or /w/<slug>?l=en.
 // It is the work page of the site (same header, footer, styles), with its middle replaced by this work: the title and
 // the line about it, the film, views · like · share, its story and Behind the Frame, then similar works and the contact
@@ -15,8 +16,7 @@ export async function onRequestGet({ request, env, params }) {
   if (!p) return Response.redirect(new URL(en ? "/en/work" : "/work", url).toString(), 302);
 
   if (env.DB && !BOT.test(request.headers.get("user-agent") || "")) try {
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS share_opens (slug TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, last TEXT)").run();
-    await env.DB.prepare("INSERT INTO share_opens (slug, n, last) VALUES (?, 1, ?) ON CONFLICT(slug) DO UPDATE SET n = n + 1, last = excluded.last").bind(slug, new Date().toISOString()).run();
+    await (await table(env, "share_opens")).prepare("INSERT INTO share_opens (slug, n, last) VALUES (?, 1, ?) ON CONFLICT(slug) DO UPDATE SET n = n + 1, last = excluded.last").bind(slug, new Date().toISOString()).run();
   } catch {}
 
   const base = await env.ASSETS.fetch(new Request(new URL(en ? "/en/work" : "/work", url)));

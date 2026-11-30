@@ -1,4 +1,5 @@
 import { isAdmin, json, h, telegram, sweepReminders, sweepDeletions, later } from "../_lib/shared.js";
+import { table } from "../_lib/db.js";
 // POST /api/track — the site: one anonymous page view (no cookies, no personal data; IP is never stored)
 // GET  /api/track?days=30 — admin: daily totals, sources, pages, countries, devices and the latest visits
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegrambot|discord|headless|lighthouse|pingdom|monitor/i;
@@ -29,7 +30,7 @@ export async function onRequestPost(ctx) {
   const c = (v, m) => String(v ?? "").slice(0, m), cf = request.cf || {}, day = new Date().toISOString().slice(0, 10), key = "stat:" + day;
   const page = c(d.p, 80).replace(/\.html$/, "").replace(/^\/en/, "/en ") || "/", u = uaInfo(ua), src = sourceOf(c(d.r, 300), c(d.u, 120));
   // the day's totals live in D1 (one row a day): a page view never spends one of KV's daily writes, which sign-in and requests need
-  const D = env.DB; if (D) await D.prepare("CREATE TABLE IF NOT EXISTS stats (day TEXT PRIMARY KEY, data TEXT NOT NULL)").run();
+  const D = await table(env, "stats");
   // (the first view of a day with no row yet picks up what KV counted earlier that day, so the switch day is not cut in two)
   let s; try { const row = D && await D.prepare("SELECT data FROM stats WHERE day=?").bind(day).first(); s = JSON.parse((row && row.data) || await env.EB.get(key) || "null"); } catch {}
   s ||= { day, views: 0, visits: 0, visitors: 0, pages: {}, sources: {}, countries: {}, devices: {}, browsers: {}, os: {}, langs: {}, recent: [] };

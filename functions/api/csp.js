@@ -1,4 +1,5 @@
 import { isAdmin, json } from "../_lib/shared.js";
+import { table } from "../_lib/db.js";
 // POST /api/csp — browsers report what the page policy (functions/_middleware.js, report only) would have blocked.
 //                 Kept per day in D1 (table csp, not KV: reports must never spend KV's daily writes) as
 //                 { "<directive> <blocked origin> · <page>": count }; KV only where there is no D1 (local tests).
@@ -16,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   const line = (dir + " " + (/^(inline|eval|wasm-eval)$/.test(blocked) ? blocked : where(blocked)) + " · " + page.slice(0, 60)).slice(0, 160);
   const today = new Date().toISOString().slice(0, 10);
   if (env.DB) {
-    const D = env.DB; await D.prepare("CREATE TABLE IF NOT EXISTS csp (day TEXT NOT NULL, line TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, line))").run();
+    const D = await table(env, "csp");
     const known = await D.prepare("SELECT n FROM csp WHERE day=? AND line=?").bind(today, line).first();
     if (known ? known.n >= CAP : (await D.prepare("SELECT COUNT(*) AS c FROM csp WHERE day=?").bind(today).first()).c >= LINES) return new Response(null, { status: 204 });
     await D.prepare("INSERT INTO csp (day, line, n) VALUES (?, ?, 1) ON CONFLICT(day, line) DO UPDATE SET n = n + 1").bind(today, line).run();

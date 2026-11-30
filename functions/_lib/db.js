@@ -1,5 +1,13 @@
-// The site's database (Cloudflare D1, binding "DB"): the workspace's tables, the changes made to them over time,
-// and db(env), which puts both in place before the first query of each worker instance.
+// The site's database (Cloudflare D1, binding "DB"): every table, in one place. Two families:
+//   the workspace (projects, tasks, invoices…): SCHEMA makes its tables and MIGRATIONS holds every change made to them
+//     since, in order; db(env) puts both in place before the first query of each worker instance.
+//   the site's own small tables (attempt counters, the security log, visit and view counts…): TABLES, made one by one by
+//     table(env, name) the first time each is needed, apart from the workspace, so that sign-in, the logs and the
+//     counts never wait on a workspace change (or fail with one).
+// A new workspace table: a CREATE TABLE IF NOT EXISTS line in SCHEMA. A new column: an ALTER TABLE line at the END of
+// MIGRATIONS (SCHEMA keeps each table as it was first made). MIGRATIONS only grows at its end: never edit, reorder or
+// remove a line (meta "schema" counts how many this database has had), and write each one so that running it twice
+// does no harm.
 const SCHEMA = [
   // money a client paid ahead (an advance, «سلفة»): positive rows; using it on an invoice adds a negative row tied to that invoice
   `CREATE TABLE IF NOT EXISTS credits (id TEXT PRIMARY KEY, email TEXT NOT NULL, amount REAL NOT NULL, currency TEXT NOT NULL DEFAULT '$', method TEXT, note TEXT, date TEXT, invoice_id TEXT, created_at TEXT NOT NULL)`,
@@ -122,13 +130,48 @@ const MIGRATIONS = [
 ];
 let READY = false;
 export async function db(env){
-  if (!env.DB) return null;
+  const D = env.DB; if (!D) return null;
   if (!READY) {
-    await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
-    const v = +(((await env.DB.prepare("SELECT v FROM meta WHERE k='schema'").first()) || {}).v || 0);
-    for (let i = v; i < MIGRATIONS.length; i++) { try { await env.DB.prepare(MIGRATIONS[i]).run(); } catch (e) { if (!/duplicate column/i.test(String(e && e.message || e))) throw e; } }
-    if (v < MIGRATIONS.length) await env.DB.prepare("INSERT INTO meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(MIGRATIONS.length)).run();
+    await D.batch(SCHEMA.map(s => D.prepare(s)));
+    const done = +(((await D.prepare("SELECT v FROM meta WHERE k='schema'").first()) || {}).v || 0);
+    const mark = n => D.prepare("INSERT INTO meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(n));
+    for (let i = done; i < MIGRATIONS.length; i++) {
+      // a change and its number are written together (one transaction): a change that held is never applied again,
+      // and one that fails leaves the count at the last that held, so the next request starts from there
+      try { await D.batch([D.prepare(MIGRATIONS[i]), mark(i + 1)]); }
+      catch (e) { if (!/duplicate column/i.test(String(e && e.message || e))) throw e; await mark(i + 1).run(); }   // the column is already there
+    }
     READY = true;
   }
-  return env.DB;
+  return D;
+}
+// ---- the site's own small tables ----
+const TABLES = {
+  // attempt counters: sign-in tries, codes, requests an hour… (shared.js: hits, bump, limited)
+  limits: "CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)",
+  // the panel's security log, kept 90 days (shared.js: secLog; api/auth.js reads it)
+  security_log: "CREATE TABLE IF NOT EXISTS security_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, ip TEXT, city TEXT, country TEXT, agent TEXT, data TEXT)",
+  // running numbers: 'inv' is the invoice counter (shared.js: newInvoice)
+  seq: "CREATE TABLE IF NOT EXISTS seq (name TEXT PRIMARY KEY, n INTEGER NOT NULL)",
+  // the day's visit totals, one row a day (api/track.js)
+  stats: "CREATE TABLE IF NOT EXISTS stats (day TEXT PRIMARY KEY, data TEXT NOT NULL)",
+  // what the browser's content policy blocked, counted per day and line, kept 30 days (api/csp.js)
+  csp: "CREATE TABLE IF NOT EXISTS csp (day TEXT NOT NULL, line TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, line))",
+  // how often each shared work link was opened (w/[[path]].js)
+  share_opens: "CREATE TABLE IF NOT EXISTS share_opens (slug TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, last TEXT)",
+  // views and likes of the works in the gallery (api/views.js)
+  work_views: "CREATE TABLE IF NOT EXISTS work_views (id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, seed INTEGER NOT NULL DEFAULT 0, updated_at TEXT)",
+  view_hits: "CREATE TABLE IF NOT EXISTS view_hits (k TEXT PRIMARY KEY, day TEXT NOT NULL)",
+  work_likes: "CREATE TABLE IF NOT EXISTS work_likes (id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)",
+  like_seed: "CREATE TABLE IF NOT EXISTS like_seed (id TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0)",
+  like_hits: "CREATE TABLE IF NOT EXISTS like_hits (k TEXT PRIMARY KEY, id TEXT NOT NULL, at TEXT, who TEXT)",
+  interest: "CREATE TABLE IF NOT EXISTS interest (k TEXT PRIMARY KEY, day TEXT NOT NULL, works TEXT, told INTEGER NOT NULL DEFAULT 0)",
+};
+const MADE = new Set();   // per worker instance, like READY
+// the database with these tables in place (null where there is no D1): const D = await table(env, "limits")
+export async function table(env, ...names){
+  const D = env.DB; if (!D) return null;
+  const todo = names.filter(n => !MADE.has(n));
+  if (todo.length) { await D.batch(todo.map(n => D.prepare(TABLES[n]))); todo.forEach(n => MADE.add(n)); }
+  return D;
 }

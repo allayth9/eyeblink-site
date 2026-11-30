@@ -1,4 +1,5 @@
 import { isAdmin, adminPwOk, adminPwHash, adminAlert, secLog, json, cookie, randHex, bump } from "../_lib/shared.js";
+import { table } from "../_lib/db.js";
 import { load, save, newSecret, totpCheck, otpauth, newBackup, useBackup, verifyRegistration, verifyAssertion, randB64u } from "../_lib/twofa.js";
 // The panel's sign-in. With two-step sign-in off it is one step (the password); with it on, two:
 //   GET  /api/auth  (Authorization: Bearer <password>, ?remember=1) → { ok:true } and a session
@@ -151,8 +152,7 @@ export async function onRequestPost({ request, env }) {
 const GROUP = { login: ["login"], fail: ["fail", "lock"], change: ["password", "2fa_add", "2fa_remove", "2fa_off", "codes", "logout_all", "backup"] };
 async function securityLog(env, request, q){
   if (!env.DB) return json({ ok: true, events: [], stats: { login: 0, fail: 0, lock: 0 }, sessions: 0 });
-  const D = env.DB;
-  await D.prepare("CREATE TABLE IF NOT EXISTS security_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, ip TEXT, city TEXT, country TEXT, agent TEXT, data TEXT)").run();
+  const D = await table(env, "security_log");
   const kinds = GROUP[q.get("group")] || null, before = parseInt(q.get("before")) || 0, args = [];
   let where = "1=1";
   if (kinds) { where += " AND kind IN (" + kinds.map(() => "?").join(",") + ")"; args.push(...kinds); }
