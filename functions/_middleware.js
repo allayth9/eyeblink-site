@@ -1,3 +1,4 @@
+import { reportError } from "./_lib/errors.js";
 // Page titles set in the admin (settings → tab titles) are written into the HTML itself on the way out,
 // so link previews (WhatsApp, Telegram, X…) show the same title as the browser tab — not the build-time one.
 const PAGES = ["index","services","service-editing","service-motion","service-social","service-films","work","pricing","about","contact","account","privacy"];
@@ -50,6 +51,15 @@ function secure(res) {
   return r;
 }
 export async function onRequest(ctx) {
+  try { return await handle(ctx); }
+  catch (e) {   // a request that broke: a plain answer for the visitor, and the studio hears of it (_lib/errors.js)
+    ctx.waitUntil(reportError(ctx.env, ctx.request, e).catch(() => {}));
+    const api = new URL(ctx.request.url).pathname.startsWith("/api/");
+    return secure(new Response(api ? JSON.stringify({ ok: false, error: "server" }) : "Server error",
+      { status: 500, headers: { "content-type": api ? "application/json; charset=utf-8" : "text/plain; charset=utf-8", "cache-control": "no-store" } }));
+  }
+}
+async function handle(ctx) {
   // the repo is published as it is: its developer files (dev/, dot-files) and this server's own source (functions/, which
   // Cloudflare Pages leaves out of the site by itself: said here too, so that it does not rest on that) are not part of the site
   // (tools/ and the old readme were removed on 12 Nov 2026; the edge cache may still hold them for a week)
