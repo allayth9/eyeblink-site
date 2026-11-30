@@ -166,6 +166,8 @@ const TABLES = {
   like_seed: "CREATE TABLE IF NOT EXISTS like_seed (id TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0)",
   like_hits: "CREATE TABLE IF NOT EXISTS like_hits (k TEXT PRIMARY KEY, id TEXT NOT NULL, at TEXT, who TEXT)",
   interest: "CREATE TABLE IF NOT EXISTS interest (k TEXT PRIMARY KEY, day TEXT NOT NULL, works TEXT, told INTEGER NOT NULL DEFAULT 0)",
+  // requests that broke on the server, one row per error per hour, kept 30 days (_lib/errors.js; the guard reads the week's total)
+  errors: "CREATE TABLE IF NOT EXISTS errors (key TEXT NOT NULL, hour TEXT NOT NULL, route TEXT NOT NULL, method TEXT NOT NULL, message TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (key, hour))",
 };
 const MADE = new Set();   // per worker instance, like READY
 // the database with these tables in place (null where there is no D1): const D = await table(env, "limits")

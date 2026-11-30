@@ -53,7 +53,7 @@ export async function secLog(env, req, kind, data){
 export async function adminAlert(env, req, kind){
   const cf=req.cf||{}, ua=req.headers.get("user-agent")||"";
   const where=[cf.city,cf.country].filter(Boolean).join("، ")||"غير معروف";
-  const when=new Date().toLocaleString("ar-u-nu-latn",{timeZone:"Asia/Damascus",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
+  const when=nowDamascus();
   const T={ device:["🔐 دخول جديد إلى لوحة التحكم","تمّ الدخول من جهاز جديد."],
             lock:["⚠️ أُوقف الدخول إلى لوحة التحكم مؤقتاً","عشر محاولات خاطئة لكلمة السر من العنوان نفسه، فأُوقف الدخول منه لمدة ساعة."],
             off:["🔓 أُوقف التحقق بخطوتين","أصبح الدخول إلى لوحة التحكم بكلمة السر وحدها."] }[kind];
@@ -137,6 +137,10 @@ export async function sendMail(env, to, subject, html){
   try { const r = await fetch("https://api.resend.com/emails", { method:"POST", headers:{ authorization:"Bearer "+env.RESEND_API_KEY, "content-type":"application/json" },
     body: JSON.stringify({ from: env.MAIL_FROM || "Eyeblink Studio <info@eyeblinkstudio.com>", to:[to], subject, html }) }); return r.ok; } catch { return false; }
 }
+// the studio's clock in its notes: «30 نوفمبر، 2:41 م» (Damascus time)
+export const nowDamascus = (d = new Date()) => d.toLocaleString("ar-u-nu-latn", { timeZone: "Asia/Damascus", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+// a count in Arabic: arCount(1, "مرة واحدة", "مرتين", "مرات", "مرة") → «مرة واحدة»; 2 → «مرتين»; 3 → «3 مرات»; 11 → «11 مرة»
+export const arCount = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + " " + few : n + " " + many;
 export async function telegram(env, text){
   if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT) return { ok:false, description:"TELEGRAM_TOKEN or TELEGRAM_CHAT is not set" };
   const token = String(env.TELEGRAM_TOKEN).trim().replace(/^bot/i, ""), chat = String(env.TELEGRAM_CHAT).trim();
