@@ -6,10 +6,16 @@ import { clientGet } from "../_lib/work/client/views.js";
 import { clientPost } from "../_lib/work/client/actions.js";
 import { studioGet } from "../_lib/work/studio/views.js";
 import { studioPost, isStudioAction } from "../_lib/work/studio/actions.js";
-// Workspace for Active Clients — projects, task requests, requested vs confirmed dates, activity log.
-// Accounts stay where they are (KV "EB"); the workspace lives in Cloudflare D1 (binding "DB"). Tables are created on first use.
+// The workspace: /api/work. This file is only the door: it settles who is asking and hands the request on.
+//   reading (GET)   ?admin=… → studio/views.js (the panel's session); anything else → client/views.js
+//   doing (POST)    an action the studio's tables name → studio/actions.js (the panel's session); any other name
+//                   → client/actions.js; ?tg=hook → Telegram's own calls (notify.js, checked by Telegram's secret)
+// A client here is a signed-in account with the role "client" that has chosen its own password; it reads and changes
+// only its own projects and tasks. Accounts stay in KV ("EB"); the workspace lives in D1 ("DB", functions/_lib/db.js).
+// The parts behind this file, and how to add an action: functions/README.md.
 //
-// Active Client (signed in, role "client"; only their own projects and tasks):
+// The main requests (the tables in client/actions.js and studio/*.js name every action).
+// Active Client:
 //   GET  /api/work?view=dash            summary, projects, recent tasks, upcoming dates, activity
 //   GET  /api/work?project=ID           one project with its tasks and activity
 //   GET  /api/work?task=REF             one task with its activity
@@ -21,7 +27,7 @@ import { studioPost, isStudioAction } from "../_lib/work/studio/actions.js";
 //                  { action:"decide", task, deliverable, decision:"approve"|"changes", note, points:[{t:"00:12", text}] }   on the latest version
 //                  { action:"comment", scope:"task"|"project", task|project, body, links }   { action:"deleteComment", id }   (own only)
 //                  { action:"file", project, category, title, url, note }   { action:"deleteFile", id }   (own only)
-// Studio (admin password as Bearer):
+// Studio (the panel's session):
 //   GET  /api/work?admin=1[&status=&client=&project=]
 //   POST /api/work { action:"project", id?, client_email, name, description, type, services, start_date, end_date, status, quota }
 //                  { action:"review", task, decision:"review"|"accept"|"info"|"reject", confirmed_date, note }
@@ -51,7 +57,6 @@ import { studioPost, isStudioAction } from "../_lib/work/studio/actions.js";
 // preferences. WhatsApp goes only to a number the client confirmed with explicit consent, through Meta's official Cloud API, and a
 // failed send never blocks the work: it is logged and retried (5 min, 30 min, 2 h).
 //   client: GET ?view=notifications | ?view=unread | ?view=prefs   POST { action:"read", ids|all }  { action:"prefs", email_cats, wa_cats, wa_phone, wa_consent }
-// what a client receives about a task: everything but the studio's internal fields
 export async function onRequestGet(ctx) {
   const { request, env } = ctx, q = new URL(request.url).searchParams;
   later(ctx, sweepNotify(env));

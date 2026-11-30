@@ -6,6 +6,7 @@ import { parseI, invoiceWork, workBadges, billPage, invoiceOf } from "../billing
 import { monthReport, reportPage, periodPage } from "../reports.js";
 import { CATS, prefsOf, waConfig, waReady, vapid, tgTok, tgConf } from "../notify.js";
 import { deliverablesOf, commentsOf, spaceOf } from "../space.js";
+// what a client receives about a task: everything but the studio's internal fields
 function cparse(t){ t = parse(t); if (t) delete t.assignee; return t; }
 export async function clientGet({ env, q, u, D }) {
   const e = u.email, open = OPEN.map(s => `'${s}'`).join(",");
