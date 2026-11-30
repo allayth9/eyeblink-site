@@ -2826,3 +2826,147 @@ body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
   .x-trk{width:96px}
   .x-q{grid-template-columns:minmax(0,1fr)}
 }
+/* ===================== workspace A, phase 2 (30 Nov): the lists and the pages ===================== */
+/* the head of a list: its title, its lists in a small capsule of the site's glass, and its tools */
+.x-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.x-hd .x-h{margin:0;font-size:26px}
+.x .x-seg.glass{display:inline-flex;padding:3px;border-radius:999px;margin-inline-start:auto}
+.x-seg a{height:30px;padding:0 13px;border-radius:999px;font-size:13px;line-height:30px;color:var(--mist);white-space:nowrap;transition:color .3s,background .3s}
+.x-seg a:hover{color:var(--light)}
+.x-seg a.on{color:var(--light);background:rgba(var(--k-light-rgb),.12);box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.14)}
+.x-seg b{font:300 12.5px var(--latin);margin-inline-start:5px;color:var(--mist)}
+.x-ht{display:flex;align-items:center;gap:10px}
+.x-icb{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mist);box-shadow:inset 0 0 0 1px var(--hair2);transition:color .3s,box-shadow .3s}
+.x-icb:hover,.x-icb.on{color:var(--light);box-shadow:inset 0 0 0 1px rgba(var(--k-light-rgb),.38)}
+.x-icb svg,.x-find svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.x-find{display:flex;align-items:center;gap:8px;height:34px;padding:0 4px;border-bottom:1px solid var(--hair2);color:var(--dim);min-width:170px;cursor:text;transition:border-color .3s,color .3s}
+.x-find input{all:unset;flex:1;min-width:0;font:400 13.5px/1.4 var(--body);color:var(--light)}
+.x-find input::placeholder{color:var(--dim);opacity:1}
+.x-find input::-webkit-search-cancel-button{display:none}
+.x-find:focus-within{border-color:rgba(var(--k-horizon-rgb),.55);color:var(--mist)}
+.x-icb:focus-visible,.x-seg a:focus-visible,.x-crumb:focus-visible,.x-sub a:focus-visible,.x-more:focus-visible,.x-fold:focus-visible,.x-ver:focus-visible,.x-fl:focus-visible,.x-q2:focus-visible,.x-sl:focus-visible,.x-ip:focus-visible{outline:1px solid var(--horizon);outline-offset:3px}
+.x-col.xcal{max-width:1040px}
+.xcal .wcal{margin-top:22px}
+/* lists: the cancelled and declined go quiet; the completed sit on one hairline; «more» is a quiet line with its pill */
+.x-row.off .t{color:var(--mist)}
+.x-row.off .x-st{color:var(--dim)}
+.x-one{margin-top:22px;border-top:1px solid var(--hair)}
+.x-more{display:flex;align-items:center;gap:10px;width:max-content;padding:14px 0 4px;border:0;background:none;font:inherit;font-size:13px;color:var(--mist);cursor:pointer;transition:color .3s}
+.x-more:hover{color:var(--light)}
+.x-more b{font:300 13.5px/1 var(--latin);color:var(--mist)}
+.x-more .x-pill,.x-fold .x-pill{width:28px;height:28px}
+.x-empty{margin:26px 0 0;padding:22px 0;border-block:1px solid var(--hair);color:var(--mist);font-size:14.5px}
+.x-list>.wcard.glass.x-sum{margin-top:24px}
+/* the pill that folds: the chevron of «اقرأ رؤيتنا», turning over when open */
+.x-pill.x-pd svg{transition:rotate .45s var(--ease)}
+[aria-expanded="true"]>.x-pill.x-pd svg{rotate:180deg}
+.x-ip{display:inline-grid;padding:0;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;transition:filter .3s}
+.x-ip:hover{filter:brightness(1.25)}
+
+/* ---- the task page ---- */
+.x-crumb{display:inline-block;font-size:13px;color:var(--mist);transition:color .3s}
+.x-crumb:hover{color:var(--light)}
+.x-title{font:700 28px/1.35 var(--display);margin:8px 0 2px}
+.x .x-sub a{color:inherit;border-bottom:1px solid var(--hair2);transition:color .3s,border-color .3s}
+.x .x-sub a:hover{color:var(--light)}
+.x-say2.w{color:var(--k-amber)}
+.x .track.wtrack{margin:30px 0 6px}
+.x .wstage{margin:20px 0 2px}
+@media (max-width:600px){ .x .wtrack{display:none} }
+.x-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 0;border-block:1px solid var(--hair)}
+.x-facts>div{display:grid;gap:1px;align-content:start;padding:12px 0;min-width:0}
+.x-facts span{font-size:12px;color:var(--dim)}
+.x-facts b{font-weight:400;font-size:15px;color:var(--light)}
+.x-facts .x-num{font:400 14px/1.6 var(--latin);letter-spacing:.06em}
+.x-fl{margin-inline-start:10px;padding:0;border:0;border-bottom:1px solid var(--hair2);background:none;font:inherit;font-size:12.5px;color:var(--mist);white-space:nowrap;cursor:pointer;transition:color .3s}
+.x-fl:hover,.x-fl[aria-expanded="true"]{color:var(--light)}
+.x-note{margin:18px 0 0;padding-inline-start:14px;border-inline-start:1px solid rgba(var(--k-horizon-rgb),.5);font-size:14px;line-height:1.8;color:var(--mist)}
+.x-note b{display:block;font-weight:500;font-size:13.5px;color:var(--light)}
+.x-note p{margin:2px 0 0}
+.x-note.bad{border-inline-start-color:rgba(var(--k-live-rgb),.6)}
+.x .x-form{display:grid;gap:12px;margin:18px 0 0;padding:0;background:none;box-shadow:none;border-radius:0}
+.x .x-form>b{font-weight:500;font-size:15px}
+.x .x-form .btn{justify-self:start}
+/* the one panel: what waits on the client, each part with its one action */
+.x .wcard.glass.x-act{margin-top:24px;padding:20px 22px;scroll-margin-top:110px}
+.x-pb+.x-pb{margin-top:18px;padding-top:18px;border-top:1px solid var(--hair)}
+.x-pt{display:block;font-weight:500;font-size:15.5px;color:var(--light)}
+.x-pb>p{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--mist)}
+.x-pq{margin:12px 0 0;padding-inline-start:14px;border-inline-start:1px solid rgba(var(--k-amber-rgb),.6);font-size:14.5px;line-height:1.8;color:var(--light)}
+.x-pq p{margin:0}
+.x-pb .wx-items{margin-top:12px;padding:12px 0;border-block:1px solid var(--hair);font-size:14px}
+.x-pa{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:16px}
+.x-rvi{display:flex;align-items:center;gap:18px}
+.x-rvi p{margin:0;font-size:14px;line-height:1.7;color:var(--mist)}
+.x .eb-metal.x-cta{flex:none}
+/* a metal <button> takes the page's own face (a button does not inherit it by itself) */
+button.eb-metal{font-family:inherit}
+.x-rvb:focus{outline:none}
+.x-q2{padding:0;border:0;border-bottom:1px solid var(--hair2);background:none;font:inherit;font-size:14px;line-height:1.7;color:var(--light);cursor:pointer;transition:border-color .3s,color .3s}
+.x-q2:hover{border-color:rgba(var(--k-light-rgb),.45)}
+.x-q2.x-bad{color:var(--mist)}
+.x-q2.x-bad:hover{color:var(--k-live)}
+.x-q2:disabled{opacity:.5;cursor:default}
+.x-end{margin:32px 0 0}
+/* the versions: a row each (its tag, a still, its state, its day, its pill); a row opens its version under it */
+.x-sec .x-sl{margin-inline-start:auto;padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--mist);cursor:pointer;transition:color .3s}
+.x-sec .x-sl:hover{color:var(--light)}
+.x-ver{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--hair);background:none;font:inherit;font-size:14px;color:var(--mist);text-align:start;cursor:pointer;transition:background .3s}
+.x-ver:hover{background:linear-gradient(90deg,transparent,rgba(var(--k-light-rgb),.03),transparent)}
+.x-vt{min-width:38px;height:26px;padding:0 7px;border-radius:8px;display:grid;place-items:center;font:400 12px/1 var(--latin);letter-spacing:.08em;color:var(--mist);box-shadow:inset 0 0 0 1px var(--hair2)}
+.x-ver.cur .x-vt{color:var(--night);background:var(--light);box-shadow:none}
+.x-ver.cur b{font-weight:400;color:var(--light)}
+.x-th{width:96px;aspect-ratio:16/9;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(var(--k-hour-rgb),.3),var(--card));box-shadow:inset 0 0 0 1px var(--hair2)}
+.x-th::after{content:"";border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--mist)}
+.x-vx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-vd{white-space:nowrap}
+.x-vc{padding:4px 0 20px;border-bottom:1px solid var(--hair)}
+.x-vt.on{color:var(--night);background:var(--light);box-shadow:none}
+.x-rvh{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:14px;color:var(--mist)}
+/* a version's own parts, the calm page's way: no box of their own, their links as pills */
+.x .wdl.glass{padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;gap:14px}
+.x .wdl.glass::before,.x .wdl.glass::after{content:none}
+.x .wdl-h{display:none}
+.x .wdl-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.x .wdl-a .wlink{padding:6px 12px;border-radius:999px;font-size:13px}
+.x .wdec{padding-top:14px}
+.x .wdec .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
+.x .wdec.chg [data-ok]{display:none}
+.x .wdec [data-chg2][aria-expanded="true"]{color:var(--mist)}
+.x .wpts{background:none;box-shadow:none;padding:0;border-radius:0}
+/* the request, folded */
+.x-fold{display:flex;align-items:center;gap:10px;width:100%;margin:30px 0 0;padding:0 0 10px;border:0;border-bottom:1px solid var(--hair);background:none;font:inherit;font-size:13px;color:var(--dim);text-align:start;cursor:pointer;transition:color .3s}
+.x-fold:hover{color:var(--mist)}
+.x-fold .x-pill{margin-inline-start:auto}
+.x-fb{padding:6px 0 4px}
+.x .x-brief h4:first-child{margin-top:4px}
+.x .wact{margin-top:8px}
+/* the comments: the thread as it is, its field on a hairline, its sending quiet */
+.x .wthread{margin-top:10px}
+.x .wcmt{border-radius:14px}
+.x .wcompose textarea{min-height:0;padding:10px 0;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:none;box-shadow:none;resize:none}
+.x .wcompose textarea:focus{border-bottom-color:rgba(var(--k-horizon-rgb),.55);outline:none}
+.x .wcrow{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+.x .wcrow input{padding:8px 0;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:none;box-shadow:none;font-size:13.5px}
+.x .wcrow input:focus{border-bottom-color:rgba(var(--k-horizon-rgb),.55);outline:none}
+.x .wcrow .x-q2{padding:0}
+@media (max-width:860px){
+  .x-hd .x-h{font-size:24px}
+  .x-ht{margin-inline-start:auto}
+  .x .x-seg.glass{order:3;width:100%;margin-inline-start:0}
+  .x-seg a{flex:1;padding:0 6px;text-align:center}
+  /* the search folds into a circle; it opens across the width while it is used or holds words */
+  .x-find{min-width:0;width:32px;height:32px;padding:0;border:0;border-radius:50%;justify-content:center;color:var(--mist);box-shadow:inset 0 0 0 1px var(--hair2)}
+  .x-find input{flex:0 0 0;width:0;opacity:0}
+  .x-ht:has(.x-find:focus-within),.x-ht:has(.x-find.has){order:4;flex-basis:100%}
+  .x-find:focus-within,.x-find.has{flex:1;width:auto;height:38px;padding:0 4px;border-radius:0;justify-content:flex-start;box-shadow:none;border-bottom:1px solid var(--hair2)}
+  .x-find:focus-within input,.x-find.has input{flex:1;width:auto;opacity:1}
+  .x-title{font-size:24px}
+  .x-facts{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  .x-facts>div:nth-child(n+3){border-top:1px solid var(--hair)}
+  .x .wcard.glass.x-act{padding:18px}
+  .x-rvi{flex-direction:column;align-items:flex-start;gap:12px}
+  .x-ver{grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px}
+  .x-th{display:none}
+  .x-vx{white-space:normal}
+}
