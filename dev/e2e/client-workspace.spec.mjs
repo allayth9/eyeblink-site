@@ -13,8 +13,10 @@ const SETTLE = RECORD ? 350 : 120;   // what an action tells the client is writt
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const MONTH = day(0).slice(0, 7);
-const ALICE = "ws-alice@example.test", BOB = "ws-bob@example.test";
+const ALICE = "ws-alice@example.test", BOB = "ws-bob@example.test", TEMP = "ws-temp@example.test", WALKIN = "ws-walkin@example.test";
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n").toString("base64");
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";   // one pixel
+const DEVICE = "https://fcm.googleapis.com/fcm/send/e2e-device";
 const KINDS = ["accept", "reject", "progress", "status", "date", "dateNo", "completed", "info", "deliver", "comment", "project", "file", "invoice", "invoicePaid", "invoiceDue",
   "recurring", "report", "added", "invoiceSoon", "invoiceFollow", "reviewWaiting", "infoWaiting", "periodReport", "extras", "teamSoon", "teamLate"];
 
@@ -46,16 +48,31 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await call("an action of the studio, from nobody", nobody, "POST", "/api/work", { action: "project", client_email: ALICE, name: "x" }, 401);
   for (const email of [ALICE, BOB]) await call("make client " + email, studio, "POST", "/api/access", { action: "setRole", email, role: "client" });
   await get("alice: empty home", alice, "");
+  const temp = await call("studio prepares an account", studio, "POST", "/api/access", { action: "createAccount", email: TEMP, name: "Temp Client", lang: "en" });
+  const tempCtx = await browser.newContext(), tmp = { api: tempCtx.request };
+  await call("the prepared client signs in", tmp, "POST", "/api/account", { action: "login", email: TEMP, password: temp.password });
+  await get("a temporary password: nothing to read yet", tmp, "", 403);
+  await post("a temporary password: nothing to do yet", tmp, { action: "tip", k: "welcome" }, 403);
+  await tempCtx.close();
+  // what is not an action of the studio is nobody's: a list, or a name every object carries, goes the client's way (and finds no session)
+  await S("an action sent as a list", { action: ["project"], client_email: ALICE, name: "x" }, 401);
+  for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"]) await S("an action named " + name, { action: name }, 401);
+  await S("no action at all", {}, 401);
 
   // ---- the client's record and agreement, the projects ----
   await S("clientSave", { action: "clientSave", email: ALICE, name: "Alice Co", company: "Alice Company", phone: "+971500000001", notes: "Prefers mornings" });
   await S("clientSave: bad e-mail", { action: "clientSave", email: "nope" }, 400);
+  await S("clientSave: no account yet", { action: "clientSave", email: WALKIN, name: "Walk-in Co", phone: "+971500000002" });
+  await S("clientSave: nothing to save", { action: "clientSave", email: "ghost@example.test" }, 400);
   await S("clientTerms", { action: "clientTerms", email: ALICE, terms: { mode: "package", price: 900, cur: "$", units: [{ id: "reel", name: "Reel", inc: 2, price: 120 }, { id: "post", name: "Poster", inc: 4, price: 40 }],
     extras: [{ id: "rush", name: "Rush delivery", kind: "flat", amount: 50 }, { id: "sub", name: "Subtitles", kind: "pct", amount: 20 }, { id: "len", name: "Extra length", kind: "dur", amount: 15, max: 60, step: 30 }] } });
   const P1 = (await S("project", { action: "project", client_email: ALICE, name: "Monthly reels", description: "Reels and posters every month", type: "monthly", services: ["Reels", "Posters"], start_date: day(-20), end_date: day(40), quota: 2,
     drive_url: "https://drive.google.com/drive/folders/e2e", auto_report: true, in_pkg: true })).id;
   const P3 = (await S("project: a program", { action: "project", client_email: ALICE, name: "Podcast", type: "program", cadence: { days: ["sun", "wed"] } })).id;
   const PB = (await S("project: bob", { action: "project", client_email: BOB, name: "Bob's launch", type: "campaign" })).id;
+  const PW = (await S("project: a client with no account", { action: "project", client_email: WALKIN, name: "Walk-in film", type: "once" })).id;
+  await S("project: no name", { action: "project", client_email: ALICE, name: " " }, 400);
+  await S("project: update one that is not there", { action: "project", id: "p_none", client_email: ALICE, name: "x" }, 404);
   await S("project: update", { action: "project", id: P1, client_email: ALICE, name: "Monthly reels", description: "Reels and posters, monthly", type: "monthly", services: ["Reels", "Posters", "Stories"], start_date: day(-20), end_date: day(40), quota: 2,
     drive_url: "https://drive.google.com/drive/folders/e2e", auto_report: true, in_pkg: true });
   await S("project: no such client", { action: "project", client_email: "ghost@example.test", name: "x" }, 404);
@@ -77,6 +94,10 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("studioTask: done before", { action: "studioTask", project: P1, title: "Old teaser", done: true, done_date: day(-3), unit: "reel" });
   await S("studioTask: one-off", { action: "studioTask", project: "__single", client_email: ALICE, title: "One-off cut" });
   await S("studioTask: no project", { action: "studioTask", project: "p_none", title: "x" }, 404);
+  await S("studioTask: no title", { action: "studioTask", project: P1, title: "" }, 400);
+  await S("studioTask: done on a day to come", { action: "studioTask", project: P1, title: "x", done: true, done_date: day(2) }, 400);
+  const WT = (await S("studioTask: for the client with no account", { action: "studioTask", project: PW, title: "Walk-in edit", confirmed_date: day(5) })).ref;
+  await S("status: nobody to tell", { action: "status", task: WT, status: "progress" });
 
   // ---- one task all the way: details asked, accepted, V1, changes, V2, approved, Final, completed ----
   await S("review: look", { action: "review", task: R1, decision: "review" });
@@ -119,10 +140,23 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("status: unknown", { action: "status", task: R2, status: "flying" }, 400);
   await A("cancel", { action: "cancel", task: R3 });
   await A("cancel: too late", { action: "cancel", task: R1 }, 409);
+  await A("an unknown action, no task named", { action: "toString" }, 404);
+  await A("an unknown action on a real task", { action: "valueOf", task: R1 }, 400);
+  await A("nothing asked", {}, 404);
+  await call("alice: a body that is not JSON", alice, "POST", "/api/work", "not json", 404);
+  await A("dateChange: not a date", { action: "dateChange", task: S1, date: "soon" }, 400);
   await S("review: reject", { action: "review", task: R4, decision: "reject", note: "Outside this month's plan" });
   await S("taskEdit", { action: "taskEdit", task: S1, title: "Story one", description: "The first story", type: "Poster", priority: "urgent", assignee: "" });
   await S("taskRename", { action: "taskRename", task: S1, title: "Story 1 · final name" });
   await S("taskRename: a version", { action: "taskRename", deliverable: D1, title: "Cut one" });
+  await S("taskRename: empty", { action: "taskRename", task: S1, title: " " }, 400);
+  await S("taskRename: no such task", { action: "taskRename", task: "T-NONE", title: "x" }, 404);
+  await S("taskRename: no such version", { action: "taskRename", deliverable: "d_none", title: "x" }, 404);
+  await S("taskEdit: nothing to change", { action: "taskEdit", task: S1 });
+  await S("taskEdit: an unknown priority", { action: "taskEdit", task: S1, priority: "asap" }, 400);
+  await S("taskMove: a new project with no name", { action: "taskMove", task: S2, newName: " " }, 400);
+  await S("taskUnit: cleared", { action: "taskUnit", task: S1, unit: "" });
+  await S("taskUnit: a task of a client with no agreement", { action: "taskUnit", task: WT, unit: "post" }, 409);
   const moved = (await S("taskMove: to a new project", { action: "taskMove", task: S2, newName: "Stories" })).project;
   await S("taskMove: back", { action: "taskMove", task: S2, project: P1 });
   await S("taskMove: someone else's project", { action: "taskMove", task: S2, project: PB }, 404);
@@ -172,6 +206,15 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("carryInfo", { action: "carryInfo", email: ALICE, month: MONTH });
   await S("carrySave", { action: "carrySave", email: ALICE, month: MONTH, units: { reel: 1, post: 0 } });
   await S("carryInfo: bob has no package", { action: "carryInfo", email: BOB }, 404);
+  await S("clientTerms: a price per unit", { action: "clientTerms", email: BOB, terms: { mode: "unit", cur: "AED", units: [{ id: "ep", name: "Episode", price: 200 }], extras: [] } });
+  await S("clientTerms: no units", { action: "clientTerms", email: BOB, terms: { mode: "nope" } });
+  await S("clientTerms: back to a price per unit", { action: "clientTerms", email: BOB, terms: { mode: "unit", cur: "AED", units: [{ id: "ep", name: "Episode", price: 200 }], extras: [] } });
+  await S("studioTask: bob's finished episode", { action: "studioTask", project: PB, title: "Episode 1", done: true, done_date: day(0), unit: "ep" });
+  await S("unbilled: by the unit", { action: "unbilled", email: BOB });
+  await S("monthBill: by the unit", { action: "monthBill", email: BOB, month: MONTH });
+  await S("monthBill: no agreement", { action: "monthBill", email: WALKIN }, 404);
+  await S("carryInfo: not a package", { action: "carryInfo", email: BOB }, 404);
+  await S("clientTerms: nobody", { action: "clientTerms", email: "ghost@example.test", terms: { mode: "unit", units: [{ name: "x", price: 1 }] } }, 404);
   await S("creditAdd", { action: "creditAdd", email: ALICE, amount: 200, currency: "$", method: "Bank", note: "Advance", date: day(-1) });
   await S("creditAdd: a second one", { action: "creditAdd", email: ALICE, amount: 30, method: "Cash" });
   await S("creditAdd: nothing", { action: "creditAdd", email: ALICE, amount: 0 }, 400);
@@ -202,6 +245,14 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("invoiceStatus: refunded", { action: "invoiceStatus", id: I3, status: "refunded", amount: 30 });
   await S("invoiceStatus: reopen a refund", { action: "invoiceStatus", id: I3, status: "reopen" });
   const I4 = (await S("invoice: long overdue", { action: "invoice", client_email: ALICE, title: "October rest", items: [{ desc: "Late item", qty: 1, unit: 75 }], issue_date: day(-20), due_date: day(-12), send: true })).id;
+  const IW = (await S("invoice: a client with no account", { action: "invoice", client_email: WALKIN, title: "Walk-in", items: [{ desc: "Edit", qty: 1, unit: 150, project: PW }], send: true })).id;
+  await S("invoice: edit and send", { action: "invoice", id: IW, client_email: WALKIN, title: "Walk-in", items: [{ desc: "Edit", qty: 1, unit: 160, project: PW }], send: true });
+  await S("invoice: nobody", { action: "invoice", client_email: "ghost@example.test", items: [{ desc: "x", unit: 1 }] }, 404);
+  await S("invoice: edit one that is not there", { action: "invoice", id: "i_none", client_email: ALICE, items: [{ desc: "x", unit: 1 }] }, 404);
+  await S("invoiceStatus: nothing to refund", { action: "invoiceStatus", id: IW, status: "refunded" }, 409);
+  await S("invoiceStatus: unknown", { action: "invoiceStatus", id: IW, status: "framed" }, 400);
+  await S("invoiceUnpay: no such payment", { action: "invoiceUnpay", id: IW, index: 3 }, 404);
+  await S("invoicePay: no such invoice", { action: "invoicePay", id: "i_none", amount: 1 }, 404);
   const imp = await S("invoiceImportRead", { action: "invoiceImportRead", name: "old.pdf", data: PDF });
   await S("invoiceImportRead: not a pdf", { action: "invoiceImportRead", name: "x.pdf", data: Buffer.from("hello").toString("base64") }, 400);
   const I5 = (await S("invoice: imported", { action: "invoice", client_email: ALICE, title: "Before the workspace", items: [{ desc: "Old work", qty: 1, unit: 500 }], issue_date: day(-40), imported: { key: imp.key, no: "OLD-77" }, received: { method: "Transfer", date: day(-39) } })).id;
@@ -215,6 +266,16 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await get("studio: billing", studio, "?admin=1&view=billing");
   await get("studio: invoice page, english", studio, "?admin=1&invoiceDoc=" + I1 + "&lang=en");
   await get("studio: the kept pdf", studio, "?admin=1&importPdf=" + imp.key);
+  await get("studio: the kept pdf, by its invoice", studio, "?admin=1&invoicePdf=" + I5);
+  await get("studio: no pdf for an invoice made here", studio, "?admin=1&invoicePdf=" + I1, 404);
+  await get("alice: no pdf for an invoice made here", alice, "?invoicePdf=" + I1, 404);
+  await get("studio: no such invoice page", studio, "?admin=1&invoiceDoc=i_none", 404);
+  await get("studio: the profile of a client with no account", studio, "?admin=1&profile=" + WALKIN);
+  await S("clientAvatar", { action: "clientAvatar", email: ALICE, data: PNG });
+  await S("clientAvatar: not an image", { action: "clientAvatar", email: ALICE, data: "data:image/png;base64,aGVsbG8=" }, 400);
+  await S("clientAvatar: removed", { action: "clientAvatar", email: ALICE, data: null });
+  await S("clientAvatar: a record with no account", { action: "clientAvatar", email: WALKIN, data: PNG });
+  await S("clientAvatar: nobody", { action: "clientAvatar", email: "ghost@example.test", data: PNG }, 404);
   const prof = await get("studio: profile", studio, "?admin=1&profile=" + ALICE);
   await S("creditDel", { action: "creditDel", id: prof.credits.find(c => c.amount === 30).id });
   await S("creditDel: gone", { action: "creditDel", id: "cr_none" }, 404);
@@ -227,9 +288,14 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await get("alice: month report", alice, "?report=" + P1 + "&month=" + MONTH);
   await get("alice: month report page", alice, "?reportDoc=" + P1);
   await get("bob: alice's report", bob, "?report=" + P1, 404);
+  await get("studio: this month's report, by default", studio, "?admin=1&report=" + P1);
+  await get("studio: no such project to report on", studio, "?admin=1&report=p_none", 404);
+  await S("sendReport: no such project", { action: "sendReport", project: "p_none" }, 404);
   await S("sendReport", { action: "sendReport", project: P1, month: MONTH });
   await S("reportCfgSave", { action: "reportCfgSave", email: ALICE, every: 7, dow: 1, mode: "ask", projects: [P1, P2], inc: { done: 1, nums: 1, waiting: 1, next: 1, money: 1 } });
   await S("reportCfgGet", { action: "reportCfgGet", email: ALICE });
+  await S("reportCfgGet: nothing set", { action: "reportCfgGet", email: BOB });
+  await S("reportSend: none", { action: "reportSend", id: "r_none" }, 404);
   await S("reportBuild: backwards", { action: "reportBuild", email: ALICE, from: day(0), to: day(-3) }, 400);
   const RID = (await S("reportBuild", { action: "reportBuild", email: ALICE, from: day(-30), to: day(0) })).id;
   await get("studio: period report page", studio, "?admin=1&creportDoc=" + RID);
@@ -254,6 +320,9 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await A("tip", { action: "tip", k: "welcome" });
   await A("tip: unknown", { action: "tip", k: "nope" }, 400);
   await A("pushSub: not a push service", { action: "pushSub", sub: { endpoint: "https://evil.example/push", keys: { p256dh: "x", auth: "y" } } }, 400);
+  await A("pushSub", { action: "pushSub", sub: { endpoint: DEVICE, keys: { p256dh: "B" + "A".repeat(86), auth: "A".repeat(22) } } });
+  expect((await get("alice: prefs with a device", alice, "?view=prefs")).push.devices).toBe(1);
+  await A("pushUnsub: that device", { action: "pushUnsub", endpoint: DEVICE });
   await A("pushUnsub", { action: "pushUnsub", endpoint: "https://fcm.googleapis.com/none" });
   await A("pushTest: no device", { action: "pushTest" }, 409);
   await A("tgTest: not linked", { action: "tgTest" }, 409);
@@ -277,6 +346,7 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("logView", { action: "logView", id: box.log.find(l => l.view).id });
   await S("logView: none", { action: "logView", id: 999999 }, 404);
   await S("retryNotif", { action: "retryNotif", id: box.log[0].id }, [200]);
+  await S("retryNotif: none", { action: "retryNotif", id: 999999 }, 404);
   await S("studioRead: some", { action: "studioRead", ids: box.inbox.slice(0, 2).map(n => n.id) });
   await S("studioRead: all", { action: "studioRead", all: true });
   // the send sheet: what a message will look like before it goes
@@ -289,11 +359,16 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("notifyPreview: an invoice not saved yet", { action: "notifyPreview", kind: "invoice", client: ALICE, draft: { title: "Draft", items: [{ desc: "Poster", qty: 2, unit: 40, project: P1 }], currency: "$", discount: 5, credit: 10, issue_date: day(0), due_date: day(10), annex: [], links: {} } });
   await S("notifyPreview: a task not saved yet", { action: "notifyPreview", kind: "added", client: ALICE, title: "A new thing", date: day(4), name: "Monthly reels", pid: P1, count: 3 });
   await S("notifyPreview: nobody", { action: "notifyPreview", kind: "accept", client: "ghost@example.test", title: "x" });
+  await S("notifyPreview: a client with no account", { action: "notifyPreview", kind: "accept", ref: WT });
+  await S("notifyPreview: no such task", { action: "notifyPreview", kind: "accept", ref: "T-NONE" }, 404);
+  await S("notifyPreview: a comment in a project", { action: "notifyPreview", kind: "comment", project: P1, note: "A note" });
   await S("notifyPreview: nothing", { action: "notifyPreview", kind: "accept" }, 400);
   for (const kind of KINDS) for (const lang of ["ar", "en"]) await S("tplPreview " + kind + " " + lang, { action: "tplPreview", kind, lang }, [200, 400]);
   // the automatic rules: a reminder after the due date goes by itself, the last follow-up waits for a yes
   await S("review R4 again: info", { action: "review", task: R4, decision: "info", note: "Which format?" });
-  await S("deliver on R5, unanswered", { action: "deliver", task: R5, url: "https://example.com/teaser-v1.mp4" });
+  const D5 = (await S("deliver on R5, unanswered", { action: "deliver", task: R5, url: "https://example.com/teaser-v1.mp4" })).id;
+  await A("decide: neither a yes nor changes", { action: "decide", task: R5, deliverable: D5, decision: "maybe" }, 400);
+  await A("reply: empty", { action: "reply", task: R4, text: "" }, 400);
   await S("rulesGet", { action: "rulesGet" });
   await S("rulesSave", { action: "rulesSave", rules: { review: { mode: "auto", days: 0 }, info: { mode: "auto", days: 0 }, invSoon: { mode: "off", days: 3 } }, quiet: { from: 9, to: 20, fri: false }, digest: { time: "08:00", skipEmpty: false } });
   const run = await S("rulesRun", { action: "rulesRun" });
@@ -313,6 +388,13 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
     ["a space", "&space=" + P1], ["notifications", "&view=notify"]]) await get("studio: " + name, studio, "?admin=1" + q);
   await get("studio: no such profile", studio, "?admin=1&profile=ghost@example.test", 404);
   await get("studio: no such space", studio, "?admin=1&space=p_none", 404);
+  // a request that names two things: the first in the route's order answers
+  expect("invoices" in (await get("studio: billing before a profile", studio, "?admin=1&view=billing&profile=" + ALICE))).toBe(true);
+  await call("studio: a brand zip before the clients list", studio, "GET", "/api/work?admin=1&view=clients&brandZip=" + ALICE);
+  expect("clients" in (await get("studio: the clients list before a profile", studio, "?admin=1&view=clients&profile=" + ALICE))).toBe(true);
+  expect("inbox" in (await get("studio: notifications before a space", studio, "?admin=1&view=notify&space=" + P1))).toBe(true);
+  expect("recurring" in (await get("studio: a space before a month report", studio, "?admin=1&space=" + P1 + "&report=" + P1))).toBe(true);
+  expect("tasks" in (await get("studio: an unknown view is the board", studio, "?admin=1&view=nope&status=bogus&task=T-NONE"))).toBe(true);
   await call("studio: brand zip", studio, "GET", "/api/work?admin=1&brandZip=" + BOB, undefined, [200, 404]);
   await get("the studio's views, from nobody", nobody, "?admin=1&view=billing", 401);
 
@@ -322,6 +404,13 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   expect(home.projects.some(p => "terms" in p || "carry" in p), "the raw agreement never reaches the client").toBe(false);
   expect(JSON.stringify(home.agreement), "nor does the package price").not.toContain("900");
   await get("alice: a project", alice, "?project=" + P1);
+  expect("report" in (await get("alice: a month report before the reports list", alice, "?report=" + P1 + "&view=reports"))).toBe(true);
+  expect("invoices" in (await get("alice: invoices before a project", alice, "?view=invoices&project=" + P1))).toBe(true);
+  expect("project" in (await get("alice: a project before a task", alice, "?project=" + P1 + "&task=" + R1))).toBe(true);
+  expect("unread" in (await get("alice: unread before everything", alice, "?view=unread&project=" + P1 + "&task=" + R1))).toBe(true);
+  expect("counts" in (await get("alice: an unknown view is the home", alice, "?view=nope"))).toBe(true);
+  await get("alice: no such project", alice, "?project=p_none", 404);
+  await get("alice: no such invoice page", alice, "?invoiceDoc=i_none", 404);
   await get("bob: alice's project", bob, "?project=" + P1, 404);
   await get("bob: alice's task", bob, "?task=" + R1, 404);
   await post("bob: approves alice's version", bob, { action: "decide", task: R1, deliverable: D3, decision: "approve" }, 404);
@@ -334,14 +423,19 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("purgePreview: a project", { action: "purgePreview", project: PB });
   await S("projectPurge: archive", { action: "projectPurge", id: P3, mode: "archive" });
   await S("projectPurge: not confirmed", { action: "projectPurge", id: moved }, 400);
+  await S("projectPurge: no such project", { action: "projectPurge", id: "p_none" }, 404);
+  await S("clientArchive: no such client", { action: "clientArchive", email: "ghost@example.test" }, 404);
   await S("projectPurge", { action: "projectPurge", id: moved, confirm: true });
   await S("clientArchive", { action: "clientArchive", email: BOB });
   await S("clientArchive: back", { action: "clientArchive", email: BOB, archive: false });
   await S("clientPurge: not confirmed", { action: "clientPurge", emails: [BOB] }, 400);
-  await S("clientPurge", { action: "clientPurge", emails: [BOB], confirm: true });
+  await S("clientPurge", { action: "clientPurge", emails: [BOB, WALKIN], confirm: true });
   await get("bob: gone", bob, "", 401);
   await get("studio: clients, after", studio, "?admin=1&view=clients");
   expect((await get("alice: still there", alice, "")).projects.length).toBeGreaterThan(1);
+  // a clean start for billing: counted first, then every invoice goes (the numbering starts again)
+  await S("invoicesPurge", { action: "invoicesPurge", confirm: true });
+  expect((await get("alice: no invoices after the purge", alice, "?view=invoices")).invoices.length).toBe(0);
 
   if (RECORD) writeFileSync(RECORD, JSON.stringify(REC, null, 1));
   await Promise.all([aliceCtx.close(), bobCtx.close()]);
