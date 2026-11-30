@@ -15,13 +15,13 @@ crons = ["*/5 * * * *"]
 
 [[kv_namespaces]]
 binding = "EB"
-id = "00000000000000000000000000000000"   # the site's KV namespace (EB): filled in at setup
+id = "c30ae8c167194f239508ee478c8f2f02"   # the site's KV namespace «eyeblink» (EB)
 
 [[d1_databases]]
 binding = "DB"
-database_name = "site-database"          # the site's D1 database (DB): filled in at setup
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "eyeblink-db"            # the site's D1 database (DB)
+database_id = "a5e15389-373b-47f5-ab33-9ddb4c2e10d3"
 
 [[r2_buckets]]
 binding = "R2"
-bucket_name = "site-bucket"              # the site's R2 bucket (R2): filled in at setup
+bucket_name = "eyeblink-media"           # the site's R2 bucket (R2)
