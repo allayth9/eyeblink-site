@@ -1,7 +1,8 @@
 // The workspace's common ground: the fixed lists (task statuses, project types…), small helpers for dates and text,
 // reading rows back into objects, and the few lookups every part needs (a client's own project or task, the activity log).
 // The workspace (/api/work, functions/api/work.js) is built in parts, each using only the ones before it:
-// core → agreement → billing → reports → notify → space → jobs → clients → admin → the route itself.
+// core → agreement → billing → reports → notify → space → jobs → clients → client/ and studio/ (what each side reads
+// and does, one function per action) → the route itself.
 import { randHex, SITE, brandKit } from "../shared.js";
 export const STATUSES = ["new","review","info","accepted","progress","feedback","revision","final","completed","rejected","cancelled"];
 export const OPEN = ["new","review","info","accepted","progress","feedback","revision","final"];
