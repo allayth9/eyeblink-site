@@ -26,6 +26,7 @@
     [function(){ return document.querySelector('.lb-view.on'); }, click('.close')],
     [function(){ var l=document.getElementById('lb'); return l&&!l.hidden&&l; }, click('#lbClose')],
     [function(){ var o=document.getElementById('olb'); return o&&!o.hidden&&o; }, function(o){ if(W.EBOrderBack&&W.EBOrderBack()) return; click('#olbClose')(o); }],   // one shot back, then close
+    [function(){ var o=document.getElementById('ntw'); return o&&!o.hidden&&o; }, function(o){ if(W.EBTaskBack&&W.EBTaskBack()) return; click('[data-ntx]')(o); }],   // the workspace's new-task window, the same way
     [function(){ return document.querySelector('.vmoment.on'); }, click('.vm-ok')],
     [function(){ var m=document.querySelectorAll('.acct-modal.show'); return m[m.length-1]; }, click('.x')],
     [function(){ return document.querySelector('.sup:not([hidden])'); }, click('.sup-x')],

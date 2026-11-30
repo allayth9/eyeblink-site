@@ -1,6 +1,6 @@
 /* Eyeblink — the client workspace (Active Clients only; the server checks every request).
    Its own page, workspace:  #w overview · #w/projects · #w/tasks[/filter] · #w/invoices · #w/notifications · #w/settings
-   #w/p/ID[/talk|files|report]  project · #w/t/REF  task · #w/new[/ID]  new tasks (one or several at once) */
+   #w/p/ID[/talk|files|report]  project · #w/t/REF  task · #w/new[/ID]  opens the new-task window over the page */
 (function(){
   var root=document.documentElement, lang=root.lang==='en'?'en':'ar', AR=lang==='ar';
   var BASE=document.body.getAttribute('data-base')||'', API=BASE+'api/';
@@ -232,7 +232,8 @@
     if((m=/^w\/reports(?:\/(r_[a-f0-9]+))?$/.exec(h))){ setSec('projects'); return reportsView(m[1]); }
     if((m=/^w\/t\/(T-[A-Z0-9]+)$/.exec(h))){ setSec('tasks'); return task(m[1]); }
     if((m=/^w\/p\/(p_[a-f0-9]+)(?:\/(talk|files|report)(?:\/(\d{4}-\d{2}))?)?$/.exec(h))){ setSec('projects'); return project(m[1],m[2]||'tasks',false,m[3]); }
-    if((m=/^w\/new(?:\/(p_[a-f0-9]+))?$/.exec(h))){ setSec('new'); return newTasks(m[1]); }
+    // an old link to the new-task page: the home under the window that took its place
+    if((m=/^w\/new(?:\/(p_[a-f0-9]+))?$/.exec(h))){ try{ history.replaceState(null,'','#w'); }catch(_){} setSec('overview'); dash(); ntOpen(m[1]); return; }
     setSec('overview'); return dash(); }
   var lastRoute='';
   addEventListener('hashchange',function(){ if(!shell) return; if(!/^#w/.test(location.hash)&&location.hash) return; var k=location.hash.split('/').slice(0,2).join('/');
@@ -499,102 +500,304 @@
   function gapNote(){ var g=DASH&&DASH.brand_gap; if(!g||!(g.clear||g.colors)||seen('brandgap')) return '';
     return '<p class="wnote wbgap">'+(g.clear&&g.colors?BR.gapBoth:g.clear?BR.gapClear:BR.gapColors)+' <a href="#w/brand">'+BR.gapGo+'</a><button type="button" class="linkbtn" data-bgx>'+BR.gapX+'</button></p>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-bgx]'); if(!b) return; markSeen('brandgap'); var p=b.closest('.wbgap'); if(p) p.remove(); });
-  function newTasks(pid){
-    var W=C().workspace||{}, types=L(W.taskTypes)||[];
-    var go=function(projects){ var act=projects.filter(function(p){return p.status==='active'});
-      if(!act.length){ host.innerHTML=head('new','NEW TASKS',U2.nw.h,'')+'<div class="wcard glass wempty"><p>'+U2.nw.noProj+'</p></div>'; return; }
-      if(!act.some(function(p){return p.id===pid})) pid=act[0].id;
-      var minD=new Date().toISOString().slice(0,10);
-      host.innerHTML=head('new','NEW TASKS',U2.nw.h,U2.nw.p)+
-        '<form class="wmulti form" id="wNew" novalidate><div class="wm-top wcard glass"><label>'+T.project+'<select name="project">'+act.filter(function(p){ return !p.single; }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===pid?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+
-          '<option value="__single"'+(pid==='__single'||act.some(function(p){ return p.single&&p.id===pid; })?' selected':'')+'>'+SGL+'</option></select></label>'+
-          '<p class="wnote warn wqn" hidden>'+T.x.overNote+'</p>'+gapNote()+'</div><datalist id="wTypes">'+types.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist><datalist id="wFmts">'+T.x.fmts.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist>'+
-          '<div class="wm-list"></div><div class="wm-add"><button type="button" class="wm-addb">'+ICO.plus+'<span>'+U2.nw.add+'</span></button><small class="muted">'+U2.nw.copy+'</small></div>'+
-          '<div class="wm-bar glass"><span class="wm-count"></span><p class="msg" role="alert"></p><button class="btn btn-primary" type="submit">'+U2.nw.review+'</button></div></form>';
-      var f=document.getElementById('wNew'), list=f.querySelector('.wm-list'), N=0;
-      var card=function(prev){ var i=N++, k=PAL[i%PAL.length], d=document.createElement('section'); d.className='wm-card glass'; d.style.setProperty('--k',k);
-        d.innerHTML='<div class="wm-h"><span class="wm-n">'+(list.children.length+1)+'</span><b>'+U2.nw.card+'</b><button type="button" class="wm-rm" aria-label="'+U2.nw.rm+'">×</button></div>'+
-          '<div class="wgrid"><label>'+T.f.title+'<input name="title" maxlength="140" dir="auto" required></label><label>'+T.f.type+'<input name="type" list="wTypes" maxlength="60" dir="auto" value="'+esc(prev?prev.type:'')+'"><small class="wag-over" hidden></small></label>'+
-          '<label>'+T.f.date+'<input name="requested_date" type="date" data-time min="'+minD+'" value="'+esc(prev?prev.date:'')+'"></label>'+
-          '<fieldset class="wprio"><legend>'+T.f.prio+'</legend>'+['normal','high','urgent'].map(function(p){ var on=(prev?prev.prio:'normal')===p; return '<label class="chipb'+(on?' on':'')+'"><input type="radio" name="priority_'+i+'" value="'+p+'"'+(on?' checked':'')+'>'+esc(L((W.priorities||{})[p])||T.p[p])+'</label>'; }).join('')+'</fieldset></div>'+
-          '<label>'+T.f.desc+'<textarea name="description" maxlength="4000" dir="auto" rows="2"></textarea></label>'+
-          '<div class="watt"><span class="olab">'+AT.h+' <small class="muted">'+AT.hint+'</small></span><label class="watt-drop"><input type="file" multiple hidden><b>'+AT.drop+'</b> '+AT.or+'<span>'+AT.types+'</span></label><div class="watt-list"></div></div>'+
-          (DASH&&DASH.brand_n?'<label class="wbrand-use"><input type="checkbox" name="brand_lib" checked><span><b>'+BR.use+'</b><small class="muted">'+BR.useP+'</small></span></label>':'')+
-          '<details class="wm-more"><summary>'+U2.nw.more+'</summary><label>'+T.f.details+'<textarea name="details" maxlength="6000" dir="auto"></textarea></label>'+
-            '<div class="wlinks"><span class="olab">'+T.f.links+'</span><div class="rows"></div><button type="button" class="linkbtn addl">'+T.f.addLink+'</button></div>'+
-            '<label>'+T.f.notes+'<textarea name="notes" maxlength="3000" dir="auto"></textarea></label>'+
-            '<div class="wbrief-in"><b>'+T.x.brief+'</b> <small class="muted">'+T.x.briefHint+'</small><div class="wgrid">'+['goal','audience','format','duration','tone','message','cta','music'].map(function(b){ return '<label>'+T.x.b[b]+'<input name="b_'+b+'" maxlength="'+(b==='format'?120:600)+'" dir="auto"'+(b==='format'?' list="wFmts"':'')+'></label>'; }).join('')+'</div></div></details>';
-        d.querySelector('[name=type]').addEventListener('input',function(){ agNote(d,f); });
-        d.addEventListener('input',function(){ if(d.classList.contains('err')){ d.classList.remove('err'); f.querySelector('.msg').textContent=''; } });
-        list.appendChild(d); var rows=d.querySelector('.rows'), addRow=function(){ if(rows.children.length>=10) return; var r=document.createElement('div'); r.className='lrow2'; r.innerHTML='<input name="ll" placeholder="'+T.f.linkLabel+'" maxlength="80" dir="auto"><input name="lu" type="url" dir="ltr" placeholder="'+T.f.linkUrl+'">'; rows.appendChild(r); };
-        addRow(); d.querySelector('.addl').onclick=addRow; attach(d);
-        d.querySelector('.wprio').onchange=function(){ [].forEach.call(this.querySelectorAll('label'),function(l){ l.classList.toggle('on',l.querySelector('input').checked); }); };
-        d.querySelector('.wm-rm').onclick=function(){ if(list.children.length<2) return; d.classList.add('out'); setTimeout(function(){ d.remove(); sync(); },180); };
-        sync(); return d; };
-      var read=function(d){ var q=function(n){ return d.querySelector('[name='+n+']'); };
-        return {title:q('title').value.trim(),type:q('type').value.trim(),requested_date:q('requested_date').value,requested_at:q('requested_date').dataset.at||'',requested_tz:q('requested_date').dataset.tz||'',priority:(d.querySelector('.wprio input:checked')||{}).value||'normal',
-          description:q('description').value.trim(),details:q('details').value.trim(),notes:q('notes').value.trim(),
-          links:[].map.call(d.querySelectorAll('.lrow2'),function(r){ return {label:r.children[0].value.trim(),url:r.children[1].value.trim()}; }).filter(function(l){ return /^https?:\/\//i.test(l.url); }),
-          brand_lib:!!(q('brand_lib')&&q('brand_lib').checked),files:(d._files||[]).slice(),
-          brief:['goal','audience','format','duration','tone','message','cta','music'].reduce(function(o,b){ var v=q('b_'+b).value.trim(); if(v) o[b]=v; return o; },{})}; };
-      var sync=function(){ var n=list.children.length; [].forEach.call(list.children,function(c,i){ c.querySelector('.wm-n').textContent=i+1; c.querySelector('.wm-rm').hidden=n<2; });
-        f.querySelector('.wm-count').textContent=U2.nw.count(n); f.querySelector('.wm-addb').disabled=n>=10; f.querySelector('.wm-addb').title=n>=10?U2.nw.max:'';
-        var pp=act.filter(function(x){return x.id===f.elements.project.value})[0]||(f.elements.project.value==='__single'?{id:'__single',in_pkg:1}:null); f.querySelector('.wqn').hidden=!(pp&&!agOf(pp)&&pp.quota&&(pp.month_tasks||0)+n>pp.quota);
-        // a project with an agreement: its units are the task types
-        var ag=agOf(pp), dl=f.querySelector('#wTypes'); if(!dl._all) dl._all=dl.innerHTML;
-        dl.innerHTML=ag?ag.units.map(function(u){ return '<option value="'+esc(u.name)+'">'; }).join(''):dl._all; [].forEach.call(list.children,function(c){ agNote(c,f); }); };
-      f.elements.project.onchange=sync;
-      f.querySelector('.wm-addb').onclick=function(){ var last=list.lastElementChild, x=last?read(last):null; var d=card(x?{type:x.type,date:x.requested_date,prio:x.priority}:null); d.querySelector('[name=title]').focus(); d.scrollIntoView({block:'center',behavior:'smooth'}); };
-      card(null); setTimeout(function(){ var t=list.querySelector('[name=title]'); if(t) t.focus({preventScroll:true}); },60);
-      f.onsubmit=function(e){ e.preventDefault(); var msg=f.querySelector('.msg'), items=[], bad=null; msg.textContent='';
-        [].forEach.call(list.children,function(d){ d.classList.remove('err'); var x=read(d); if(!bad&&!x.title){ bad=d; msg.textContent=T.f.need; } else if(!bad&&x.requested_date&&x.requested_date<minD){ bad=d; msg.textContent=T.f.bad; } items.push(x); });
-        if(bad){ bad.classList.add('err'); bad.scrollIntoView({block:'center',behavior:'smooth'}); var fi=bad.querySelector(msg.textContent===T.f.need?'[name=title]':'[name=requested_date]'); if(fi) fi.focus({preventScroll:true}); return; }
-        previewAll(f.elements.project.value,items,f,act); };
-    };
-    if(DASH&&DASH.projects) go(DASH.projects); else { loading(); api('?view=dash').then(function(j){ if(!j.ok) return fail(j); j._at=Date.now(); DASH=j; go(j.projects); }); }
-  }
+  /* ---- a new task (30 Nov, phase 3): a window over the page in the order window's own language (pricing), three shots that never
+     scroll: what and how many, the idea, the review; then «the road». One task, a batch of the same kind numbered by itself (a
+     program's episodes) on its own rhythm of dates, or both in one sending. It sends the same request the page sent before. ---- */
+  var NW=AR?{x:'إغلاق',steps:['المهمة','الفكرة','المراجعة'],h0:'مهمة جديدة',h0b:'مهمة أخرى',prj:'المشروع',single:'أعمال منفردة',lock:function(p){ return 'في «'+p+'»، وتُرسَل مع ما قبلها'; },
+      typeP:'نوع العمل · من باقتك هذا الشهر',type:'نوع العمل',other:'أخرى',same:'مهام من النوع نفسه',
+      hint:function(p,d){ return '«'+p+'» برنامج يُنشر '+d+'، فتتوزع المهام على مواعيده'; },
+      over:function(o,n,pr){ return (o===n?(n===1?'هذه المهمة':'كلها'):o===1?'واحدة منها':o===2?'اثنتان منها':o+' منها')+' خارج باقتك لهذا الشهر، وتُحتسب بسعر الوحدة الإضافية'+(pr?' ('+pr+')':''); },
+      h1:'ما الذي تريد أن نصنعه؟',title:'عنوان المهمة',titlePh:'مثال: ريل افتتاح الفرع',needT:'اكتب عنواناً للمهمة لنكمل',idea:'الفكرة',ideaPh:'الفكرة والمدة والأسلوب، مثال: ريل 30 ثانية بأسلوب هادئ…',
+      when:'الموعد الذي تريده',mat:'المواد',matP:'رابط أو ملفات',files:'أرفق ملفات',filesM:'أرفق',more:'تفاصيل أكثر: الأولوية والموجز',moreB:'تفاصيل أكثر: الأولوية والموجز ومكتبة الهوية',
+      bname:'الاسم',bnum:'يُرقَّم وحده',from:'يبدأ من',bnamePh:'مثال: حلقة',needN:'اكتب اسماً للمهام لنكمل',bidea:'الفكرة المشتركة',bideaPh:'تنطبق على المهام كلها، وتُعدَّل أي مهمة وحدها في المراجعة',
+      dates:'المواعيد',first:'أول موعد',week:'كل أسبوع',day:'كل يوم',sameD:'الموعد نفسه',rhythm:'الإيقاع',
+      mh:'تفاصيل أكثر',opt:'كلها اختيارية',optB:'، وتنطبق على المهام كلها',brand:'مكتبة الهوية',brandP:'الشعار والألوان والخطوط، معتمدة من الأساس',details:'تفاصيل المطلوب',notes:'تعليمات إضافية',brief:'الموجز الإبداعي',
+      b:{goal:'الهدف',audience:'الجمهور',format:'المقاس',duration:'المدة',tone:'الأسلوب',message:'الرسالة',cta:'الدعوة لاتخاذ إجراء',music:'الموسيقى'},
+      eh:function(r){ return 'من «'+r+'»، وتُعدَّل وحدها'; },et:'العنوان',ed:'الموعد',
+      rh1:'راجِع مهمتك',rhN:'راجِع مهامك',add:'أضف مهمة أخرى',pkg:'من باقتك هذا الشهر',pkgOver:'ما يزيد على باقتك لهذا الشهر يُحتسب بسعر الوحدة الإضافية',
+      fine1:'يراجع الاستوديو المهمة ويؤكد موعدها، ويصلك إشعار بكل خطوة.',fineN:'يراجع الاستوديو المهام ويؤكد مواعيدها، ويصلك إشعار بكل خطوة.',noDate:'دون موعد',edited:'عُدِّلت',
+      gone:function(x){ return 'حُذفت «'+x+'»'; },goneN:function(n){ return 'حُذفت '+n; },undo:'تراجع',openB:function(r){ return 'افتح «'+r+'»'; },editB:function(r){ return 'عدّل «'+r+'»'; },rmB:function(r){ return 'احذف «'+r+'»'; },
+      next:'التالي',save:'حفظ',done:'تم',back:'رجوع',sending:'جارٍ الإرسال…',
+      d1:'وصلت مهمتك',dN:'وصلت مهامك',code:'رقم المهمة',copy:'انسخ رقم المهمة',copied:'نُسخ رقم المهمة',inP:function(n,p){ return n+' في «'+p+'»'; },
+      way:'الخطوات القادمة',w0:function(n){ return 'أرسلتَ '+(n==='مهمة واحدة'?'المهمة':n); },now:'الآن',w1:'يراجعها الاستوديو ويؤكد موعدها',w1N:'يراجعها الاستوديو ويؤكد مواعيدها',w2:'نعمل عليها، وتصلك كل نسخة للمراجعة',w3:'التسليم النهائي بعد موافقتك',
+      track:'تابع المهمة',trackN:'تابع المهام',again:'مهمة أخرى',
+      totP:function(u){ return u+' · من باقتك'; },totQ:'هذا الشهر من حصتك',totN:'في هذا الإرسال',limit:'وصلت إلى الحد اليومي للمهام.',drop:'أفلت الملفات هنا'}
+    :{x:'Close',steps:['Task','Idea','Review'],h0:'New task',h0b:'Another task',prj:'Project',single:'One-off work',lock:function(p){ return 'In “'+p+'”, sent together with the ones before'; },
+      typeP:'Kind of work · from your package this month',type:'Kind of work',other:'Other',same:'tasks of the same kind',
+      hint:function(p,d){ return '“'+p+'” is a program published '+d+', so the tasks follow its dates'; },
+      over:function(o,n,pr){ return (o===n?(n===1?'This one is':'All of them are'):o+' of them are')+' past your package for this month, and count at the extra unit price'+(pr?' ('+pr+')':''); },
+      h1:'What would you like us to make?',title:'Task title',titlePh:'e.g. Branch opening reel',needT:'Write a title for the task to go on',idea:'The idea',ideaPh:'The idea, length and style, e.g. a calm 30-second reel…',
+      when:'When you would like it',mat:'Materials',matP:'a link or files',files:'Attach files',filesM:'Attach',more:'More details: priority and brief',moreB:'More details: priority, brief and brand library',
+      bname:'Name',bnum:'numbered by itself',from:'Starts at',bnamePh:'e.g. Episode',needN:'Write a name for the tasks to go on',bidea:'The shared idea',bideaPh:'It applies to all of them; any task can be changed on its own in the review',
+      dates:'Dates',first:'First date',week:'Every week',day:'Every day',sameD:'Same date',rhythm:'Rhythm',
+      mh:'More details',opt:'All optional',optB:', and they apply to all the tasks',brand:'Brand library',brandP:'Logo, colours and fonts, on by default',details:'What needs to be done',notes:'Extra instructions',brief:'Creative brief',
+      b:{goal:'Goal',audience:'Audience',format:'Format',duration:'Length',tone:'Tone',message:'Message',cta:'Call to action',music:'Music'},
+      eh:function(r){ return 'From “'+r+'”, changed on its own'; },et:'Title',ed:'Date',
+      rh1:'Review your task',rhN:'Review your tasks',add:'Add another task',pkg:'From your package this month',pkgOver:'What goes past your package this month counts at the extra unit price',
+      fine1:'The studio reviews the task and confirms its date; you hear about every step.',fineN:'The studio reviews the tasks and confirms their dates; you hear about every step.',noDate:'No date',edited:'changed',
+      gone:function(x){ return '“'+x+'” removed'; },goneN:function(n){ return n+' removed'; },undo:'Undo',openB:function(r){ return 'Open “'+r+'”'; },editB:function(r){ return 'Edit “'+r+'”'; },rmB:function(r){ return 'Remove “'+r+'”'; },
+      next:'Next',save:'Save',done:'Done',back:'Back',sending:'Sending…',
+      d1:'Your task arrived',dN:'Your tasks arrived',code:'Task number',copy:'Copy the task number',copied:'Task number copied',inP:function(n,p){ return n+' in “'+p+'”'; },
+      way:'What happens next',w0:function(n){ return 'You sent '+(n==='1 task'?'the task':n); },now:'Now',w1:'The studio reviews it and confirms its date',w1N:'The studio reviews them and confirms their dates',w2:'We work on it; every version reaches you for review',w3:'Final delivery after your approval',
+      track:'Follow the task',trackN:'Follow the tasks',again:'Another task',
+      totP:function(u){ return u+' · from your package'; },totQ:'This month of your quota',totN:'in this sending',limit:'Daily task limit reached.',drop:'Drop the files here'};
+  var NWD={sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6}, NS=null, ntw=null, ntT=0;
+  var NTX='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg>', NTM='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7"/></svg>', NTP='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7M6 2.5v7"/></svg>';
+  var NTCK='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4l2.7 2.7L10 3.6"/></svg>';
+  function pad2(n){ return (n<10?'0':'')+n; }
+  function ymdL(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function ntActive(){ return ((DASH&&DASH.projects)||[]).filter(function(p){ return p.status==='active'; }); }
+  function ntPrj(){ return NS.pid==='__single'?{id:'__single',name:NW.single,in_pkg:1}:ntActive().filter(function(p){ return p.id===NS.pid; })[0]||{id:NS.pid,name:''}; }
+  // a program's own days, in the week's order ([key, its name, its short name])
+  function ntDays(p){ var c=null; try{ c=p&&p.cadence?JSON.parse(p.cadence):null; }catch(_){} var k=c?[].concat(c.days||c.day||[]):[]; return NP.days.filter(function(x){ return k.indexOf(x[0])>-1; }); }
+  function ntEvery(ds){ var w=ds.map(function(x){ return AR?x[2]:x[1]; }), s=NP.every+(w.length>1?w.slice(0,-1).join(NP.sep)+NP.and+w[w.length-1]:w[0]); return s; }
+  function cap(s){ return AR?s:s.charAt(0).toUpperCase()+s.slice(1); }
+  // what the client picks as the kind of work: the package's units (with this month's use), the studio's task types, or nothing
+  function ntKinds(){ var a=agOf(ntPrj());
+    if(a&&a.units&&a.units.length) return {a:a,list:a.units.map(function(u){ return {id:u.id,name:u.name,inc:a.mode==='package'?(+u.inc||0)+(+((a.carried||{})[u.id])||0):0,used:+((a.used||{})[u.id])||0,price:u.price?u.price+(a.cur||''):''}; })};
+    return {a:null,list:(L((C().workspace||{}).taskTypes)||[]).filter(Boolean).map(function(x){ return {id:x,name:x}; })}; }
+  function ntGroup(){ var k=ntKinds(); return {unit:k.a&&k.list[0]?k.list[0].id:'',n:1,title:'',from:1,idea:'',date:null,every:ntDays(ntPrj()).length?'p':'w',over:{},gone:{},prio:'normal',details:'',notes:'',brief:{},link:'',files:[],brand:true,bad:0}; }
+  // the date of a batch's k-th task: the first date, then the rhythm (the program's days, a week, a day, or the same date), at the same hour
+  function ntDateK(g,k){ var d=g.date; if(!d||!d.v) return null; if(!k||g.every==='s') return d;
+    var p=d.v.split('-'), t=d.at?new Date(d.at):null, day=new Date(+p[0],p[1]-1,+p[2]), ds=ntDays(ntPrj()).map(function(x){ return NWD[x[0]]; });
+    if(g.every==='d') day.setDate(day.getDate()+k);
+    else if(g.every==='p'&&ds.length){ for(var i=0;i<k;i++){ do{ day.setDate(day.getDate()+1); }while(ds.indexOf(day.getDay())<0); } }
+    else day.setDate(day.getDate()+7*k);
+    return {v:ymdL(day),at:t?new Date(day.getFullYear(),day.getMonth(),day.getDate(),t.getHours(),t.getMinutes()).toISOString():'',tz:d.tz}; }
+  // one task of a group: its own change if it has one (over), else the batch's name and number, its idea and its date
+  function ntSlot(g,k){ var o=g.over[k]||{}, nm=g.title.trim();
+    return {k:k,t:o.t!=null?o.t:(g.n>1?(nm?nm+' '+(g.from+k):''):g.title),i:o.i!=null?o.i:g.idea,d:o.d!==undefined?o.d:ntDateK(g,k),own:!!o.own}; }
+  function ntTasks(g){ var r=[]; for(var k=0;k<g.n;k++) if(!g.gone[k]) r.push(ntSlot(g,k)); return r; }
+  function ntLive(g){ return ntTasks(g).length; }
+  function ntAll(){ var n=0; NS.groups.forEach(function(g){ n+=ntLive(g); }); return n; }
+  function ntNamed(g){ return ntTasks(g).some(function(x){ return x.t.trim(); }); }
+  function ntRange(g){ var r=ntTasks(g), a=r[0], z=r[r.length-1]; if(!a) return '—'; return r.length>1?(a.t&&z.t?a.t+' – '+z.t:'—'):(a.t||'—'); }
+  function ntHead(g){ return g.title.trim()?ntRange(g):U2.nw.count(ntLive(g))+(AR?' ':' — ')+NW.same; }
+  function ntSpan(g){ var ds=ntTasks(g).map(function(x){ return x.d&&x.d.v; }).filter(Boolean).sort(); if(!ds.length) return ''; var a=ds[0], z=ds[ds.length-1]; return a===z?d6(a):(AR?'من ':'')+d6(a)+(AR?' إلى ':' – ')+d6(z); }
+  function ntRhythms(){ var ds=ntDays(ntPrj()); return [ds.length?['p',cap(ntEvery(ds))]:['w',NW.week],['d',NW.day],['s',NW.sameD]]; }
+  function ntRhythm(g){ return (ntRhythms().filter(function(x){ return x[0]===g.every; })[0]||[])[1]||''; }
+  function ntUse(id){ var u=ntKinds().list.filter(function(x){ return x.id===id; })[0]; if(!u||!u.inc) return null; var n=u.used; NS.groups.forEach(function(g){ if(g.unit===id) n+=ntLive(g); });
+    return {u:u,after:n,over:Math.max(0,Math.min(n-u.inc,n-u.used))}; }
+  function ntQuota(){ var p=ntPrj(); if(agOf(p)||!p.quota) return null; var n=(+p.month_tasks||0)+ntAll(); return {q:p.quota,n:n,over:n>p.quota}; }
+  function ntRoom(g){ return 10-ntAll()+ntLive(g); }   // one sending carries at most ten tasks (the server takes ten)
+  function ntBlink(el){ el.classList.remove('ow-bl'); void el.offsetWidth; el.classList.add('ow-bl'); }
+
+  function ntBuild(){ if(ntw) return;
+    ntw=document.createElement('div'); ntw.className='lightbox olb ntw'; ntw.id='ntw'; ntw.hidden=true; ntw.setAttribute('role','dialog'); ntw.setAttribute('aria-modal','true'); ntw.setAttribute('aria-label',NW.h0);
+    ntw.innerHTML='<div class="ow"></div><div class="nt-toast" role="status"></div><datalist id="ntFmts">'+T.x.fmts.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist>';
+    document.body.appendChild(ntw);
+    ntw.addEventListener('click',ntClick); ntw.addEventListener('input',ntInput); ntw.addEventListener('change',ntChange);
+    ntw.addEventListener('dragover',function(e){ if(NS&&NS.step===1&&!NS.sent&&e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],'Files')>-1){ e.preventDefault(); ntw.classList.add('drop'); } });
+    ntw.addEventListener('dragleave',function(e){ if(e.target===ntw||!ntw.contains(e.relatedTarget)) ntw.classList.remove('drop'); });
+    ntw.addEventListener('drop',function(e){ ntw.classList.remove('drop'); if(!NS||NS.step!==1||NS.sent) return; e.preventDefault(); ntFiles(e.dataTransfer.files); }); }
+  function ntOpen(pid){ if(!shell) return; ntBuild(); if(!ntw.hidden) return;
+    NS={step:0,sent:null,more:false,view:'',ed:null,pid:pid||'',groups:[],cur:0,undo:null,busy:false,err:'',back:document.activeElement,brief:innerWidth>860};   // the brief is open where there is room
+    ntw.hidden=false; ntw._closing=0; void ntw.offsetWidth; requestAnimationFrame(function(){ ntw.classList.add('show'); });
+    document.body.style.overflow='hidden'; root.classList.add('modal-open');
+    var go=function(){ if(!NS) return; var act=ntActive(), one=act.filter(function(p){ return p.id===NS.pid; })[0];
+      NS.pid=one?(one.single?'__single':one.id):((act.filter(function(p){ return !p.single; })[0]||{}).id||(act.length?'__single':''));
+      NS.groups=[ntGroup()]; ntDraw(); setTimeout(function(){ var h=ntw.querySelector('.ow-step h3'); if(h) h.focus({preventScroll:true}); },420); };
+    if(DASH&&DASH.projects) go();
+    else { ntw.querySelector('.ow').innerHTML='<div class="ow-main"><header class="ow-hd"><div class="ow-prog"></div><button class="ow-x" type="button" data-ntx aria-label="'+NW.x+'">'+NTX+'</button></header><div class="ow-steps"><section class="ow-step"><div class="wskel"><i></i><i></i><i></i></div></section></div></div>';
+      api('?view=dash').then(function(j){ if(!NS) return; if(!j.ok){ toast(T.err); return ntClose(); } j._at=Date.now(); DASH=j; go(); }); } }
+  function ntClose(){ if(!ntw||ntw.hidden||ntw._closing) return; ntw._closing=1; ntw.classList.remove('show'); var b=NS&&NS.back, sent=NS&&NS.sent; clearTimeout(ntT); ntw.querySelector('.nt-toast').classList.remove('on');
+    setTimeout(function(){ ntw.hidden=true; ntw._closing=0; NS=null; document.body.style.overflow=''; root.classList.remove('modal-open'); ntw.querySelector('.ow').innerHTML='';
+      if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); if(sent) route(); },340); }
+  // the phone's «back»: out of a view inside a shot, then one shot back, then (at the first shot) it closes
+  window.EBTaskBack=function(){ if(!NS||NS.sent||!ntw||ntw.hidden) return false;
+    if(NS.step===1&&NS.ed){ ntEditBack(); return true; } if(NS.more||NS.view!==''){ NS.more=false; NS.view=''; ntDraw(true); return true; }
+    if(NS.step===0&&NS.cur>0){ ntDropAdd(); return true; } if(NS.step>0){ ntGo(NS.step-1); return true; } return false; };
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape'||!ntw||ntw.hidden) return; if(e.target.closest&&e.target.closest('.dw-ov,.dsel')) return; ntClose(); });
+  // every «new task» link in the workspace opens the window over the page, in the project it names
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#w/new"]'); if(!a||!shell) return; e.preventDefault();
+    var m=/^#w\/new(?:\/(p_[a-f0-9]+))?$/.exec(a.getAttribute('href')||''); ntOpen(m&&m[1]); });
+
+  function ntGo(s){ NS.step=Math.max(0,Math.min(2,s)); NS.more=false; if(NS.step!==2) NS.view=''; if(NS.step!==1) NS.ed=null; NS.err=''; ntDraw(true); }
+  function ntDropAdd(){ var g=NS.groups[NS.cur]; if(!ntNamed(g)) NS.groups.splice(NS.cur,1); NS.cur=0; ntGo(2); }
+  function ntEditBack(){ var g=NS.groups[NS.ed.g], s=JSON.parse(NS.ed.snap); if(s) g.over[NS.ed.k]=s; else delete g.over[NS.ed.k]; NS.ed=null; ntGo(2); }
+  // a shot changes on a blink of the steps, like the order window; small changes inside a shot are drawn in place
+  function ntDraw(blink,keep){ var ow=ntw.querySelector('.ow');
+    var paint=function(){ var tmp=document.createElement('div'); tmp.innerHTML=ntHTML(); var a=ow.querySelector('.ow-main>.ow-steps'), b=tmp.querySelector('.ow-main>.ow-steps');
+      if(a&&b){ ['.ow-hd','.ow-ft'].forEach(function(k){ var x=ow.querySelector(k), y=tmp.querySelector(k); if(x&&y) x.replaceWith(y); });
+        var xs=ow.querySelector('.ow-sum'), ys=tmp.querySelector('.ow-sum'); if(xs&&ys) xs.replaceWith(ys); else if(xs) xs.remove(); else if(ys) ow.insertBefore(ys,ow.firstChild);
+        a.innerHTML=b.innerHTML; }
+      else ow.innerHTML=tmp.innerHTML;
+      ntFit(); [].forEach.call(ow.querySelectorAll('.ow-go,.ow-bk,.ow-lnk,.nt-send'),function(x){ if(window.EBCentre) EBCentre(x); });
+      [].forEach.call(ow.querySelectorAll('.ow-plats input:checked'),function(x){ x.parentNode.scrollIntoView({block:'nearest',inline:'nearest'}); });   // on a phone the chips are one line that slides
+      if(keep) setTimeout(function(){ var k=ow.querySelector(keep); if(k) k.focus({preventScroll:true}); },0); };   // after the date wheel has dressed its field
+    if(!blink||!ow.querySelector('.ow-steps')||matchMedia('(prefers-reduced-motion: reduce)').matches) return paint();
+    ntBlink(ow.querySelector('.ow-steps')); setTimeout(function(){ paint(); var h=ow.querySelector('.ow-step h3'); if(h&&innerWidth>860) h.focus({preventScroll:true}); },150); }
+  function ntFit(){ [].forEach.call(ntw.querySelectorAll('textarea[data-grow]'),function(t){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,150)+'px'; }); }
+  function ntHTML(){ if(NS.sent) return ntDone();
+    var act=ntActive(), s=NS.step, g=NS.groups[NS.cur]||NS.groups[0];
+    var head='<header class="ow-hd"><div class="ow-prog" role="img" aria-label="'+(s+1)+' / 3">'+[0,1,2].map(function(i){ return '<i'+(i<=s?' class="on"':'')+'></i>'; }).join('')+'</div><button class="ow-x" type="button" data-ntx aria-label="'+NW.x+'">'+NTX+'</button></header>';
+    if(!act.length) return '<div class="ow-main">'+head+'<div class="ow-steps"><section class="ow-step"><span class="ow-eb"><b>01</b><i>'+NW.steps[0]+'</i></span><h3 tabindex="-1">'+NW.h0+'</h3><p class="ow-dp">'+U2.nw.noProj+'</p></section></div>'+
+      '<footer class="ow-ft"><span></span><div class="ow-nav"><button class="ow-go" type="button" data-ntx><span class="lbl">'+NW.done+'</span></button></div></footer></div>';
+    var body=s===0?ntShot0():s===1?(NS.more?ntMore():ntShot1()):ntShot2();
+    var sub=(s===1&&NS.more)||(s===2&&NS.view!==''), edit=s===1&&!!NS.ed, last=s===2&&!sub, n=ntAll(), u=ntKinds().list.filter(function(x){ return x.id===g.unit; })[0];
+    var named=NS.groups.filter(ntNamed), m=ntLive(g), span=ntSpan(g);
+    var sum='<aside class="ow-sum"><span class="ow-k">'+(n>1?'NEW TASKS':'NEW TASK')+'</span><p class="ow-sn">'+esc(ntPrj().name)+'</p><p class="ow-sd">'+[u?esc(u.name):'',m>1?U2.nw.count(m):'',m>1&&span?esc(ntRhythm(g)):'',span?esc(span):''].filter(Boolean).join(' · ')+'</p>'+
+      (named.length?'<div class="ow-quote">'+named.map(function(x){ var k=ntLive(x), xu=ntKinds().list.filter(function(y){ return y.id===x.unit; })[0]; return '<div><span><bdi>'+esc(ntRange(x))+'</bdi></span><b>'+esc(xu?xu.name+(k>1?' × '+k:''):k>1?U2.nw.count(k):'')+'</b></div>'; }).join('')+'</div>':'')+ntTot()+'</aside>';
+    var foot='<footer class="ow-ft">'+ntTot()+'<div class="ow-nav"><button class="ow-bk" type="button" data-back'+(!sub&&(s>0||NS.cur>0)?'':' hidden')+'><span class="lbl">'+NW.back+'</span></button>'+
+      (last?'<button class="eb-metal nt-send" type="button" data-send'+(NS.busy?' disabled':'')+'><span class="lbl">'+esc(NS.busy?NS.busy:U2.nw.sendAll(n))+'</span></button>'
+           :'<button class="ow-go" type="button" data-next><span class="lbl">'+(sub?NW.done:edit?NW.save:NW.next)+'</span></button>')+'</div></footer>';
+    return sum+'<div class="ow-main">'+head+'<div class="ow-steps"><section class="ow-step" data-step="'+s+'">'+body+'</section></div>'+foot+'</div>'; }
+  function ntTot(){ var g=NS.groups[NS.cur]||NS.groups[0], s=g&&ntUse(g.unit), q=!s&&ntQuota(), lab, v, warn=false;
+    if(s){ lab=NW.totP(s.u.name); v=s.after+' / '+s.u.inc; warn=s.over>0; } else if(q){ lab=NW.totQ; v=q.n+' / '+q.q; warn=q.over; } else { lab=NW.totN; v=String(ntAll()); }
+    return '<div class="ow-tot"><svg class="ow-lid" viewBox="0 0 92 9" aria-hidden="true"><path pathLength="100" d="M1 8Q46 -5 91 8"/></svg><div class="ow-totl"><span>'+esc(lab)+'</span></div><b data-total'+(warn?' class="nt-over"':'')+'>'+esc(v)+'</b></div>'; }
+  function ntChips(name,items,on){ return items.map(function(x){ return '<label class="ow-chip"><input type="radio" name="'+name+'" value="'+esc(x[0])+'"'+(x[0]===on?' checked':'')+'><span>'+esc(x[1])+'</span></label>'; }).join(''); }
+  // ① what, and how many
+  function ntShot0(){ var g=NS.groups[NS.cur], p=ntPrj(), lock=NS.cur>0, k=ntKinds(), n=ntLive(g), room=ntRoom(g), us=ntUse(g.unit), qt=ntQuota(), ds=ntDays(p);
+    var act=ntActive(), list=act.filter(function(x){ return !x.single; }).map(function(x){ return [x.id,x.name]; }).concat([['__single',NW.single]]);
+    var kinds=k.a?'<div class="ow-adw"><span class="ow-lab">'+(k.a.mode==='package'?NW.typeP:NW.type)+'</span><ul class="ow-ads">'+k.list.concat([{id:'',name:NW.other}]).map(function(x){
+        return '<li><label><input type="radio" name="ntu" value="'+esc(x.id)+'"'+(x.id===g.unit?' checked':'')+'><i class="ow-ck">'+NTCK+'</i><span>'+esc(x.name)+'</span>'+(x.inc?'<b'+(x.used>=x.inc?' class="nt-over"':'')+'>'+x.used+' / '+x.inc+'</b>':'')+'</label></li>'; }).join('')+'</ul></div>'
+      :k.list.length?'<fieldset class="ow-plats"><legend>'+NW.type+'</legend><div class="opts">'+k.list.map(function(x){ return '<label class="ow-chip"><input type="checkbox" data-kind value="'+esc(x.id)+'"'+(x.id===g.unit?' checked':'')+'><span>'+esc(x.name)+'</span></label>'; }).join('')+'</div></fieldset>':'';
+    var o=us?Math.min(us.over,n):0;
+    return '<span class="ow-eb"><b>01</b><i>'+NW.steps[0]+'</i></span><h3 tabindex="-1">'+(lock?NW.h0b:NW.h0)+'</h3>'+
+      (lock?'<p class="ow-dp nt-lock">'+NW.lock('<bdi>'+esc(p.name)+'</bdi>')+'</p>':'<fieldset class="ow-plats"><legend>'+NW.prj+'</legend><div class="opts">'+ntChips('ntp',list,NS.pid)+'</div></fieldset>')+kinds+
+      '<div class="ow-qty"><button type="button" data-q="-1" aria-label="'+(AR?'أقل':'Fewer')+'"'+(n<2?' disabled':'')+'>'+NTM+'</button><div><output aria-live="polite">'+n+'</output><span>'+(n===1?U2.nw.count(1):NW.same)+'</span></div><button type="button" data-q="1" aria-label="'+(AR?'أكثر':'More')+'"'+(n>=room?' disabled':'')+'>'+NTP+'</button></div>'+
+      (n>=room&&(n>1||NS.groups.length>1)?'<p class="nt-hint">'+U2.nw.max+'</p>':n>1&&ds.length?'<p class="nt-hint">'+NW.hint('<bdi>'+esc(p.name)+'</bdi>',esc(ntEvery(ds)))+'</p>':'')+
+      (o?'<p class="nt-note">'+esc(NW.over(o,n,us.u.price))+'</p>':qt&&qt.over?'<p class="nt-note">'+T.x.overNote+'</p>':''); }
+  // the materials of a group: a link, and files that go up once the tasks exist
+  function ntMat(g){ return '<div class="ow-row nt-matr"><span>'+NW.mat+'<small class="nt-sub">'+NW.matP+'</small></span><span class="nt-mat"><input class="nt-row-in" type="url" inputmode="url" dir="ltr" data-f="link" value="'+esc(g.link)+'" placeholder="Drive / Dropbox" aria-label="'+NW.mat+'">'+
+      '<button type="button" class="nt-pick" data-pick>'+(innerWidth>860?NW.files:NW.filesM)+'</button><input type="file" multiple hidden data-files></span></div>'+
+      (g.files.length?'<div class="nt-fls">'+g.files.map(function(x,i){ return '<span class="nt-fl1"><bdi>'+esc(x.file.name)+'</bdi><small>'+esc(fsize(x.file.size))+'</small><button type="button" data-unfile="'+i+'" aria-label="'+esc(AT.rm)+'">×</button></span>'; }).join('')+'</div>':''); }
+  function ntMoreB(){ return '<button type="button" class="nt-more" data-more>'+(DASH&&DASH.brand_n?NW.moreB:NW.more)+openPill()+'</button>'; }
+  function ntDateIn(f,d,label){ var mn=ymdL(new Date()); return '<input type="date" data-time data-f="'+f+'" min="'+mn+'" value="'+esc(d&&d.v||'')+'"'+(d&&d.at?' data-at="'+esc(d.at)+'" data-tz="'+esc(d.tz||'')+'"':'')+' aria-label="'+esc(label)+'">'; }
+  // ② the idea: of one task, of a batch, or of one task of a batch
+  function ntShot1(){ var g=NS.groups[NS.cur];
+    if(NS.ed){ var eg=NS.groups[NS.ed.g], x=ntSlot(eg,NS.ed.k);
+      return '<span class="ow-eb"><b>02</b><i>'+NW.steps[1]+'</i></span><h3 class="nt-eh" tabindex="-1">'+esc(x.t||NW.et)+'</h3><p class="ow-dp">'+NW.eh('<bdi>'+esc(ntRange(eg))+'</bdi>')+'</p>'+
+        '<label class="ow-fld'+(NS.ed.bad?' bad':'')+'"><span>'+NW.et+'</span><span class="ow-in"><input data-f="et" value="'+esc(x.t)+'" maxlength="140" dir="auto"></span><em class="ow-err">'+NW.needT+'</em></label>'+
+        '<label class="ow-fld"><span>'+NW.idea+'</span><span class="ow-in"><textarea data-f="ei" data-grow rows="1" maxlength="4000" dir="auto">'+esc(x.i)+'</textarea></span></label>'+
+        '<div class="ow-rows"><label class="ow-row ow-date"><span>'+NW.ed+'</span>'+ntDateIn('ed',x.d,NW.ed)+'</label></div>'; }
+    if(g.n>1){ var r=ntTasks(g);
+      return '<span class="ow-eb"><b>02</b><i>'+NW.steps[1]+' · '+U2.nw.count(r.length)+'</i></span><h3 class="nt-bh" tabindex="-1">'+esc(ntHead(g))+'</h3>'+
+        '<div class="ow-fld nt-name'+(g.bad?' bad':'')+'"><span class="nt-nh"><label for="ntName">'+NW.bname+'<small>'+NW.bnum+'</small></label><span class="nt-step">'+NW.from+
+          '<button type="button" data-from="-1" aria-label="'+(AR?'أقل':'Lower')+'"'+(g.from<2?' disabled':'')+'>'+NTM+'</button><output>'+g.from+'</output><button type="button" data-from="1" aria-label="'+(AR?'أكثر':'Higher')+'">'+NTP+'</button></span></span>'+
+          '<span class="ow-in"><input id="ntName" data-f="title" value="'+esc(g.title)+'" placeholder="'+NW.bnamePh+'" maxlength="120" dir="auto"></span><em class="ow-err">'+NW.needN+'</em></div>'+
+        '<label class="ow-fld"><span>'+NW.bidea+'</span><span class="ow-in"><textarea data-f="idea" data-grow rows="1" maxlength="4000" placeholder="'+NW.bideaPh+'" dir="auto">'+esc(g.idea)+'</textarea></span></label>'+
+        '<div class="ow-rows"><div class="ow-row ow-date nt-dates"><span class="nt-dl">'+NW.dates+'</span>'+ntDateIn('date',g.date,NW.first)+
+          (g.date?'<i class="nt-br"></i><span class="nt-ev" role="radiogroup" aria-label="'+NW.rhythm+'">'+ntRhythms().map(function(e){ return '<button type="button" role="radio" data-every="'+e[0]+'" aria-checked="'+(g.every===e[0])+'">'+esc(e[1])+'</button>'; }).join('')+'</span>':'')+'</div>'+ntMat(g)+'</div>'+ntMoreB(); }
+    return '<span class="ow-eb"><b>02</b><i>'+NW.steps[1]+'</i></span><h3 tabindex="-1">'+NW.h1+'</h3>'+
+      '<label class="ow-fld'+(g.bad?' bad':'')+'"><span>'+NW.title+'</span><span class="ow-in"><input data-f="title" value="'+esc(g.title)+'" placeholder="'+NW.titlePh+'" maxlength="140" dir="auto"></span><em class="ow-err">'+NW.needT+'</em></label>'+
+      '<label class="ow-fld"><span>'+NW.idea+'</span><span class="ow-in"><textarea data-f="idea" data-grow rows="1" maxlength="4000" placeholder="'+NW.ideaPh+'" dir="auto">'+esc(g.idea)+'</textarea></span></label>'+
+      '<div class="ow-rows"><label class="ow-row ow-date"><span>'+NW.when+'</span>'+ntDateIn('date',g.date,NW.when)+'</label>'+ntMat(g)+'</div>'+ntMoreB(); }
+  function ntMore(){ var g=NS.groups[NS.cur], W=C().workspace||{};
+    return '<span class="ow-eb"><b>02</b><i>'+NW.steps[1]+'</i></span><h3 tabindex="-1">'+NW.mh+'</h3><p class="ow-dp">'+NW.opt+(g.n>1?NW.optB:'')+'</p><div class="nt-mb">'+
+      '<fieldset class="ow-plats"><legend>'+T.f.prio+'</legend><div class="opts">'+ntChips('ntpr',['normal','high','urgent'].map(function(p){ return [p,L((W.priorities||{})[p])||T.p[p]]; }),g.prio)+'</div></fieldset>'+
+      (DASH&&DASH.brand_n?'<div class="ow-rows"><div class="ow-row"><span>'+NW.brand+'<small class="nt-sub">'+NW.brandP+'</small></span><button type="button" class="nt-sw" role="switch" data-brand aria-checked="'+g.brand+'" aria-label="'+NW.brand+'"></button></div></div>'+gapNote():'')+
+      '<div class="nt-two"><label><span class="nt-lab">'+NW.details+'</span><textarea class="nt-fl" data-f="details" data-grow rows="1" maxlength="6000" dir="auto">'+esc(g.details)+'</textarea></label>'+
+        '<label><span class="nt-lab">'+NW.notes+'</span><textarea class="nt-fl" data-f="notes" data-grow rows="1" maxlength="3000" dir="auto">'+esc(g.notes)+'</textarea></label></div>'+
+      '<div>'+fold(NW.brief,'<div class="nt-brief">'+['goal','audience','format','duration','tone','message','cta','music'].map(function(b){ return '<input class="nt-fl" data-b="'+b+'" value="'+esc(g.brief[b]||'')+'" maxlength="'+(b==='format'?120:600)+'" placeholder="'+NW.b[b]+'" aria-label="'+esc(T.x.b[b])+'" dir="auto"'+(b==='format'?' list="ntFmts"':'')+'>'; }).join('')+'</div>',NS.brief)+'</div></div>'; }
+  // ③ the review: a row for each task or batch (its circle is how many tasks it holds); a batch opens to its own tasks
+  function ntShot2(){ var n=ntAll(), K=ntKinds(), types=K.list.filter(function(u){ return NS.groups.some(function(g){ return g.unit===u.id; }); }).map(function(u){ return ntUse(u.id); }).filter(Boolean);
+    var name=function(g){ var u=K.list.filter(function(x){ return x.id===g.unit; })[0]; return u?u.name:''; };
+    if(NS.view!==''){ var gi=+NS.view, g=NS.groups[gi], r=ntTasks(g), two=r.length>5&&innerWidth>860;
+      return '<span class="ow-eb"><b>03</b><i>'+NW.steps[2]+'</i></span><h3 tabindex="-1">'+esc(ntRange(g))+'</h3><p class="ow-dp">'+[U2.nw.count(r.length),name(g),g.date?ntRhythm(g):''].filter(Boolean).map(esc).join(' · ')+'</p>'+
+        '<div class="nt-list'+(two?' two" style="grid-template-rows:repeat('+Math.ceil(r.length/2)+',auto)':'')+'">'+r.map(function(x){ return '<div class="nt-t nt-c"><div><b><bdi>'+esc(x.t||'—')+'</bdi></b><small>'+esc(x.d?mo8(x.d.at,x.d.v):NW.noDate)+(x.own?' · '+NW.edited:'')+'</small></div>'+
+          '<button type="button" class="nt-pl" data-edit="'+gi+':'+x.k+'" aria-label="'+esc(NW.editB(x.t))+'">'+openPill()+'</button><button type="button" class="nt-rm" data-rmt="'+gi+':'+x.k+'" aria-label="'+esc(NW.rmB(x.t))+'">×</button></div>'; }).join('')+'</div>'; }
+    return '<span class="ow-eb"><b>03</b><i>'+NW.steps[2]+'</i></span><h3 tabindex="-1">'+(n>1?NW.rhN:NW.rh1)+'</h3><p class="ow-dp"><bdi>'+esc(ntPrj().name)+'</bdi> · '+U2.nw.count(n)+'</p>'+
+      '<div class="nt-list">'+NS.groups.map(function(g,gi){ var m=ntLive(g), sp=ntSpan(g), rg=ntRange(g);
+        return '<div class="nt-t'+(m>1?' nt-g':'')+'"><i>'+m+'</i><div><b><bdi>'+esc(rg)+'</bdi></b><small>'+[name(g),m>1&&g.date?ntRhythm(g):'',sp].filter(Boolean).map(esc).join(' · ')+'</small></div>'+
+          (m>1?'<button type="button" class="nt-pl" data-open="'+gi+'" aria-label="'+esc(NW.openB(rg))+'">'+openPill()+'</button>':'<button type="button" class="nt-pl" data-one="'+gi+'" aria-label="'+esc(NW.editB(rg))+'">'+openPill()+'</button>')+
+          (NS.groups.length>1?'<button type="button" class="nt-rm" data-rmg="'+gi+'" aria-label="'+esc(NW.rmB(rg))+'">×</button>':'<span></span>')+'</div>'; }).join('')+'</div>'+
+      (n<10?'<button type="button" class="nt-add" data-add><i>+</i>'+NW.add+'</button>':'<p class="nt-hint nt-hs">'+U2.nw.max+'</p>')+
+      (types.length?'<div class="ow-rows nt-pkg">'+types.map(function(s,i){ return '<div class="ow-row"><span>'+(i?'':NW.pkg)+'</span><b'+(s.over?' class="nt-over"':'')+'>'+esc(s.u.name)+' <bdi dir="ltr">'+s.after+' / '+s.u.inc+'</bdi></b></div>'; }).join('')+'</div>':'')+
+      (types.some(function(s){ return s.over; })?'<p class="nt-note">'+NW.pkgOver+'</p>':ntQuota()&&ntQuota().over?'<p class="nt-note">'+T.x.overNote+'</p>':'')+
+      (NS.err?'<p class="nt-err" role="alert">'+esc(NS.err)+'</p>':'')+'<p class="ow-fine">'+(n>1?NW.fineN:NW.fine1)+'</p>'; }
+  // after sending, the window itself becomes «the road»
+  function ntDone(){ var j=NS.sent, n=j.refs.length, w=U2.nw.count(n);
+    return '<div class="ow-main"><header class="ow-hd"><div class="ow-prog" role="img"><i class="on"></i><i class="on"></i><i class="on"></i></div><button class="ow-x" type="button" data-ntx aria-label="'+NW.x+'">'+NTX+'</button></header>'+
+      '<div class="ow-done"><div class="ow-dtop"><svg class="ow-ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44"/><path d="M31 49.5l11.5 11.5L66 37"/></svg><div><h3 tabindex="-1">'+(n>1?NW.dN:NW.d1)+'</h3>'+
+        (n>1?'<p class="ow-dp nt-in">'+NW.inP(w,'<bdi>'+esc(j.pname||'')+'</bdi>')+'</p>':'<button class="ow-code" type="button" data-code aria-label="'+NW.copy+'"><span>'+NW.code+'</span><b>'+esc(j.refs[0])+'</b><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="2"/><path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6"/></svg></button>')+'</div></div>'+
+        (j.failed?'<p class="ow-dp">'+esc(AT.failed(j.failed))+'</p>':'')+
+        '<div class="ow-way"><span class="ow-lab">'+NW.way+'</span><ol class="ow-tl"><li class="done"><i>'+NTCK+'</i><div><b>'+esc(NW.w0(w))+'</b><span>'+NW.now+'</span></div></li>'+
+          [n>1?NW.w1N:NW.w1,NW.w2,NW.w3].map(function(s,i){ return '<li'+(i?'':' class="act"')+'><i>'+(i+2)+'</i><div><b>'+s+'</b></div></li>'; }).join('')+'</ol></div>'+
+        '<div class="ow-acts"><a class="ow-go" href="'+(n>1?(NS.pid==='__single'?'#w/tasks':'#w/p/'+esc(NS.pid)):'#w/t/'+esc(j.refs[0]))+'" data-track><span class="lbl">'+(n>1?NW.trackN:NW.track)+'</span></a><button type="button" class="ow-lnk" data-again><span class="lbl">'+NW.again+'</span></button></div></div></div>'; }
+
+  function ntSay(msg,undo){ var t=ntw.querySelector('.nt-toast'); t.innerHTML=esc(msg)+(undo?'<button type="button" data-undo>'+NW.undo+'</button>':''); t.classList.add('on'); clearTimeout(ntT);
+    ntT=setTimeout(function(){ t.classList.remove('on'); if(NS) NS.undo=null; },undo?5000:2400); }
+  function ntKeep(){ NS.undo={groups:JSON.stringify(NS.groups,function(k,v){ return k==='files'?undefined:v; }),files:NS.groups.map(function(g){ return g.files; }),view:NS.view}; }
+  function ntFiles(fl){ var g=NS.groups[NS.cur]; if(!g||NS.ed) return; [].forEach.call(fl||[],function(f){ if(g.files.length<20&&ATX.test(f.name)&&f.size>0&&f.size<=5*1073741824) g.files.push({file:f,cat:/^(video|audio)\//.test(f.type)?'raw':'reference'}); }); ntDraw(false); }
+  function ntClick(e){ var t=e.target, a, g=NS&&NS.groups[NS.cur];
+    if(t===ntw||t.closest('[data-ntx]')) return ntClose();
+    if(!NS) return;
+    if(t.closest('[data-undo]')){ var u=NS.undo; if(u){ NS.groups=JSON.parse(u.groups); NS.groups.forEach(function(x,i){ x.files=u.files[i]||[]; }); NS.view=u.view; NS.cur=0; NS.undo=null; } ntw.querySelector('.nt-toast').classList.remove('on'); return ntDraw(false); }
+    if(t.closest('[data-track]')){ e.preventDefault(); var h=t.closest('[data-track]').getAttribute('href'), same=location.hash===h; NS.sent=null; ntClose(); setTimeout(function(){ if(same) route(); else location.hash=h; },360); return; }
+    if(t.closest('[data-again]')){ var keep=NS.pid; NS.sent=null; NS.step=0; NS.cur=0; NS.view=''; NS.more=false; NS.ed=null; NS.pid=keep; NS.groups=[ntGroup()]; return ntDraw(true); }
+    if(t.closest('[data-code]')){ try{ navigator.clipboard.writeText(NS.sent.refs[0]).then(function(){ ntSay(NW.copied); },function(){}); }catch(_){} return; }
+    if((a=t.closest('[data-q]'))){ g.n=Math.max(1,Math.min(ntRoom(g),ntLive(g)+(+a.dataset.q))); g.gone={}; Object.keys(g.over).forEach(function(k){ if(+k>=g.n) delete g.over[k]; }); return ntDraw(false,'[data-q="'+a.dataset.q+'"]'); }
+    if((a=t.closest('[data-from]'))){ g.from=Math.max(1,Math.min(999,g.from+(+a.dataset.from))); return ntDraw(false,'[data-from="'+a.dataset.from+'"]'); }
+    if((a=t.closest('[data-every]'))){ g.every=a.dataset.every; return ntDraw(false,'[data-every="'+g.every+'"]'); }
+    if(t.closest('[data-next]')){
+      if(NS.step===1&&NS.more){ NS.more=false; return ntDraw(true); }
+      if(NS.step===2&&NS.view!==''){ NS.view=''; return ntDraw(true); }
+      if(NS.step===1&&NS.ed){ if(!ntSlot(NS.groups[NS.ed.g],NS.ed.k).t.trim()){ NS.ed.bad=1; return ntDraw(false,'[data-f="et"]'); } NS.ed=null; return ntGo(2); }
+      if(NS.step===1&&!g.title.trim()){ g.bad=1; return ntDraw(false,'[data-f="title"]'); }
+      return ntGo(NS.step+1); }
+    if(t.closest('[data-back]')){ if(NS.step===1&&NS.ed) return ntEditBack(); if(NS.step===0&&NS.cur>0) return ntDropAdd(); return ntGo(NS.step-1); }
+    if(t.closest('[data-send]')) return ntSend();
+    if(t.closest('[data-add]')){ var last=NS.groups[NS.groups.length-1], ng=ntGroup(); ng.unit=last.unit; NS.groups.push(ng); NS.cur=NS.groups.length-1; return ntGo(0); }
+    if((a=t.closest('[data-open]'))){ NS.view=a.dataset.open; return ntDraw(true); }
+    if((a=t.closest('[data-one]'))){ NS.cur=+a.dataset.one; return ntGo(1); }
+    if((a=t.closest('[data-edit]'))){ var q=a.dataset.edit.split(':'), eg=NS.groups[+q[0]]; NS.ed={g:+q[0],k:+q[1],snap:JSON.stringify(eg.over[+q[1]]||null),bad:0}; NS.step=1; NS.more=false; return ntDraw(true); }
+    if((a=t.closest('[data-rmg]'))){ var gi=+a.dataset.rmg, gone=NS.groups[gi], m=ntLive(gone), was=ntRange(gone); ntKeep(); NS.groups.splice(gi,1); NS.cur=0; ntDraw(false); return ntSay(m>1?NW.goneN(U2.nw.count(m)):NW.gone(was),true); }
+    if((a=t.closest('[data-rmt]'))){ var r=a.dataset.rmt.split(':'), rg=NS.groups[+r[0]], nm=ntSlot(rg,+r[1]).t; ntKeep(); rg.gone[+r[1]]=true; var left=ntTasks(rg);
+      // a batch down to one task becomes that one task, with its own name, idea and date
+      if(left.length===1){ var x=left[0]; Object.assign(rg,{n:1,title:x.t,idea:x.i,date:x.d,over:{},gone:{}}); NS.view=''; }
+      ntDraw(false); return ntSay(NW.gone(nm),true); }
+    if(t.closest('[data-more]')){ NS.more=true; return ntDraw(true); }
+    if((a=t.closest('[data-fold]'))){ NS.brief=a.getAttribute('aria-expanded')!=='true'; a.setAttribute('aria-expanded',String(NS.brief)); a.nextElementSibling.hidden=!NS.brief; return; }
+    if(t.closest('[data-brand]')){ g.brand=!g.brand; return ntDraw(false,'[data-brand]'); }
+    if(t.closest('[data-pick]')){ var fi=ntw.querySelector('[data-files]'); if(fi) fi.click(); return; }
+    if((a=t.closest('[data-unfile]'))){ g.files.splice(+a.dataset.unfile,1); return ntDraw(false); }
+    // a whole date line opens its wheel (and never the browser's own picker)
+    var row=t.closest('.ow-date'); if(row&&!t.closest('.dw,input,button,a')){ e.preventDefault(); var op=row.querySelector('.dw'); if(op) setTimeout(function(){ op.click(); },0); } }
+  function ntInput(e){ var t=e.target, f=t.dataset&&t.dataset.f, g=NS&&NS.groups[NS.cur]; if(!g) return;
+    if(NS.ed&&(f==='et'||f==='ei')){ var eg=NS.groups[NS.ed.g], o=eg.over[NS.ed.k]||(eg.over[NS.ed.k]={}); o.own=true;
+      if(f==='et'){ o.t=t.value; var eh=ntw.querySelector('.nt-eh'); if(eh) eh.textContent=t.value||NW.et; if(NS.ed.bad&&t.value.trim()){ NS.ed.bad=0; t.closest('.ow-fld').classList.remove('bad'); } } else o.i=t.value; }
+    else if(f==='title'){ g.title=t.value; if(g.bad&&g.title.trim()){ g.bad=0; t.closest('.ow-fld').classList.remove('bad'); } var bh=ntw.querySelector('.nt-bh'); if(bh) bh.textContent=ntHead(g); }
+    else if(f==='idea'||f==='details'||f==='notes'||f==='link') g[f]=t.value;
+    else if(t.dataset&&t.dataset.b) g.brief[t.dataset.b]=t.value;
+    if(t.hasAttribute&&t.hasAttribute('data-grow')){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,150)+'px'; } }
+  function ntChange(e){ var t=e.target, g=NS&&NS.groups[NS.cur]; if(!g) return;
+    if(t.name==='ntp'){ NS.pid=t.value; var k=ntKinds(), ok=function(id){ return k.list.some(function(x){ return x.id===id; }); }, ev=ntDays(ntPrj()).length?'p':'w';
+      NS.groups.forEach(function(x){ if(!ok(x.unit)) x.unit=k.a&&k.list[0]?k.list[0].id:''; x.every=ev; }); return ntDraw(false,'input[name="ntp"]:checked'); }
+    if(t.name==='ntu'){ g.unit=t.value; return ntDraw(false,'input[name="ntu"]:checked'); }
+    if(t.hasAttribute('data-kind')){ g.unit=t.checked?t.value:''; return ntDraw(false,'[data-kind][value="'+t.value.replace(/"/g,'')+'"]'); }
+    if(t.name==='ntpr'){ g.prio=t.value; return; }
+    if(t.hasAttribute('data-files')){ ntFiles(t.files); t.value=''; return; }
+    if(t.dataset.f==='date'||t.dataset.f==='ed'){ var d=t.value?{v:t.value,at:t.dataset.at||'',tz:t.dataset.tz||''}:null;
+      if(t.dataset.f==='ed'){ var eg=NS.groups[NS.ed.g], o=eg.over[NS.ed.k]||(eg.over[NS.ed.k]={}); o.d=d; o.own=true; } else g.date=d;
+      return ntDraw(false,'.ow-date .dw'); } }
+  // one task as the server takes it (the same fields the page sent before)
+  function ntItem(g,x){ var K=ntKinds(), u=K.list.filter(function(y){ return y.id===g.unit; })[0], b={};
+    Object.keys(g.brief).forEach(function(k){ var v=String(g.brief[k]||'').trim(); if(v) b[k]=v; });
+    return {title:x.t.trim(),type:u?u.name:'',requested_date:x.d?x.d.v:'',requested_at:x.d?x.d.at:'',requested_tz:x.d?x.d.tz:'',priority:g.prio,description:x.i.trim(),details:g.details.trim(),notes:g.notes.trim(),
+      links:/^https?:\/\//i.test(g.link.trim())?[{label:'',url:g.link.trim()}]:[],brand_lib:!!(DASH&&DASH.brand_n&&g.brand),brief:b}; }
+  function ntSend(){ if(NS.busy) return; var items=[], whose=[]; NS.err='';
+    NS.groups.forEach(function(g,gi){ ntTasks(g).forEach(function(x){ items.push(ntItem(g,x)); whose.push(gi); }); });
+    if(!items.length) return;
+    NS.busy=NW.sending; ntDraw(false);
+    api('',{action:'tasks',project:NS.pid,items:items}).then(function(j){
+      if(!j.ok){ NS.busy=false; NS.err=j.error==='date'?T.f.bad:j.error==='too many attempts'?NW.limit:j.error==='title'?T.f.need:T.err; return ntDraw(false); }
+      j.pname=ntPrj().name; PC=null; TC=null; api('?view=dash').then(function(d){ if(d&&d.ok){ d._at=Date.now(); DASH=d; } else DASH=null; });
+      // files: a single task's go to that task; a batch's shared ones go to the project once (they belong to all its tasks)
+      var pid=j.project||NS.pid, q=[]; NS.groups.forEach(function(g,gi){ var at=whose.indexOf(gi), one=ntLive(g)===1; g.files.forEach(function(x){ q.push({f:x.file,cat:x.cat,task:one?(j.ids||[])[at]:undefined}); }); });
+      var k=0, bad=0, fin=function(){ j.failed=bad; NS.busy=false; NS.sent=j; ntDraw(true); };
+      if(!q.length) return fin();
+      var next=function(){ if(k>=q.length) return fin(); var it=q[k++]; NS.busy=AT.up(k,q.length); var lb=ntw.querySelector('.nt-send .lbl'); if(lb) lb.textContent=NS.busy;
+        upload(it.f,{scope:'project',project:pid,category:it.cat,task:it.task},function(){}).then(next,function(){ bad++; next(); }); };
+      next(); }); }
   var AT=AR?{h:'المرفقات',hint:'مراجع أو مواد خام · حتى 5GB للملف',drop:'اسحب الملفات هنا',or:'أو اضغط للاختيار',types:'فيديو، صور، صوت، PDF، أو ملف مضغوط',
       cat:{raw:'مواد خام',reference:'مرجع'},rm:'إزالة',up:function(i,n){ return 'يُرفع الملف '+i+' من '+n+'…'; },failed:function(n){ return 'تعذّر رفع '+n+' من الملفات، ويمكنك رفعها من صفحة المشروع'; }}
     :{h:'Attachments',hint:'References or raw footage · up to 5GB per file',drop:'Drop files here',or:'or click to choose',types:'Video, images, audio, PDF or an archive',
       cat:{raw:'Raw footage',reference:'Reference'},rm:'Remove',up:function(i,n){ return 'Uploading file '+i+' of '+n+'…'; },failed:function(n){ return n+' file(s) could not be uploaded; you can add them from the project page'; }};
   function fsize(n){ return n>=1073741824?(n/1073741824).toFixed(1)+'GB':n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB'; }
   var ATX=/\.(mp4|mov|m4v|webm|mxf|avi|mp3|wav|aac|m4a|aif|aiff|flac|jpg|jpeg|png|webp|gif|heic|tif|tiff|psd|ai|eps|svg|pdf|doc|docx|ppt|pptx|xls|xlsx|txt|rtf|zip|rar|7z|ttf|otf|woff|woff2|prproj|aep|drp|srt|vtt|csv|json)$/i;
-  // the attachments of one task card: files wait in the card and go up only after the task exists (so each lands in its own task)
-  function attach(d){ d._files=[]; var box=d.querySelector('.watt'), drop=box.querySelector('.watt-drop'), inp=drop.querySelector('input'), list=box.querySelector('.watt-list');
-    var draw=function(){ list.innerHTML=d._files.map(function(x,i){ var ext=(x.file.name.split('.').pop()||'').slice(0,4).toUpperCase();
-      return '<div class="watt-f"><span class="ic">'+esc(ext)+'</span><span class="nm">'+esc(x.file.name)+'<small>'+esc(fsize(x.file.size))+'</small></span><span class="seg">'+
-        ['raw','reference'].map(function(c){ return '<button type="button" data-i="'+i+'" data-c="'+c+'"'+(x.cat===c?' class="on"':'')+'>'+AT.cat[c]+'</button>'; }).join('')+
-        '</span><button type="button" class="x" data-x="'+i+'" aria-label="'+AT.rm+'">×</button></div>'; }).join(''); };
-    var add=function(fl){ [].forEach.call(fl||[],function(f){ if(d._files.length<20&&ATX.test(f.name)&&f.size>0&&f.size<=5*1073741824) d._files.push({file:f,cat:/^(video|audio)\//.test(f.type)?'raw':'reference'}); }); draw(); };
-    inp.onchange=function(){ add(inp.files); inp.value=''; };
-    drop.ondragover=function(e){ e.preventDefault(); drop.classList.add('on'); }; drop.ondragleave=function(){ drop.classList.remove('on'); };
-    drop.ondrop=function(e){ e.preventDefault(); drop.classList.remove('on'); add(e.dataTransfer.files); };
-    list.onclick=function(e){ var t=e.target; if(t.dataset.x!=null){ d._files.splice(+t.dataset.x,1); draw(); } else if(t.dataset.c){ d._files[+t.dataset.i].cat=t.dataset.c; draw(); } }; }
   function briefHTML(b){ if(!b) return ''; var k=Object.keys(b).filter(function(x){ return b[x]; }); if(!k.length) return '';
     return '<h4>'+T.x.brief+'</h4><dl class="wbriefl">'+k.map(function(x){ return '<div><dt>'+esc(T.x.b[x]||x)+'</dt><dd>'+esc(b[x])+'</dd></div>'; }).join('')+'</dl>'; }
-  function previewAll(pid,items,form,act){
-    var p=act.filter(function(x){return x.id===pid})[0]||{}, box=document.createElement('div'); box.className='wprev-all';
-    box.innerHTML='<div class="wcard glass wpv-h"><span class="eyebrow">PREVIEW</span><h2>'+esc(p.name||'')+'</h2><p class="muted">'+U2.nw.count(items.length)+' · '+T.f.dateHint+'</p></div>'+
-      items.map(function(d,i){ return '<article class="wcard glass wpreview" style="--k:'+PAL[i%PAL.length]+'"><div class="wm-h"><span class="wm-n">'+(i+1)+'</span><h3>'+esc(d.title)+'</h3></div><dl class="wmeta">'+
-        (d.type?'<div><dt>'+T.f.type+'</dt><dd>'+esc(d.type)+'</dd></div>':'')+'<div><dt>'+T.req+'</dt><dd>'+esc(d.requested_date?mo8(d.requested_at,d.requested_date):T.reqNone)+'</dd></div><div><dt>'+T.f.prio+'</dt><dd>'+esc(T.p[d.priority])+'</dd></div></dl>'+
-        (d.description?'<h4>'+T.desc+'</h4><p>'+para(d.description)+'</p>':'')+(d.details?'<h4>'+T.details+'</h4><p>'+para(d.details)+'</p>':'')+
-        (d.links.length?'<h4>'+T.links+'</h4><div class="wlinkset">'+linksHTML(d.links)+'</div>':'')+(d.notes?'<h4>'+T.notes+'</h4><p>'+para(d.notes)+'</p>':'')+briefHTML(d.brief)+
-        (d.files.length?'<h4>'+AT.h+'</h4><ul class="watt-pv">'+d.files.map(function(x){ return '<li>'+esc(x.file.name)+' <small class="muted">'+esc(AT.cat[x.cat])+' · '+esc(fsize(x.file.size))+'</small></li>'; }).join('')+'</ul>':'')+'</article>'; }).join('')+
-      '<div class="wm-bar glass"><span class="wm-count">'+U2.nw.count(items.length)+'</span><p class="msg" role="alert"></p><button class="btn btn-glass glass" type="button" data-edit>'+T.f.edit+'</button><button class="btn btn-primary" type="button" data-send>'+U2.nw.sendAll(items.length)+'</button></div>';
-    form.hidden=true; form.parentNode.insertBefore(box,form.nextSibling); var top=host.getBoundingClientRect().top+scrollY-120; scrollTo({top:top,behavior:'smooth'});
-    box.querySelector('[data-edit]').onclick=function(){ box.remove(); form.hidden=false; };
-    box.querySelector('[data-send]').onclick=function(){ var b=this; b.disabled=true; b.textContent=T.f.sending;
-      api('',{action:'tasks',project:pid,items:items.map(function(x){ var y=Object.assign({},x); delete y.files; return y; })}).then(function(j){ if(j.ok){ DASH=null; PC=null; TC=null;
-          var go=function(){ toast(U2.nw.sentAll(j.refs.length)); location.hash=j.refs.length===1?'#w/t/'+j.refs[0]:'#w/p/'+pid; };
-          var q=[]; items.forEach(function(x,i){ (x.files||[]).forEach(function(a){ q.push({f:a.file,cat:a.cat,task:(j.ids||[])[i]}); }); });
-          if(!q.length) return go();
-          var k=0, bad=0, next=function(){ if(k>=q.length){ if(bad) toast(AT.failed(bad)); return go(); } var it=q[k++];
-            b.textContent=AT.up(k,q.length);
-            upload(it.f,{scope:'project',project:pid,category:it.cat,task:it.task},function(){}).then(next,function(){ bad++; next(); }); };
-          return next(); }
-        b.disabled=false; b.textContent=U2.nw.sendAll(items.length); box.querySelector('.msg').textContent=j.error==='date'?T.f.bad:j.error==='too many attempts'?(AR?'وصلت إلى الحد اليومي للمهام.':'Daily task limit reached.'):T.err; }); };
-  }
-
   /* ---- project: tasks · discussion · files ---- */
   var PC=null;
   function project(id,tab,force,month){
@@ -1142,9 +1345,6 @@
   function agOf(p){ return p&&p.in_pkg!==0&&DASH&&DASH.agreement||null; }
   var SGL=AR?'أعمال منفردة · خارج المشاريع':'One-off work · outside your projects';
   var SGK=AR?'خارج المشاريع':'Outside your projects';
-  function agNote(d,f){ var el=d.querySelector('.wag-over'); if(!el) return; var pid=f.elements.project.value, pp=((DASH&&DASH.projects)||[]).filter(function(x){ return x.id===pid; })[0]||(pid==='__single'?{in_pkg:1}:null), a=agOf(pp);
-    var v=String(d.querySelector('[name=type]').value||'').trim().toLowerCase(), u=a&&a.mode==='package'?a.units.filter(function(x){ return x.name.toLowerCase()===v; })[0]:null;
-    var full=u&&u.inc&&((a.used||{})[u.id]||0)>=u.inc+(+((a.carried||{})[u.id])||0)&&u.price; el.hidden=!full; if(full) el.textContent=AGT.over+'('+u.price+(a.cur||'')+')'; }
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-xd]'); if(!b) return; b.disabled=true;
     api('',{action:'extrasDecide',task:b.dataset.ref,decision:b.dataset.xd}).then(function(r){ if(r&&r.ok){ toast(b.dataset.xd==='accept'?AGT.okT:AGT.noT); task(b.dataset.ref); } else { b.disabled=false; toast(T.err); } }); });
   /* ---- the client's reports: every report they received, each opens as a page they can save as PDF ---- */
