@@ -1,6 +1,7 @@
 import { isAdmin, json, bodyOf, randHex, currentUser, sha256, SITE } from "../../_lib/shared.js";
 import { s3Ready, r2Sign } from "../../_lib/s3.js";
 import { fits } from "../../_lib/sniff.js";
+import { db } from "../../_lib/db.js";
 // Client uploads straight from the browser to R2: the file never passes through this Function (Cloudflare caps a request
 // body at 100 MB and an isolate at 128 MB). This Function only checks who may write where, and signs short-lived links.
 //   POST /api/up { op:"sign", scope:"project"|"brand", project?, category?|kind?, name, type, size }
@@ -80,7 +81,7 @@ export async function onRequestPost({ request, env }){
 }
 // the file's row in D1 (the only source of truth): a project file joins the file center, a brand file joins the library
 async function record(env, key, obj, who, d){
-  const D = env.DB, at = new Date().toISOString(), id = "f_" + randHex(6), parts = key.split("/");
+  const D = await db(env), at = new Date().toISOString(), id = "f_" + randHex(6), parts = key.split("/");   // db(): the newest columns (a file's size) are there
   const title = String(d.title || d.name || parts[4]).trim().slice(0, 140), url = SITE + "/api/up/" + key;
   if (parts[0] === "b") {
     const email = who.email || String(d.client_email || "").toLowerCase();
@@ -92,8 +93,8 @@ async function record(env, key, obj, who, d){
   const p = await D.prepare("SELECT id, client_email FROM projects WHERE id=?").bind(parts[1]).first();
   // an attachment to a task (reference or raw material): the task must belong to this same project, otherwise it stays a plain project file
   const t = d.task ? await D.prepare("SELECT id FROM tasks WHERE id=? AND project_id=?").bind(String(d.task).slice(0, 40), p.id).first() : null, tid = t ? t.id : null;
-  await D.prepare("INSERT INTO files (id, project_id, client_email, task_id, category, title, url, note, added_by, added_name, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(id, p.id, p.client_email, tid, parts[2], title, url, "", who.by, who.name, at).run();
+  await D.prepare("INSERT INTO files (id, project_id, client_email, task_id, category, title, url, note, added_by, added_name, created_at, size) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(id, p.id, p.client_email, tid, parts[2], title, url, "", who.by, who.name, at, obj.size).run();
   await D.prepare("INSERT INTO activity (at, actor, actor_name, client_email, project_id, task_id, kind, data) VALUES (?,?,?,?,?,?,?,?)").bind(at, who.by, who.name, p.client_email, p.id, tid, "file_added", JSON.stringify({ title, category: parts[2] })).run();
   return { id, category: parts[2], task_id: tid, title, url, size: obj.size };
 }

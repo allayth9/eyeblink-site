@@ -127,6 +127,8 @@ const MIGRATIONS = [
   // the exact moment a client asks for (28 Nov): appended last, the count in meta "schema" runs only what is new
   "ALTER TABLE tasks ADD COLUMN requested_at TEXT",
   "ALTER TABLE tasks ADD COLUMN requested_tz TEXT",
+  // a project file's size in bytes (1 Dec): the file center shows it on the file's row
+  "ALTER TABLE files ADD COLUMN size INTEGER",
 ];
 let READY = false;
 export async function db(env){
