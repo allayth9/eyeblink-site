@@ -2970,3 +2970,92 @@ button.eb-metal{font-family:inherit}
   .x-th{display:none}
   .x-vx{white-space:normal}
 }
+/* ---- the projects ---- */
+.x .btn.btn-glass.x-sm{padding:8px 16px;font-size:13.5px;line-height:1.5}
+.x .wcard.glass.x-quota{margin-top:24px}
+.x .x-quota>.x-sec:first-child{margin-top:0}
+.x-q small{font-size:11.5px;color:var(--dim)}
+.x-q b.over{color:var(--k-amber)}
+.x-bar{position:relative;display:block;flex:none;width:132px;height:2px;border-radius:2px;overflow:hidden;background:var(--hair2)}
+.x-bar i{position:absolute;top:0;bottom:0;inset-inline-start:0;width:var(--v);background:rgba(var(--k-light-rgb),.72)}
+.x-row .dt small{display:block;font-size:11px;line-height:1.3;color:var(--dim)}
+.x-prow .dt{min-width:86px}
+.x-st.off{color:var(--dim)}
+.x .wnp{margin-top:18px}
+/* a project: its note, its facts, its four parts */
+.x-desc{margin:12px 0 0;max-width:62ch;font-size:14.5px;line-height:1.8;color:var(--mist)}
+.x-desc p{margin:0}
+.x-hd.x-tabs{margin-top:26px}
+.x-tabs .x-seg.glass{margin-inline-start:0}
+.x .wpbody{margin-top:4px}
+.x-nx2{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.x-nx2 b{font-weight:400;color:var(--light)}
+.x-nx2 span{font-size:12.5px;color:var(--dim)}
+.x-talkp{margin-top:18px}
+/* the brand library and the reports keep their own content, in the same column as the head above them */
+.wview>.x-col~*{max-width:780px;margin-inline:auto}
+.x-sub.x-lead{margin-top:12px}
+@media (max-width:860px){
+  .x-bar{width:96px}
+  .x-tabs .x-seg a{padding:0 4px}
+}
+/* ---- heads with their tools at the far end; capsule filters made of buttons; a quiet link with its pill ---- */
+.x-hd .x-ht.x-end2{margin-inline-start:auto}
+.x-seg button{all:unset;box-sizing:border-box;height:30px;padding:0 13px;border-radius:999px;font-size:13px;line-height:30px;color:var(--mist);white-space:nowrap;cursor:pointer;transition:color .3s,background .3s}
+.x-seg button:hover{color:var(--light)}
+.x-seg button.on{color:var(--light);background:rgba(var(--k-light-rgb),.12);box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.14)}
+.x-seg button:focus-visible{outline:1px solid var(--horizon);outline-offset:3px}
+.x .x-seg.glass.x-scroll{display:flex;width:max-content;max-width:100%;margin:22px 0 0;overflow-x:auto;scrollbar-width:none}
+.x .x-seg.x-scroll::-webkit-scrollbar{display:none}
+.x-seg.x-scroll button{flex:none}
+.x-ln{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mist);transition:color .3s}
+.x-ln:hover{color:var(--light)}
+.x-ln .x-pill{width:28px;height:28px}
+.x-ln:focus-visible{outline:1px solid var(--horizon);outline-offset:3px}
+/* titles keep Latin digits (the display face draws its own otherwise), like the site's other headings */
+.x-h,.x-title,.x .wcal-nav h3{font-family:"EB Digits",var(--display)}
+/* ---- the invoices ---- */
+.x .x-ht .curhost.mini{display:block;margin:0}
+.x .curhost.mini .dsel-btn{height:32px;min-height:32px}
+.x .wcard.glass.x-sum .eb-metal.x-cta{margin-inline-start:auto}
+.x-note .x-in{display:inline;font:400 15px var(--latin);color:var(--light)}
+.x-irow{grid-template-columns:minmax(0,1fr) 108px 96px 84px auto;cursor:pointer}
+.x-irow .t .num{font:400 15px/1.5 var(--latin);letter-spacing:.04em}
+.x-irow .st-m{display:none}
+.x-tag{flex:none;padding:0 6px;border-radius:6px;font-size:11px;line-height:18px;color:var(--dim);box-shadow:inset 0 0 0 1px var(--hair2)}
+.x-st.due,.st-m.due{color:var(--k-amber)}
+.x-due{font-size:13.5px;color:var(--mist);white-space:nowrap}
+.x-due small{display:block;font-size:11px;line-height:1.3;color:var(--dim)}
+.x-amt{font:400 15px var(--latin);color:var(--light);text-align:end;white-space:nowrap}
+.x-ia{display:flex;align-items:center;gap:8px}
+/* ---- the notifications ---- */
+.x-nrow{grid-template-columns:minmax(0,1fr) auto}
+.x-nrow .t{color:var(--mist)}
+.x-nrow.new .t{color:var(--light)}
+.x-nrow .t>span{white-space:normal}
+.x-nd{flex:none;width:6px;height:6px;border-radius:50%;background:var(--horizon);box-shadow:0 0 0 3px rgba(var(--k-horizon-rgb),.14)}
+.x-nn{display:block;margin-top:2px;font-size:13.5px;line-height:1.6;color:var(--mist)}
+/* ---- the settings: one glass panel (the choices), nothing boxed inside it, its parts on hairlines, one metal button (save) ---- */
+.xset .wset.wcard.glass{margin-top:22px;padding:22px}
+.xset .wprefs{gap:0;border-radius:0;overflow:visible;box-shadow:none}
+.xset .wpr{padding-inline:0;background:none;border-bottom:1px solid var(--hair)}
+.xset .wpr:last-child{border-bottom:0}
+.xset .wch{margin-top:8px;padding-top:22px;border-top:1px solid var(--hair)}
+.xset .wch-g{gap:0 28px}
+.xset .wch-c{padding:16px 0;border-radius:0;background:none;box-shadow:none}
+.xset .wch-i{width:34px;height:34px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--hair2)}
+.xset .wch-i svg{width:17px;height:17px;stroke:var(--mist)}
+.xset .wwa{margin-top:6px;padding:22px 0 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--hair)}
+.xset .wwa-on b{color:var(--light)}
+.xset .wnote{padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--mist)}
+.x .wh{font:400 13px/1.6 var(--body);color:var(--dim)}
+.x .wh::before{content:none}
+@media (max-width:860px){
+  .x-irow{grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px}
+  .x-irow .x-st,.x-irow .x-due,.x-irow .st-d{display:none}
+  .x-irow .st-m{display:inline}
+  .x .wcard.glass.x-sum{flex-wrap:wrap;gap:14px 16px;padding:18px}
+  .x-sum .x-say{flex-basis:calc(100% - 25px)}
+  .x .wcard.glass.x-sum .eb-metal.x-cta{margin-inline-start:25px}
+  .xset .wset.wcard.glass{padding:18px}
+}
