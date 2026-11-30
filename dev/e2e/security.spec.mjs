@@ -13,6 +13,12 @@ test("security headers on pages and API", async ({ request }) => {
   }
 });
 
+test("health: what the site can reach and the commit that runs, nothing more", async ({ request }) => {
+  const health = await (await request.get("/api/health")).json();
+  expect(Object.keys(health).sort()).toEqual(["commit", "db", "kv", "ok"]);
+  expect(health).toMatchObject({ ok: true, kv: true, db: true }); expect(health.commit).toMatch(/^[0-9a-f]{7}$/);
+});
+
 test("pages carry the enforced policy; reports are kept, bounded, and readable by the panel only", async ({ request }) => {
   const page = (await request.get("/")).headers()["content-security-policy"];
   expect(page).toContain("frame-ancestors 'self'"); expect(page).toContain("default-src 'self'"); expect(page).toContain("static.cloudflareinsights.com");
