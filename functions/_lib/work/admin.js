@@ -1,7 +1,7 @@
 // The studio's side of /api/work (the panel): everything it reads (adminGet) and every action it takes (adminPost).
 // (See core.js for the order of the parts.)
 import { isAdmin, json, randHex, SITE, h, siteSettings, fmt, newInvoice, later, rulesOf, RULES, setAvatar, brandKit, brandZip, kvEach, purgeClient, unlinkTeam } from "../shared.js";
-import { db } from "../db.js";
+import { db, table } from "../db.js";
 import { STATUSES, OPEN, PRIORITIES, PTYPES, cadenceOf, now, today, isDate, clip, cleanLinks, parse, parseP, parseA, parseD, PT_ST, cleanPoints, isUrl, newRef, act, userOf, ST_LABEL, brandOf, monthOf, isMonth, quotaUse, htmlRes, gulf } from "./core.js";
 import { carryOf, monthBefore, amt, cleanTerms, extraCost, agreementOf, SINGLE, singlesOf, cycleOf, usageOf, creditOf, unbilledOf, monthLines } from "./agreement.js";
 import { releaseInvoice, money, effStatus, parseI, cleanItems, invoiceWork, extraOf, coverOf, workBadges, readInvoicePdf, billPage, invoiceOf, invoiceArgs } from "./billing.js";
@@ -526,7 +526,7 @@ export async function adminPost(ctx, d){
     await D.prepare("DELETE FROM invoices").run();
     await D.batch([D.prepare("UPDATE tasks SET invoice_id=NULL WHERE invoice_id IS NOT NULL"), D.prepare("DELETE FROM pkg_billed"), D.prepare("DELETE FROM pkg_pay"), D.prepare("DELETE FROM credits WHERE invoice_id IS NOT NULL")]);
     for (const [k, o] of orders) { delete o.invoice; if (o.deposit) delete o.deposit.invoice; await env.EB.put(k, JSON.stringify(o)); }
-    await D.prepare("CREATE TABLE IF NOT EXISTS seq (name TEXT PRIMARY KEY, n INTEGER NOT NULL)").run();
+    await table(env, "seq");
     await D.prepare("DELETE FROM seq WHERE name='inv'").run(); await env.EB.put("invseq", "0");
     return json({ ok: true, invoices: rows.length, orders: orders.length });
   }
