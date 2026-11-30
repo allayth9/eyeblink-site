@@ -3,6 +3,7 @@
 // library, recurring tasks, invoices and credit, reports, notifications and the automatic rules, and the clean-up.
 // Another client sees none of it. With WORK_RECORD=<file> every answer is written out, in order, so two versions of the
 // code can be compared answer by answer (how the split of work.js was checked).
+// Named to run before security.spec (alphabetical), which locks this address out of the panel at the very end.
 import { test, expect } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 import { ADMIN_PASSWORD } from "../playwright.config.mjs";
