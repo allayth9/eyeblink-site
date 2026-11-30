@@ -9,7 +9,7 @@
   var nav=document.querySelector('header.nav');
   // the metal edge that turns: one empty element, drawn and rotated by the stylesheet (.rim in site.css)
   // «b» is the metal buttons' rim: it sits on their 2px border and turns a little faster (portal.js and hdr.js ask for it)
-  function rim(host,kind){ if(host.querySelector(':scope>.rim')) return; var r=document.createElement('i'); r.className='rim'+(kind?' '+kind:''); r.setAttribute('aria-hidden','true'); host.appendChild(r); host.classList.add('has-rim'); }
+  function rim(host,kind){ if(host.querySelector(':scope>.rim')) return; var r=document.createElement('eb-rim'); r.className='rim'+(kind?' '+kind:'');   /* its own tag: no rule written for an <i> or a <span> inside a button can catch it */ r.setAttribute('aria-hidden','true'); host.appendChild(r); host.classList.add('has-rim'); }
   window.EBRim=rim;
 
   function Drop(list,items,host,isOn){

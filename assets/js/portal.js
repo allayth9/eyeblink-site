@@ -270,22 +270,22 @@
       bill:{pending:'بانتظار الدفع',partial:'مدفوعة جزئياً',overdue:'متأخرة'},inv:'فاتورة',left:'المتبقي',dueOn:'تستحق',
       next:'أقرب تسليم مؤكد',
       w:{h:'أهلاً بك في مساحة عملك',review:function(x){ return 'أهم خطوة الآن: مراجعة «'+x+'».'; },first:'أهم خطوة الآن: أرسل أول مهمة إلى الاستوديو.',info:function(x){ return 'أهم خطوة الآن: إرسال المعلومات التي تحتاجها مهمة «'+x+'».'; },bill:function(x){ return 'أهم خطوة الآن: مراجعة الفاتورة '+x+'.'; },calm:'كل ما يحتاج إلى إجراء منك يظهر أولاً في هذه الصفحة.',
-        go:'راجع النسخة',new:'أنشئ أول مهمة',x:'إغلاق'}}
+        new:'أنشئ أول مهمة',x:'إغلاق'}}
     :{calm:'Nothing needs your action right now',calmP:'The studio is working on your tasks to the confirmed dates. Anything that needs your reply will show up here.',
       act:{feedback:'Review version',final:'Review final delivery',info:'Send the information',bill:'View invoice',review:'Review'},
       bill:{pending:'Awaiting payment',partial:'Partially paid',overdue:'Overdue'},inv:'Invoice',left:'Balance',dueOn:'Due',
       next:'Next confirmed delivery',
       w:{h:'Welcome to your workspace',review:function(x){ return 'The one thing to do now: review “'+x+'”.'; },first:'The one thing to do now: send your first task to the studio.',info:function(x){ return 'The one thing to do now: send the information “'+x+'” needs.'; },bill:function(x){ return 'The one thing to do now: review invoice '+x+'.'; },calm:'Anything that needs your action appears first on this page.',
-        go:'Review version',new:'Create your first task',x:'Close'}};
+        new:'Create your first task',x:'Close'}};
   // first-visit hints: D1 keeps them per client; localStorage answers at once and stops a repeat before the server replies
   function seen(k){ try{ if(localStorage.getItem('eb-tip-'+k)) return true; }catch(_){} return !!(DASH&&(DASH.tips||[]).indexOf(k)>=0); }
   function markSeen(k){ try{ localStorage.setItem('eb-tip-'+k,'1'); }catch(_){} if(DASH) (DASH.tips=DASH.tips||[]).push(k); api('',{action:'tip',k:k}); }
   // the home, «the calm page» (30 Nov): what waits on you in the screen's one glass panel, then where your work stands, as rows with their road
-  var HX=AR?{wait:'بانتظارك',live:'قيد العمل',all:'كل المهام',pkg:'باقتك هذا الشهر',lib:'مكتبة الهوية',rep:'التقارير',noDate:'دون موعد',due:'الاستحقاق',more:'اختصارات',
+  var HX=AR?{wait:'بانتظارك',live:'قيد العمل',all:'كل المهام',pkg:'باقتك هذا الشهر',lib:'مكتبة الهوية',rep:'التقارير',noDate:'دون موعد',due:'الاستحقاق',late:'تجاوزت موعدها',was:'كان الاستحقاق',more:'اختصارات',
       say:{feedback:function(v){ return v?'النسخة '+v+' جاهزة للمراجعة':'نسخة جاهزة للمراجعة'; },final:function(){ return 'التسليم النهائي جاهز للمراجعة'; },info:function(){ return 'نحتاج منك معلومات لنكمل'; }},
       sub:function(w,l){ var a=w===0?'لا شيء بانتظارك':w===1?'لديك أمر واحد بانتظارك':w===2?'لديك أمران بانتظارك':w<=10?'لديك '+w+' أمور بانتظارك':'لديك '+w+' أمراً بانتظارك',
         b=l===0?'':l===1?'نعمل الآن على مهمة واحدة':l===2?'نعمل الآن على مهمتين':l<=10?'نعمل الآن على '+l+' مهام':'نعمل الآن على '+l+' مهمة'; return b?a+'، و'+b:a; }}
-    :{wait:'Waiting on you',live:'In progress',all:'All tasks',pkg:'Your package this month',lib:'Brand library',rep:'Reports',noDate:'No date',due:'Due',more:'Shortcuts',
+    :{wait:'Waiting on you',live:'In progress',all:'All tasks',pkg:'Your package this month',lib:'Brand library',rep:'Reports',noDate:'No date',due:'Due',late:'Past its due date',was:'Was due',more:'Shortcuts',
       say:{feedback:function(v){ return v?'Version '+v+' is ready for review':'A version is ready for review'; },final:function(){ return 'The final delivery is ready for review'; },info:function(){ return 'We need information from you to continue'; }},
       sub:function(w,l){ var a=w===0?'Nothing is waiting on you':w===1?'One thing is waiting on you':w+' things are waiting on you',
         b=l===0?'':l===1?'we are working on one task':'we are working on '+l+' tasks'; return b?a+', and '+b:a; }};
@@ -302,8 +302,8 @@
     // what waits on the client: tasks, then invoices (their amount stays on the invoice itself). Only the first row carries the metal button
     var W=(j.waiting||[]).map(function(w){ var v=w.status==='feedback'?((j.delivered||[]).filter(function(d){ return d.ref===w.ref&&!d.is_final; })[0]||{}).label:'';
         return {href:'#w/t/'+esc(w.ref),t:'<bdi>'+esc(w.title)+'</bdi>',p:'<bdi>'+esc(w.project_name)+'</bdi> · ',say:(HX.say[w.status]||HX.say.feedback)(v?'<bdi dir="ltr">'+esc(v)+'</bdi>':''),a:HM.act[w.status]||HM.act.review}; })
-      .concat((j.due||[]).map(function(b){ var st=b.due_date&&b.due_date<today?'overdue':b.status;
-        return {href:'#w/invoices/'+esc(b.id),t:esc(HM.inv)+' <bdi dir="ltr">'+esc(b.no)+'</bdi>',p:'',say:esc(HM.bill[st]||st)+(b.due_date?' · '+HX.due+' '+esc(d6(b.due_date)):''),a:HM.act.bill}; }));
+      .concat((j.due||[]).map(function(b){ var late=b.due_date&&b.due_date<today;
+        return {href:'#w/invoices/'+esc(b.id),t:esc(HM.inv)+' <bdi dir="ltr">'+esc(b.no)+'</bdi>',p:'',say:esc(late?HX.late:HM.bill[b.status]||b.status)+(b.due_date?' · '+(late?HX.was:HX.due)+' '+esc(d6(b.due_date)):''),a:HM.act.bill}; }));
     // in progress: everything open that is the studio's move, the nearest dates first (the 12 latest tasks fill in those with no date yet)
     var LIVE=['new','review','accepted','progress','revision'], n=LIVE.reduce(function(s,k){ return s+(c[k]||0); },0), got={};
     var L=(j.upcoming||[]).concat(j.tasks||[]).filter(function(t){ if(LIVE.indexOf(t.status)<0||got[t.ref]) return false; got[t.ref]=1; return true; }).slice(0,matchMedia('(max-width:860px)').matches?3:4);
@@ -329,7 +329,7 @@
     var rv=(j.waiting||[]).filter(function(w){ return w.status==='feedback'||w.status==='final'; })[0], none=!Object.keys(c).some(function(k){ return c[k]; });
     var inf=(j.waiting||[]).filter(function(w){ return w.status==='info'; })[0], bill=(j.due||[])[0];
     var line=rv?HM.w.review(rv.title):inf?HM.w.info(inf.title):bill?HM.w.bill(bill.no):none&&act.length?HM.w.first:HM.w.calm,
-      btn=rv?'<a class="btn btn-primary" href="#w/t/'+esc(rv.ref)+'">'+HM.w.go+'</a>':inf?'<a class="btn btn-primary" href="#w/t/'+esc(inf.ref)+'">'+HM.act.info+'</a>':bill?'<a class="btn btn-primary" href="#w/invoices/'+esc(bill.id)+'">'+HM.act.bill+'</a>':none&&act.length?'<a class="btn btn-primary" href="#w/new">'+HM.w.new+'</a>':'';
+      btn=rv||inf||bill?'':none&&act.length?'<a class="btn btn-primary" href="#w/new">'+HM.w.new+'</a>':'';
     return '<aside class="wwel glass" role="note"><div><b>'+HM.w.h+'</b><p>'+esc(line)+'</p></div>'+btn+'<button type="button" class="wwel-x" aria-label="'+HM.w.x+'">'+SVG('<path d="M6 6l12 12M18 6 6 18"/>')+'</button></aside>'; }
   function projCard(p){ if(p.single&&!(p.open_tasks||p.done_tasks)) return ''; var open=p.status==='active', k=TYPEC[p.type]||'#3FE0E8';
     return '<article class="wproj glass" style="--k:'+k+'"><a class="wproj-main" href="#w/p/'+esc(p.id)+'"><span class="k">'+esc(p.single?SGK:(T.types[p.type]||p.type))+esc(cadOf(p))+(p.status!=='active'?' · '+esc(T.pst[p.status]||p.status):'')+'</span><h4>'+esc(p.name)+'</h4>'+
