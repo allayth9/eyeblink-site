@@ -119,13 +119,14 @@
   }
 
   var t0=performance.now(), cx=0, cy=0, cs=1, visible=true;
-  document.addEventListener('visibilitychange',function(){ visible=!document.hidden; if(visible) requestAnimationFrame(frame); });
+  document.addEventListener('visibilitychange',function(){ visible=!document.hidden; if(visible) ask(0); });
 
   // positions are read when the page scrolls (nothing has changed yet, so reading costs nothing), not inside the frame,
   // where the scroll code has already written styles and a read would make the browser lay out the whole page again
   var SY=scrollY, RA=null, RE=null, fresh=false;
   function grab(){ SY=scrollY; RA=anchor&&anchor.getBoundingClientRect(); RE=endAnchor&&endAnchor.getBoundingClientRect(); fresh=true; }
-  addEventListener('scroll',grab,{passive:true}); addEventListener('resize',grab);
+  function moved(){ grab(); wake(); }
+  addEventListener('scroll',moved,{passive:true}); addEventListener('resize',moved);
   function place(){
     if(!fresh) grab(); fresh=false;   // no scroll since the last frame: read now, as before
     var y=SY;
@@ -143,12 +144,17 @@
     return {x:w2.x,y:w2.y,s:halfH*(W<760?0.62:0.78),a:0.85,sx:px,sy:py};
   }
 
-  var lastF=0, MINF=COARSE?32:0;
+  var lastF=0, MINF=COARSE?32:0, pend=0, asleep=false, blank=false;
+  // one request for a frame at a time, so a second loop can never start (coming back to the tab used to add one). «wait» lets the page
+  // rest in between: asking at every refresh and skipping the frames not wanted woke the whole page 60 times a second
+  function ask(wait){ if(pend) return; pend=1; if(wait) setTimeout(function(){ requestAnimationFrame(run); },wait); else requestAnimationFrame(run); }
+  function run(now){ pend=0; frame(now); }
+  function wake(){ if(asleep){ asleep=false; ask(0); } }
   function frame(now){
     if(!visible) return;
-    // nothing to draw while a full-screen window (player, order) covers the page
-    if(root2.classList.contains('modal-open')){ if(!reduce) requestAnimationFrame(frame); return; }
-    if(MINF && now-lastF<MINF){ if(!reduce) requestAnimationFrame(frame); return; } lastF=now;
+    // nothing to draw while a full-screen window (player, order) covers the page: look again four times a second
+    if(root2.classList.contains('modal-open')){ if(!reduce) ask(250); return; }
+    if(MINF && now-lastF<MINF){ if(!reduce) ask(0); return; } lastF=now;
     var t=(now-t0)/1000;
     if(now-last>2500) tpress=0;
     mouse.x+=(mouse.tx-mouse.x)*0.08; mouse.y+=(mouse.ty-mouse.y)*0.08;
@@ -172,13 +178,19 @@
         u2.uAlpha.value=Math.min(1,Math.max(0,(H-er.top)/(H*0.6)))*Math.min(1,Math.max(0,(gap-0.28)/0.32));
       }
     }
-    renderer.render(scene,camera); pace(now);
-    if(!reduce) requestAnimationFrame(frame);
+    // nothing of the field on screen (the home page until its end: the sphere there is the opening's own): one empty frame, then the loop
+    // sleeps until the page moves. On phones (~30 frames a second) the next frame is asked for only when it is due
+    var any=pts.visible||pts2.visible;
+    if(any||!blank){ renderer.render(scene,camera); blank=!any; if(any) pace(now); }
+    if(reduce) return;
+    if(any) ask(MINF?Math.max(1,MINF-14-(performance.now()-now)):0); else asleep=true;   // 18 ms after this frame began: just past the refresh to skip, well before the one wanted
   }
   // after the first 90 drawn frames: too slow for this device → a lighter density, once (the points keep their size)
   var pf=0, p0=0, pl=0, paced=false;
   function pace(now){ if(paced||reduce) return; if(!p0||now-pl>500){ p0=pl=now; pf=0; return; } pl=now; if(++pf<90) return; paced=true;   // a pause (hidden tab, open window) restarts the count
     var avg=(now-p0)/pf; if(avg>(MINF?52:30)&&DPR>1){ DPR=Math.max(1,DPR*0.7); renderer.setPixelRatio(DPR); size(); uniforms.uSize.value=mat2.uniforms.uSize.value=2.7*DPR; } }
-  requestAnimationFrame(function(n){ frame(n); canvas.classList.add('on'); });
-  if(reduce){ addEventListener('scroll',function(){ requestAnimationFrame(frame); },{passive:true}); addEventListener('resize',function(){ requestAnimationFrame(frame); }); }
+  pend=1; requestAnimationFrame(function(n){ run(n); canvas.classList.add('on'); });
+  if(reduce){ addEventListener('scroll',function(){ ask(0); },{passive:true}); addEventListener('resize',function(){ ask(0); }); }
+  // the field by the footer can come into view without a scroll (the page above it changes height): wake for that too
+  if(endAnchor&&'IntersectionObserver' in window) new IntersectionObserver(wake).observe(endAnchor);
 })();

@@ -62,8 +62,10 @@ a{color:inherit;text-decoration:none}
   radial-gradient(120% 80% at 50% 120%,var(--deep) 0%,var(--night) 62%)}
 #field{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:0;transition:opacity 1.6s var(--ease)}
 #field.on{opacity:var(--field-op,1)}
-.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");animation:grain 1.2s steps(6) infinite}
-@keyframes grain{0%{background-position:0 0}20%{background-position:-37px 21px}40%{background-position:29px -43px}60%{background-position:-18px -9px}80%{background-position:41px 33px}100%{background-position:0 0}}
+/* the grain is a still picture a little larger than the screen, and its jitter moves the picture (a transform: the graphics card does it).
+   Moving the pattern inside it instead made the browser paint the whole screen again at every jump. The pattern starts where it did. */
+.grain{position:fixed;inset:-48px;z-index:-1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");background-position:48px 48px;animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-37px,21px)}40%{transform:translate(29px,-43px)}60%{transform:translate(-18px,-9px)}80%{transform:translate(41px,33px)}100%{transform:translate(0,0)}}
 /* ---------- liquid glass ---------- */
 .glass{position:relative;isolation:isolate;border-radius:var(--r);
   background:linear-gradient(160deg,rgba(var(--k-white-rgb),.11),rgba(var(--k-white-rgb),.03) 42%,rgba(var(--k-dusk-rgb),.06));
@@ -2352,16 +2354,30 @@ nav.dock{view-transition-name:eb-dock}
 .nav .bar.glass{-webkit-backdrop-filter:blur(25px) saturate(1.9) brightness(1.04);backdrop-filter:blur(25px) saturate(1.9) brightness(1.04)}
 /* the top bar's edge: the same 1px ring as before, now in the metal button's palette — softer and turning slower than the button,
    so the bar and the metal buttons read as one family; the plain hairline under it goes, so only the metal edge shows */
-.nav .bar.glass::after{background:conic-gradient(from var(--lm),rgba(233,237,243,.62),rgba(124,134,150,.28) 6%,rgba(247,249,252,.7) 12%,rgba(159,227,255,.5) 18%,rgba(93,102,120,.24) 25%,rgba(238,242,246,.62) 33%,rgba(163,173,189,.34) 40%,rgba(255,214,222,.4) 46%,rgba(111,122,138,.24) 52%,rgba(244,247,252,.62) 62%,rgba(143,216,255,.5) 70%,rgba(91,100,117,.24) 78%,rgba(233,237,243,.62) 88%,rgba(154,166,184,.34) 94%,rgba(233,237,243,.62));animation:lmRim 16s linear infinite}
+.nav .bar.glass{--edge:rgba(233,237,243,.62),rgba(124,134,150,.28) 6%,rgba(247,249,252,.7) 12%,rgba(159,227,255,.5) 18%,rgba(93,102,120,.24) 25%,rgba(238,242,246,.62) 33%,rgba(163,173,189,.34) 40%,rgba(255,214,222,.4) 46%,rgba(111,122,138,.24) 52%,rgba(244,247,252,.62) 62%,rgba(143,216,255,.5) 70%,rgba(91,100,117,.24) 78%,rgba(233,237,243,.62) 88%,rgba(154,166,184,.34) 94%,rgba(233,237,243,.62)}
+.nav .bar.glass::after{background:conic-gradient(var(--edge))}
 .nav .bar.glass{box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.18),0 24px 60px -24px rgba(var(--k-black-rgb),.65),0 2px 10px -4px rgba(var(--k-black-rgb),.4)}
-@media (prefers-reduced-motion:reduce){ .nav .bar.glass::after{animation:none} }
 /* 14 Nov · the menu indicator: no more water bubble — a quiet dark-glass pill with a 1px metal edge, the same family as the top
    bar's edge and the metal buttons. Same movement (navdrop.js stretches it toward the picked page) */
 .nav-drop{background:linear-gradient(180deg,rgba(var(--k-white-rgb),.11),rgba(var(--k-white-rgb),.035));box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.16),0 8px 20px -12px rgba(var(--k-black-rgb),.7)}
 .nav-drop::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:conic-gradient(from var(--lm),rgba(233,237,243,.7),rgba(124,134,150,.3) 8%,rgba(247,249,252,.78) 16%,rgba(159,227,255,.55) 24%,rgba(93,102,120,.28) 34%,rgba(238,242,246,.7) 46%,rgba(163,173,189,.38) 58%,rgba(255,214,222,.42) 66%,rgba(111,122,138,.28) 74%,rgba(244,247,252,.7) 84%,rgba(91,100,117,.28) 92%,rgba(233,237,243,.7));
-  -webkit-mask:linear-gradient(var(--k-black) 0 0) content-box,linear-gradient(var(--k-black) 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:lmRim 16s linear infinite}
-@media (prefers-reduced-motion:reduce){ .nav-drop::after{animation:none} }
+  background:conic-gradient(var(--edge));
+  -webkit-mask:linear-gradient(var(--k-black) 0 0) content-box,linear-gradient(var(--k-black) 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.nav-drop{--edge:rgba(233,237,243,.7),rgba(124,134,150,.3) 8%,rgba(247,249,252,.78) 16%,rgba(159,227,255,.55) 24%,rgba(93,102,120,.28) 34%,rgba(238,242,246,.7) 46%,rgba(163,173,189,.38) 58%,rgba(255,214,222,.42) 66%,rgba(111,122,138,.28) 74%,rgba(244,247,252,.7) 84%,rgba(91,100,117,.28) 92%,rgba(233,237,243,.7);--rim-w:160%}
+/* 30 Nov · the edge that turns (the top bar, and the pill of the current page): a still conic gradient on a square that a transform
+   rotates behind the same 1px ring. A conic gradient depends only on the angle around its centre, so the picture is the one that turning
+   the gradient's own angle gave (the metal buttons still do that), but the graphics card turns it: the page is no longer styled and
+   painted again on every frame. navdrop.js adds the element; without it the ring above stays, still. The square is wider than the
+   host's diagonal (116% of a long bar, 160% of a pill that can be as tall as it is wide), so the ring is covered at every angle.
+   No overflow clip on the ring's box: the mask already hides the square, and a clip around a turning layer makes the browser paint and
+   sort its layers again on every frame it draws for anything else. «contain:layout» keeps the square from widening the page instead. */
+.rim{position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;contain:layout;
+  -webkit-mask:linear-gradient(var(--k-black) 0 0) content-box,linear-gradient(var(--k-black) 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.rim::before{content:"";position:absolute;left:50%;top:50%;width:var(--rim-w,116%);height:0;padding-bottom:var(--rim-w,116%);
+  margin:calc(var(--rim-w,116%)/-2) 0 0 calc(var(--rim-w,116%)/-2);background:conic-gradient(var(--edge));animation:rimTurn 16s linear infinite}
+@keyframes rimTurn{to{transform:rotate(360deg)}}
+@supports not (contain:layout){ .rim{overflow:hidden} }   /* older browsers: the clip it is (heavier, but the page stays as wide as the screen) */
+.nav .bar.glass.has-rim::after,.nav-drop.has-rim::after{content:none}
 /* 16 Nov · the hero headline: one accent word in solid horizon, the second line a quieter mist — no three-colour gradient,
    so the lines can sit closer (the gradient's padding no longer needs the extra leading) */
 .hero h1{line-height:1.26}
