@@ -2742,7 +2742,7 @@ body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
     background:linear-gradient(180deg,rgba(var(--k-night-rgb),0),rgba(var(--k-night-rgb),.9) 52%,var(--k-night) 80%)}
 }
 /* the metal button «ياقوت»: one deep, solid sapphire with a fine top line. Its metal rim is a layer that turns (the element .rim, see the
-   top bar's edge above), added by EBRim in navdrop.js; without it the rim stays, still (the border-box layer of the button's own background) */
+   top bar's edge above), added by navdrop.js; without it the rim stays, still (the border-box layer of the button's own background) */
 .rim.b{inset:-2px;padding:2px}
 .rim.b::before{animation-duration:9s}
 :is(.eb-metal,body[data-page="workspace"] .ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new,.nav .links a.ws-link):active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(var(--k-black-rgb),.5),0 0 0 1px rgba(var(--k-black-rgb),.6)!important}

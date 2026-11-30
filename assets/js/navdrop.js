@@ -8,9 +8,13 @@
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
   var nav=document.querySelector('header.nav');
   // the metal edge that turns: one empty element, drawn and rotated by the stylesheet (.rim in site.css)
-  // «b» is the metal buttons' rim: it sits on their 2px border and turns a little faster (portal.js and hdr.js ask for it)
+  // «b» is the metal buttons' rim: it sits on their 2px border and turns a little faster
   function rim(host,kind){ if(host.querySelector(':scope>.rim')) return; var r=document.createElement('eb-rim'); r.className='rim'+(kind?' '+kind:'');   /* its own tag: no rule written for an <i> or a <span> inside a button can catch it */ r.setAttribute('aria-hidden','true'); host.appendChild(r); host.classList.add('has-rim'); }
-  window.EBRim=rim;
+  // every metal button gets its rim, on any page and whichever script draws it (the workspace's screens, the menu's «workspace»
+  // link, the account windows): they are looked for again whenever something is added to the page
+  var METAL='.eb-metal,.ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new';
+  function metal(){ [].forEach.call(document.querySelectorAll(METAL),function(b){ rim(b,'b'); }); }
+  new MutationObserver(metal).observe(document.body,{childList:true,subtree:true}); metal();
 
   function Drop(list,items,host,isOn){
     var css=document.createElement('span'); css.className='nav-drop'; css.setAttribute('aria-hidden','true'); rim(css);

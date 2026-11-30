@@ -185,9 +185,6 @@
     // a computer: the four places sit inside the site's own bar, so there is one bar (30 Nov)
     [].forEach.call(document.querySelectorAll('body>.wnav,.nav .bar>.wnav'),function(o){ o.remove(); }); var nv=el.querySelector('.wnav'), bar=document.querySelector('.nav .bar');
     if(matchMedia('(max-width:860px)').matches||!bar) document.body.appendChild(nv); else { nv.classList.remove('glass'); bar.insertBefore(nv,bar.querySelector('.links')); bar.classList.add('one'); }
-    // every metal button gets the element its turning rim is drawn on (.rim in site.css), whenever a view draws one
-    var rims=function(){ if(window.EBRim) [].forEach.call(document.querySelectorAll('.eb-metal,.ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new'),function(b){ EBRim(b,'b'); }); };
-    new MutationObserver(rims).observe(document.body,{childList:true,subtree:true}); rims();
     route(); }
   function setSec(sec){ if(sec!=='tasks') TC=null; CUR=sec; shell.dataset.sec=sec; var nv=document.querySelector('.wnav'); if(nv) nv.dataset.sec=sec;
     document.body.dataset.wsec=sec;   // the phone hides its bottom bar while a new task is being written
