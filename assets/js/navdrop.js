@@ -7,9 +7,11 @@
 (function(){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
   var nav=document.querySelector('header.nav');
+  // the metal edge that turns: one empty element, drawn and rotated by the stylesheet (.rim in site.css)
+  function rim(host){ var r=document.createElement('i'); r.className='rim'; r.setAttribute('aria-hidden','true'); host.appendChild(r); host.classList.add('has-rim'); }
 
   function Drop(list,items,host,isOn){
-    var css=document.createElement('span'); css.className='nav-drop'; css.setAttribute('aria-hidden','true');
+    var css=document.createElement('span'); css.className='nav-drop'; css.setAttribute('aria-hidden','true'); rim(css);
     host.insertBefore(css,host.firstChild);
     host.classList.add('has-drop','drop-css');
 
@@ -98,4 +100,5 @@
   // the bottom dock: phone only
   var dock=document.querySelector('nav.dock');
   if(dock) Drop(dock,[].slice.call(dock.querySelectorAll(':scope>a')),dock,function(){ return getComputedStyle(dock).display!=='none'; });
+  var edge=document.querySelector('.nav .bar.glass'); if(edge) rim(edge);
 })();
