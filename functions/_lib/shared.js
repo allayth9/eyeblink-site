@@ -502,10 +502,11 @@ export async function newInvoice(env, kind, amount){
   await env.EB.put("invseq", String(seq));
   return { no, at: new Date().toISOString(), kind, amount };
 }
-// payment details sent 48 h ago and no receipt yet → one friendly reminder (checked at most once an hour, on site traffic)
+// payment details sent 48 h ago and no receipt yet → one friendly reminder (checked at most once an hour: api/tick.js,
+// every 5 minutes, and site traffic; the hour is counted in D1, so the check spends none of KV's daily writes)
 export async function sweepReminders(env){
   try {
-    const last = +(await env.EB.get("sweep:at") || 0); if (Date.now() - last < 3600e3) return; await env.EB.put("sweep:at", String(Date.now()));
+    if (await limited(env, "sweep:reminders", 1, 3600)) return;
     const c = await siteContent(env), RR = (await rulesOf(env)).rules.orderPay;   // the rule from Settings → automatic messages
     const hrs = (RR.days || 2) * 24, payOn = (c.payments || {}).reminders !== false && RR.mode !== "off";
     let cursor; do {
@@ -595,12 +596,12 @@ export async function unlinkTeam(env, refs){ if (!refs.size) return;
   await kvEach(env, "ttask:", async (k, t) => { if (t.workTask && refs.has(t.workTask)) { t.workTask = ""; await env.EB.put(k, JSON.stringify(t)); } }); }
 
 // ---- self-deletion (27 Nov): an account the client asked to delete is frozen 14 days (KV «delq:<email>» = until), then deleted
-// for good here, keeping invoices and payments. Checked at most once an hour, on site traffic, like the reminders. ----
+// for good here, keeping invoices and payments. Checked at most once an hour, like the reminders. ----
 export const DELETE_DAYS = 14;
 export async function sweepDeletions(env){
   try {
     if (!env.DB) return;
-    const last = +(await env.EB.get("delsweep:at") || 0); if (Date.now() - last < 3600e3) return; await env.EB.put("delsweep:at", String(Date.now()));
+    if (await limited(env, "sweep:deletions", 1, 3600)) return;
     const l = await env.EB.list({ prefix: "delq:" });
     for (const k of l.keys) { const email = k.name.slice(5), u = JSON.parse(await env.EB.get("user:" + email) || "null");
       if (!u || !u.del) { await env.EB.delete(k.name); continue; }   // restored, or already gone

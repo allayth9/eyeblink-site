@@ -1,4 +1,4 @@
-import { isAdmin, adminPwOk, json, bodyOf, secLog } from "../_lib/shared.js";
+import { isAdmin, adminPwOk, json, bodyOf, secLog, limited } from "../_lib/shared.js";
 // The studio's backup (panel only).
 // GET  /api/backup                → the full backup as a file: site content, private settings, requests, clients and their
 //                                   workspaces, tasks and deliveries, invoices, quotes and agreements, the team and its fees.
@@ -95,19 +95,33 @@ export async function onRequestGet({ request, env }) {
   return k ? download(await seal(new TextEncoder().encode(body), k.pub), name + ".ebk") : download(body, name + ".json");
 }
 
+// one snapshot on R2 (sealed when encryption is on); the last KEEP are kept, and purge copies older than PURGE_DAYS go
+async function snapshot(env) {
+  const k = await encKey(env), plain = JSON.stringify(await build(env)), key = "backups/" + stamp() + (k ? ".ebk" : ".json");
+  const body = k ? await seal(new TextEncoder().encode(plain), k.pub) : plain;
+  await env.R2.put(key, body, { httpMetadata: { contentType: k ? "application/octet-stream" : "application/json" } });
+  const l = await env.R2.list({ prefix: "backups/" }), old = l.objects.filter(weekly).sort(byNewest).slice(KEEP);
+  for (const o of old) await env.R2.delete(o.key);
+  const p = await env.R2.list({ prefix: "backups/purge/" }), cut = Date.now() - PURGE_DAYS * 864e5;
+  for (const o of p.objects) if (new Date(o.uploaded).getTime() < cut) await env.R2.delete(o.key);
+  return { key, size: body.length };
+}
+// the weekly snapshot, made on time (api/tick.js, every 5 minutes) rather than only when the panel is opened: when the
+// newest one is a week old. Tried at most once a day, so a snapshot that keeps failing is not retried every 5 minutes.
+export async function snapshotIfDue(env) {
+  if (!env.R2) return null;
+  const newest = (await env.R2.list({ prefix: "backups/" })).objects.filter(weekly).sort(byNewest)[0];
+  if (newest && Date.now() - Date.parse(madeAt(newest.key)) < 7 * 864e5) return null;
+  if (await limited(env, "snap:auto", 1, 86400)) return null;
+  return snapshot(env);
+}
+
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
   const d = await bodyOf(request) || {};
   if (d.snapshot) {
     if (!env.R2) return json({ ok: false, error: "r2" }, 400);
-    const k = await encKey(env), plain = JSON.stringify(await build(env)), key = "backups/" + stamp() + (k ? ".ebk" : ".json");
-    const body = k ? await seal(new TextEncoder().encode(plain), k.pub) : plain;
-    await env.R2.put(key, body, { httpMetadata: { contentType: k ? "application/octet-stream" : "application/json" } });
-    const l = await env.R2.list({ prefix: "backups/" }), old = l.objects.filter(weekly).sort(byNewest).slice(KEEP);
-    for (const o of old) await env.R2.delete(o.key);
-    const p = await env.R2.list({ prefix: "backups/purge/" }), cut = Date.now() - PURGE_DAYS * 864e5;
-    for (const o of p.objects) if (new Date(o.uploaded).getTime() < cut) await env.R2.delete(o.key);
-    return json({ ok: true, key, size: body.length });
+    return json({ ok: true, ...(await snapshot(env)) });
   }
   if (d.encSetup) {
     const e = d.encSetup;

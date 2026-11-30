@@ -25,7 +25,9 @@ Beside the site, in `guard/` (not served, not part of Pages), is **the guard**: 
 every 5 minutes. It asks `/api/health`, and tells the studio on Telegram when the site has failed two checks in a row
 and when it is back; at 10:00 (Damascus) when the newest weekly backup is more than 8 days old; and each Sunday at
 10:00, the week in a few lines. Its state is one KV value (`guard:state`), written only when something changes.
-Setup and deploy: `guard/wrangler.toml`.
+It is also the site's clock: when the site is well it calls `/api/tick`, which runs the jobs that used to wait for a
+visit (the morning digest, automatic messages and reports, reminders, recurring tasks, account deletions, the weekly
+backup). Setup and deploy: `guard/wrangler.toml`.
 
 ## The routes in `api/`
 
@@ -38,6 +40,7 @@ Setup and deploy: `guard/wrangler.toml`.
 | `track.js` | everyone, the panel | One anonymous page view; the panel reads the totals |
 | `support.js` | everyone, the panel | The support chat |
 | `health.js` | everyone | Which storage the site can reach, and which commit is running |
+| `tick.js` | the guard (anyone may call it) | The site's clock: runs the jobs that keep their own pace (digest, reminders, recurring tasks, deletions, the weekly backup); answers nothing |
 | `csp.js` | browsers, the panel | What the page policy blocked, counted per day |
 | `account.js` | clients | Accounts: sign-up, sign-in (password or Google), reset, photo, deleting the account |
 | `orders.js` | clients, the panel | Requests: a client sends one; the panel follows it as a sale (the CRM) |
