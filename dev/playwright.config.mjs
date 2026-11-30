@@ -2,7 +2,7 @@
 // Nothing here touches the live site.
 import { defineConfig, devices } from "@playwright/test";
 
-export const PORT = 8790;
+export const PORT = +process.env.E2E_PORT || 8790;   // E2E_PORT: a second checkout on the same machine can run the suite at the same time
 export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "e2e-local-pass-2026";
 
 export default defineConfig({
