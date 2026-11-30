@@ -2144,7 +2144,7 @@ body[data-page="workspace"] .nav .brand{margin-inline-end:auto}
 /* the round one: the label is the + itself, centred in the circle */
 .eb-metal.round{width:56px;height:56px;padding:0;border-radius:50%}
 /* the site menu's workspace link: no ring or dot of its own, the metal rim replaces them */
-.nav .links a.ws-link::before,.nav .links a.ws-link i:not(.rim){display:none}
+.nav .links a.ws-link::before,.nav .links a.ws-link i{display:none}
 .nav .links a.ws-link{padding:9px 18px}
 
 /* review player: the frame takes the video's own shape (a vertical reel is not boxed in a wide black frame) */
@@ -2791,6 +2791,9 @@ body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
 .x-st{font-size:12.5px;color:var(--mist);white-space:nowrap;min-width:98px}
 /* the one glass panel of a screen: the site's own .wcard.glass, holding rows, or one sentence when nothing waits */
 .x .wcard.glass.x-wait,.x .wcard.glass.x-sum{margin-top:24px}
+/* a first visit's welcome strip sits between the greeting and the panel, a breath from each */
+.x .wwel{margin:22px 0 0}
+.x .wwel+.wcard.glass.x-wait,.x .wwel+.wcard.glass.x-sum{margin-top:14px}
 .x .x-wait>.x-sec:first-child{margin-top:0}
 .x .x-wait>.x-row:last-child{border-bottom:0;padding-bottom:0}
 .x .wcard.glass.x-sum{display:flex;align-items:center;gap:16px;padding:20px 22px}
