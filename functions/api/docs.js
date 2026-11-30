@@ -1,4 +1,4 @@
-import { sha256, isAdmin, json, randHex, limited, SITE, telegram, num, fmt, later } from "../_lib/shared.js";
+import { sha256, isAdmin, json, bodyOf, randHex, limited, SITE, telegram, num, fmt, later } from "../_lib/shared.js";
 // Quotes and agreements: documents the studio prepares for one order and shares as a private link — eyeblinkstudio.com/d/<token>
 // (the page itself is drawn by functions/d/[[path]].js; this route stores them and records what the client does with them)
 // GET  /api/docs?key=order:…                                   — admin: every document of that order
@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   if (d.action === "seen") return seen(ctx, d);
   if (d.action === "accept") return accept(ctx, d);
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);

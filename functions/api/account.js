@@ -1,4 +1,4 @@
-import { same, json, cookie, randHex, currentUser, startSession, pbkdf2, limited, hits, unreadFor, sendMail, later, SITE, accountMail, deviceInfo, seenDevice, withCookie, setAvatar, telegram, DELETE_DAYS } from "../_lib/shared.js";
+import { same, json, bodyOf, cookie, randHex, currentUser, startSession, pbkdf2, limited, hits, unreadFor, sendMail, later, SITE, accountMail, deviceInfo, seenDevice, withCookie, setAvatar, telegram, DELETE_DAYS } from "../_lib/shared.js";
 // GET  /api/account — the signed-in client and a summary of their orders (401 if not signed in)
 // POST /api/account — { action: "register", name, email, password } | { action: "login", email, password }
 //                     | { action: "google", credential } | { action: "logout" }
@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
 async function verifyLink(env, email, lang){ const t = randHex(24); await env.EB.put("verify:" + t, email, { expirationTtl: 86400 }); return SITE + (lang === "en" ? "/en" : "") + "/account?verify=" + t; }
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   // account and security e-mails go out after the answer (they never slow the sign-in down)
   const tell = (u, kind, x) => later(ctx, (async () => { const m = accountMail(kind, u.lang === "en" ? "en" : "ar", u.name, x || {}); if (m) await sendMail(env, u.email, m.subject, m.html); })());
   if (d.action === "verify") {

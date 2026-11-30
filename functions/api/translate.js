@@ -1,4 +1,4 @@
-import { isAdmin, json } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf } from "../_lib/shared.js";
 // POST /api/translate — admin: Arabic → English for the panel's bilingual fields.
 //   body { items: { "<id>": "<Arabic text>", … } }  →  { ok, items: { "<id>": "<English text>", … } }
 // Uses Cloudflare Workers AI (binding "AI": Pages → Settings → Bindings → Workers AI). Free daily allowance.
@@ -20,7 +20,7 @@ Rules:
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
   if (!env.AI) return json({ ok: false, error: "ai" }, 501);
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   const all = Object.entries(d && typeof d.items === "object" && d.items ? d.items : {})
     .filter(([k, v]) => /^[\w.\-:]{1,200}$/.test(k) && typeof v === "string" && v.trim())
     .slice(0, MAX_ITEMS).map(([k, v]) => [k, v.slice(0, MAX_LEN)]);

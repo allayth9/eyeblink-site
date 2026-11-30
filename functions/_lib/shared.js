@@ -77,6 +77,8 @@ async function adminPwCheck(pw, stored){
   return same(await sha256(pw), stored);
 }
 export const json=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:Object.assign({"content-type":"application/json; charset=utf-8","cache-control":"no-store"},h)});
+// what a request sent, when it is a JSON object; anything else (not JSON, or JSON that is not an object: null, a number, a list) is null
+export const bodyOf = async req => { const d = await req.json().catch(() => null); return d && typeof d === "object" && !Array.isArray(d) ? d : null; };
 
 // ---- client accounts ----
 // Sessions: random token in an HttpOnly cookie "eb_s" → KV "sess:<token>" = email (30 days).

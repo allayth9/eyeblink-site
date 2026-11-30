@@ -1,4 +1,4 @@
-import { isAdmin, json, randHex, currentUser, pbkdf2, limited, SITE, h, sendMail, greet, mail, notifyStudio, later } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf, randHex, currentUser, pbkdf2, limited, SITE, h, sendMail, greet, mail, notifyStudio, later } from "../_lib/shared.js";
 // Client roles — one account system, two kinds of customer:
 //   "customer" (default): buys services, follows their requests, invoices and deliveries.
 //   "client"  (Active Client): also gets the studio workspace. Only the studio can grant it — by invitation, by accepting a request, or by upgrading.
@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   const clip = (v, m) => String(v ?? "").trim().slice(0, m);
   const ADMIN = ["invite", "revoke", "approve", "reject", "setRole", "createAccount", "tempPassword"];
   if (ADMIN.includes(d.action)) {

@@ -1,4 +1,4 @@
-import { cleanMoment, isAdmin, json, randHex, currentUser, limited, unreadFor, cleanFiles, notifyStudio, notifyClient, num, curOf, fmt, stageOf, stageAmount, STAGE, mailReceived, mailInvoice, newInvoice, sweepReminders, later } from "../_lib/shared.js";
+import { cleanMoment, isAdmin, json, bodyOf, randHex, currentUser, limited, unreadFor, cleanFiles, notifyStudio, notifyClient, num, curOf, fmt, stageOf, stageAmount, STAGE, mailReceived, mailInvoice, newInvoice, sweepReminders, later } from "../_lib/shared.js";
 // POST   /api/orders — signed-in client: sends a request (it then lives in their account with a chat thread)
 // GET    /api/orders — admin: list requests (newest first)
 // POST   /api/orders { action:"manual", name, contact, email?, details, source, value?, nextStep?, followUp? } — admin: an opportunity that came from outside the site (CRM)
@@ -16,8 +16,8 @@ const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
-  let d; try { d = await request.json(); } catch { return json({ ok: false }, 400); }
-  if (d && d.action === "manual") return manualOrder(ctx, d);
+  const d = await bodyOf(request); if (!d) return json({ ok: false }, 400);
+  if (d.action === "manual") return manualOrder(ctx, d);
   if (d.website) return json({ ok: true, code: "EB-00000" });
   const user = await currentUser(request, env);
   if (!user) return json({ ok: false, error: "login" }, 401);
@@ -86,7 +86,7 @@ function visitOf(request, v){
 export async function onRequestPatch(ctx) {
   const { request, env } = ctx;
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   if (!d.key?.startsWith("order:")) return json({ ok: false }, 400);
   const v = await env.EB.get(d.key); if (!v) return json({ ok: false }, 404);
   const o = JSON.parse(v), clip = (x, m) => String(x ?? "").slice(0, m);

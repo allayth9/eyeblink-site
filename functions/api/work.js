@@ -1,4 +1,4 @@
-import { isAdmin, json, currentUser, later } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf, currentUser, later } from "../_lib/shared.js";
 import { db } from "../_lib/db.js";
 import { cleanNotify, tgHook } from "../_lib/work/notify.js";
 import { sweepNotify } from "../_lib/work/jobs.js";
@@ -65,7 +65,7 @@ export async function onRequestGet(ctx) {
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
   if (new URL(request.url).searchParams.get("tg") === "hook") return tgHook(ctx);
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   if (isStudioAction(d.action)) {
     if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
     ctx.notify = cleanNotify(d.notify);   // the send sheet: channels and time for whatever this action tells the client

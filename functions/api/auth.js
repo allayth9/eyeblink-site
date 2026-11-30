@@ -1,4 +1,4 @@
-import { isAdmin, adminPwOk, adminPwHash, adminAlert, secLog, json, cookie, randHex, bump } from "../_lib/shared.js";
+import { isAdmin, adminPwOk, adminPwHash, adminAlert, secLog, json, bodyOf, cookie, randHex, bump } from "../_lib/shared.js";
 import { table } from "../_lib/db.js";
 import { load, save, newSecret, totpCheck, otpauth, newBackup, useBackup, verifyRegistration, verifyAssertion, randB64u } from "../_lib/twofa.js";
 // The panel's sign-in. With two-step sign-in off it is one step (the password); with it on, two:
@@ -67,7 +67,7 @@ export async function onRequestDelete({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   if (d.action === "verify") {   // sign-in, step two
     const tk = /^[a-f0-9]{48}$/.test(d.ticket || "") && JSON.parse(await env.EB.get("a2t:" + d.ticket) || "null");
     if (!tk) return json({ ok: false, error: "expired" }, 401);
