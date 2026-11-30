@@ -295,6 +295,48 @@
   function road(st){ var at=Math.max(0,PATH.indexOf(st==='info'?'review':st==='revision'?'feedback':st)), fin=st==='completed', h='';
     for(var i=0;i<PATH.length;i++) h+='<i'+((i<at||fin)?' class="done"':i===at?' class="now"':'')+'></i>';
     return '<span class="x-trk" style="--p:'+(at/(PATH.length-1)).toFixed(4)+'" aria-hidden="true">'+h+'</span>'; }
+  /* ---- phase 2 (30 Nov): the lists and the pages in the calm page's language: rows on hairlines, one glass panel for the
+     thing that matters most on a screen, one metal button, and the small glass pill for anything that opens or folds ---- */
+  var WAITS=['info','feedback','final'], LIVES=['new','review','accepted','progress','revision'], SHUT=['rejected','cancelled'];
+  var XT=AR?{act:'النشطة',done:'المكتملة',closed:'ملغاة ومرفوضة',find:'ابحث في المهام',cal:'التقويم',list:'القائمة',
+      none:'لا توجد مهام نشطة الآن',noneP:'أرسل مهمة جديدة من زر «مهمة جديدة»، وتظهر هنا مع موعدها ومرحلتها.',noDone:'لم تكتمل أي مهمة بعد',noShut:'لا توجد مهام ملغاة أو مرفوضة',noFind:'لا توجد مهام تطابق البحث',
+      back:'المهام',conf:'الموعد المؤكَّد',req:'الموعد المطلوب',when:'الموعد',type:'النوع',upd:'آخر تحديث',ref:'رقم المهمة',chg:'طلب تغيير',
+      vers:'النسخ',cur:'النسخة الحالية',fin:'النسخة النهائية',old:'نسخة أقدم',more:function(n){ return n===1?'نسخة أقدم':n===2?'نسختان أقدم':n<=10?n+' نسخ أقدم':n+' نسخة أقدم'; },
+      brief:'تفاصيل الطلب',open:'افتح الملف',
+      say:{'new':'وصلنا طلبك وهو بانتظار المراجعة',review:'نراجع الطلب لتأكيد الموعد',accepted:'قُبلت المهمة وهي في قائمة التنفيذ',progress:'نعمل عليها الآن',revision:'نعمل على التعديلات التي طلبتها',completed:'اكتملت المهمة',rejected:'لم يُقبل الطلب',cancelled:'أُلغيت المهمة'},
+      hint:{feedback:'شاهد النسخة، واكتب ملاحظاتك على اللحظة نفسها، أو وافق عليها',final:'شاهد التسليم النهائي، ثم وافق عليه أو اطلب تعديلاً أخيراً'}}
+    :{act:'Active',done:'Completed',closed:'Cancelled and declined',find:'Search tasks',cal:'Calendar',list:'List',
+      none:'No active tasks right now',noneP:'Send a new task from «New task», and it shows here with its date and its step.',noDone:'No task has been completed yet',noShut:'No cancelled or declined tasks',noFind:'No task matches the search',
+      back:'Tasks',conf:'Confirmed date',req:'Requested date',when:'Date',type:'Type',upd:'Last update',ref:'Task number',chg:'Change',
+      vers:'Versions',cur:'Current version',fin:'Final version',old:'Earlier version',more:function(n){ return n===1?'1 earlier version':n+' earlier versions'; },
+      brief:'Request details',open:'Open the file',
+      say:{'new':'We have your request; it is waiting for review',review:'We are reviewing the request to confirm the date',accepted:'The task is accepted and in the queue',progress:'We are working on it now',revision:'We are working on the changes you asked for',completed:'The task is complete',rejected:'The request was not accepted',cancelled:'The task was cancelled'},
+      hint:{feedback:'Watch the version, write your notes on the moment itself, or approve it',final:'Watch the final delivery, then approve it or ask for one last change'}};
+  var XIC={find:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-3.5-3.5"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5v4M16 3.5v4"/></svg>'};
+  // the pill that folds a part of the page open: the same chevron as «اقرأ رؤيتنا», turning over when open
+  function foldPill(){ return '<span class="x-pill x-pd" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></span>'; }
+  // a pill that does something other than open a page: a glyph of its own in the same material (play, download, a link out)
+  function iconPill(k){ var d={play:'M3.5 2.2v5.6L8 5z',down:'M5 2v5.5M2.8 5.3 5 7.5l2.2-2.2M2.5 8.6h5',out:'M3.5 2.5h4v4M7.5 2.5 2.5 7.5'}[k];
+    return '<span class="x-pill'+(k==='play'?' x-pf':'')+'" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="'+d+'"/></svg></span>'; }
+  function fold(name,inner,open){ return '<button type="button" class="x-fold" aria-expanded="'+(open?'true':'false')+'" data-fold>'+name+foldPill()+'</button><div class="x-fb"'+(open?'':' hidden')+'>'+inner+'</div>'; }
+  function calmPanel(b,p){ return '<section class="wcard glass x-sum"><i class="x-ok" aria-hidden="true"></i><div class="x-say"><b>'+b+'</b><span>'+p+'</span></div></section>'; }
+  // a task as a row on a hairline: its title, its project (or its type), the road and its step, and its date. Waiting on the
+  // client: the amber dot. Cancelled or declined: no road
+  function xTask(t,kind){ var d=t.confirmed_date||t.requested_date, off=SHUT.indexOf(t.status)>=0;
+    var tags=[kind?(T.types[t.type]||t.type):t.project_name].concat(t.recurring?[T.x.recBadge]:[],t.over_quota?[T.x.over]:[],t.priority&&t.priority!=='normal'?[L(((C().workspace||{}).priorities||{})[t.priority])||T.p[t.priority]||t.priority]:[]).filter(Boolean);
+    return '<a class="x-row'+(off?' off':'')+'" href="#w/t/'+esc(t.ref)+'"><span><span class="t">'+(WAITS.indexOf(t.status)>=0?'<i class="x-dot" aria-hidden="true"></i>':'')+'<span><bdi>'+esc(t.title)+'</bdi></span></span>'+
+      '<span class="p">'+tags.map(function(x){ return '<bdi>'+esc(x)+'</bdi>'; }).join(' · ')+'</span></span>'+
+      '<span class="x-rd">'+(off?'':road(t.status))+'<span class="x-st">'+esc(T.st[t.status]||t.status)+'</span></span><span class="dt">'+(d?esc(d6(d)):HX.noDate)+'</span></a>'; }
+  // the head of the tasks pages: the title, the three lists in a glass capsule, the search, and the calendar
+  function xTasksHead(j,on,q){ var n=function(st){ return j.tasks.filter(function(t){ return st.indexOf(t.status)>=0; }).length; };
+    return '<header class="x-hd"><h2 class="x-h">'+U2.nav.tasks+'</h2><nav class="x-seg glass" aria-label="'+esc(U2.nav.tasks)+'">'+[['all',XT.act,n(WAITS)+n(LIVES)],['waiting',HX.wait,n(WAITS)],['done',XT.done,n(['completed'])]].map(function(s){ var a=s[0]===on;
+        return '<a href="#w/tasks'+(s[0]==='all'?'':'/'+s[0])+'"'+(a?' class="on" aria-current="page"':'')+'>'+s[1]+'<b>'+s[2]+'</b></a>'; }).join('')+'</nav>'+
+      '<span class="x-ht">'+(on==='cal'?'':'<label class="x-find'+(q?' has':'')+'">'+XIC.find+'<input type="search" dir="auto" placeholder="'+XT.find+'" aria-label="'+XT.find+'" value="'+esc(q||'')+'"></label>')+
+      '<a class="x-icb'+(on==='cal'?' on':'')+'" href="'+(on==='cal'?'#w/tasks':'#w/tasks/cal')+'" aria-label="'+(on==='cal'?XT.list:XT.cal)+'" title="'+(on==='cal'?XT.list:XT.cal)+'">'+XIC.cal+'</a></span></header>'; }
+  // folds open and closed; older versions come out; a version row opens its card under it
+  document.addEventListener('click',function(e){ var b=e.target.closest('.x [data-fold],.x .x-ver[aria-expanded]'); if(b){ var p=b.nextElementSibling, o=p.hidden; p.hidden=!o; b.setAttribute('aria-expanded',String(o)); return; }
+    var m=e.target.closest('.x [data-older]'); if(m){ [].forEach.call(m.parentNode.querySelectorAll('.x-v[hidden]'),function(x){ x.hidden=false; }); m.remove(); } });
   function drawDash(j){
     var act=j.projects.filter(function(p){return p.status==='active'}), c=j.counts||{}, today=new Date().toISOString().slice(0,10);
     var first=firstName(window.EBHdr&&EBHdr.user()), ar=AR?'←':'→', now=new Date();
@@ -309,14 +351,12 @@
     var L=(j.upcoming||[]).concat(j.tasks||[]).filter(function(t){ if(LIVE.indexOf(t.status)<0||got[t.ref]) return false; got[t.ref]=1; return true; }).slice(0,matchMedia('(max-width:860px)').matches?3:4);
     var rowW=function(w,i){ return '<a class="x-row" href="'+w.href+'"><span><span class="t"><i class="x-dot" aria-hidden="true"></i><span>'+w.t+'</span></span><span class="p">'+w.p+'<em>'+w.say+'</em></span></span>'+
       (i?openPill(w.a):'<span class="eb-metal x-cta">'+esc(w.a)+'</span>')+'</a>'; };
-    var rowT=function(t){ var d=t.confirmed_date||t.requested_date; return '<a class="x-row" href="#w/t/'+esc(t.ref)+'"><span><span class="t"><span><bdi>'+esc(t.title)+'</bdi></span></span><span class="p"><bdi>'+esc(t.project_name)+'</bdi></span></span>'+
-      '<span class="x-rd">'+road(t.status)+'<span class="x-st">'+esc(T.st[t.status]||t.status)+'</span></span><span class="dt">'+(d?esc(d6(d)):HX.noDate)+'</span></a>'; };
     var a=j.agreement, U=a&&a.mode==='package'?a.units.filter(function(u){ return u.inc; }):[];
     host.innerHTML='<div class="x x-col"><span class="x-eb">'+eb+'</span><h2 class="x-h wgreet">'+esc(greet(first))+'</h2>'+
       (j.projects.length?'<p class="x-sub">'+HX.sub(W.length,n)+'</p>'+welcome(j,c,act)+
         (W.length?'<section class="wcard glass x-wait" aria-labelledby="xwh"><h3 class="x-sec" id="xwh">'+HX.wait+'<b>'+W.length+'</b></h3>'+W.map(rowW).join('')+'</section>'
           :'<section class="wcard glass x-sum"><i class="x-ok" aria-hidden="true"></i><div class="x-say"><b>'+HM.calm+'</b><span>'+HM.calmP+'</span></div></section>')+
-        (n||L.length?'<h3 class="x-sec">'+HX.live+'<b>'+(n||L.length)+'</b><a href="#w/tasks">'+HX.all+' '+ar+'</a></h3>'+L.map(rowT).join(''):'')+
+        (n||L.length?'<h3 class="x-sec">'+HX.live+'<b>'+(n||L.length)+'</b><a href="#w/tasks">'+HX.all+' '+ar+'</a></h3>'+L.map(function(t){ return xTask(t); }).join(''):'')+
         (U.length?'<h3 class="x-sec">'+HX.pkg+'</h3><div class="x-q">'+U.map(function(u){ var used=(a.used||{})[u.id]||0, have=u.inc+(+((a.carried||{})[u.id])||0);
           return '<div><span>'+esc(u.name)+'<b dir="ltr">'+used+' / '+have+'</b></span><i style="--v:'+Math.min(100,Math.round(used*100/have))+'%"></i></div>'; }).join('')+'</div>':'')+
         '<nav class="x-qk" aria-label="'+HX.more+'"><a href="#w/brand">'+XI.lib+HX.lib+'</a><a href="#w/reports">'+XI.rep+HX.rep+'</a></nav>'
@@ -354,8 +394,6 @@
       draw(); rise(); }); }
 
   /* ---- all tasks, filtered ---- */
-  var TF={fresh:['new','review'],progress:['accepted','progress','revision'],waiting:['info','feedback','final'],done:['completed'],closed:['rejected','cancelled']};
-  var FC={all:'#AEBBD2',fresh:'#6E8BFF',progress:'#3FE0E8',waiting:'#E07BE0',done:'#5EF0B0',closed:'#ff8c9c',upcoming:'#F5C66B'};
   var TC=null;
   /* ---- the calendar: confirmed dates, requested dates not confirmed yet,, and the recurring schedule ---- */
   var CAL=AR?{seg:{list:'القائمة',cal:'التقويم'},month:'شهر',week:'أسبوع',today:'اليوم',prev:'السابق',next:'التالي',
@@ -364,7 +402,6 @@
     :{seg:{list:'List',cal:'Calendar'},month:'Month',week:'Week',today:'Today',prev:'Previous',next:'Next',
       k:{conf:'Confirmed date',req:'Requested, awaiting confirmation',rec:'Scheduled recurring task',done:'Delivered'},none:'Nothing on this day.',more:function(n){ return '+'+n; },
       days:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'],sd:['Sa','Su','Mo','Tu','We','Th','Fr']};
-  function tseg(on){ return '<nav class="wseg" aria-label="'+U2.allTasks+'">'+[['list','#w/tasks'],['cal','#w/tasks/cal']].map(function(x){ return '<a href="'+x[1]+'"'+(x[0]===on?' class="on" aria-current="page"':'')+'>'+CAL.seg[x[0]]+'</a>'; }).join('')+'</nav>'; }
   var CMODE='month', CSEL='';
   function ymd(d){ return d.toISOString().slice(0,10); }
   function dAdd(s,n){ var d=new Date(s+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return ymd(d); }
@@ -392,13 +429,13 @@
         '<b class="wcal-n">'+(+d.slice(8))+'</b>'+L3.slice(0,CMODE==='week'?8:3).map(pill).join('')+(L3.length>(CMODE==='week'?8:3)?'<small class="wcal-m">'+CAL.more(L3.length-(CMODE==='week'?8:3))+'</small>':'')+
         '<span class="wcal-dots" aria-hidden="true">'+L3.slice(0,4).map(function(e){ return '<i class="ck-'+e.k+'"></i>'; }).join('')+'</span></div>'; }
     var prevM=new Date(month+'-01T12:00:00Z'); prevM.setUTCMonth(prevM.getUTCMonth()-1); var nextM=new Date(month+'-01T12:00:00Z'); nextM.setUTCMonth(nextM.getUTCMonth()+1);
-    host.innerHTML=head('tasks','TASKS',U2.allTasks,U2.allTasksP,'<div class="whd-a"><a class="btn btn-primary" href="#w/new">+ '+T.newTask+'</a></div>')+tseg('cal')+
+    host.innerHTML='<div class="x x-col xcal">'+xTasksHead(j,'cal')+
       '<section class="wcal glass"><div class="wcal-h"><div class="wcal-nav"><a class="wcal-arr" href="#w/tasks/cal/'+ymd(prevM).slice(0,7)+'" aria-label="'+CAL.prev+'">'+(AR?'→':'←')+'</a><h3>'+esc(mName)+'</h3><a class="wcal-arr" href="#w/tasks/cal/'+ymd(nextM).slice(0,7)+'" aria-label="'+CAL.next+'">'+(AR?'←':'→')+'</a>'+
         '<a class="chipb" href="#w/tasks/cal/'+td.slice(0,7)+'" data-today>'+CAL.today+'</a></div>'+
         '<div class="wcal-tools"><div class="wcal-mode" role="group">'+['month','week'].map(function(m){ return '<button type="button" class="chipb'+(CMODE===m?' on':'')+'" data-mode="'+m+'" aria-pressed="'+(CMODE===m)+'">'+CAL[m]+'</button>'; }).join('')+'</div></div></div>'+
         '<ul class="wcal-lg">'+['conf','req','rec','done'].map(function(k){ return '<li><i class="ck-'+k+'" aria-hidden="true"></i>'+CAL.k[k]+'</li>'; }).join('')+'</ul>'+
         '<div class="wcal-g'+(CMODE==='week'?' wk':'')+'" role="grid">'+CAL.days.map(function(x,i){ return '<span class="wcal-w" role="columnheader"><span class="lg">'+x+'</span><span class="sm" aria-hidden="true">'+CAL.sd[i]+'</span></span>'; }).join('')+cells+'</div>'+
-        '<div class="wcal-day" aria-live="polite"></div></section>';
+        '<div class="wcal-day" aria-live="polite"></div></section></div>';
     var dayList=function(){ var L3=(by[CSEL]||[]); host.querySelector('.wcal-day').innerHTML='<h4>'+esc(d8(CSEL))+'</h4>'+(L3.length?'<ul>'+L3.map(function(e){ return '<li>'+pill(e)+'<small class="muted">'+esc(CAL.k[e.k])+(e.proj?' · '+esc(e.proj):'')+'</small></li>'; }).join('')+'</ul>':'<p class="muted small">'+CAL.none+'</p>'); };
     host.querySelector('.wcal-g').onclick=function(e){ if(e.target.closest('a')) return; var c=e.target.closest('[data-d]'); if(!c) return; CSEL=c.dataset.d;
       [].forEach.call(this.querySelectorAll('.sel'),function(x){ x.classList.remove('sel'); x.tabIndex=-1; }); c.classList.add('sel'); c.tabIndex=0; dayList(); };
@@ -409,22 +446,26 @@
 
   function allTasks(f){ if(TC&&Date.now()-TC.at<20000) return drawTasks(TC.j,f); loading();
     api('?view=tasks').then(function(j){ if(!j.ok) return fail(j); TC={j:j,at:Date.now()}; drawTasks(j,f); }); }
-  var TQ={p:'',q:''};
-  function drawTasks(j,f){ var td=new Date().toISOString().slice(0,10);
-    if(TQ.p&&!j.projects.some(function(p){ return p.id===TQ.p; })) TQ.p='';
-    var match=function(t,k){ if(k==='all') return true; if(k==='upcoming') return t.confirmed_date&&t.confirmed_date>=td&&OPEN.indexOf(t.status)>=0; return TF[k].indexOf(t.status)>=0; };
-    var scope=function(t){ return !TQ.p||t.project_id===TQ.p; };
-    var draw=function(){ var q=TQ.q.toLowerCase(), L2=j.tasks.filter(function(t){ return match(t,f)&&scope(t)&&(!q||(t.title+' '+t.ref+' '+(t.type||'')+' '+(t.project_name||'')).toLowerCase().indexOf(q)>=0); });
-      if(f==='upcoming') L2.sort(function(a,b){ return a.confirmed_date<b.confirmed_date?-1:1; });
-      host.querySelector('.wtasks').innerHTML=L2.length?taskTable(L2,!TQ.p):'<div class="wcard glass wempty"><p>'+U2.none+'</p></div>';
-      [].forEach.call(host.querySelectorAll('.wtf a'),function(a){ var k=a.dataset.f, on=k===f; a.classList.toggle('on',on); a.setAttribute('aria-current',on?'true':'false');
-        a.querySelector('small').textContent=j.tasks.filter(function(t){ return match(t,k)&&scope(t); }).length; }); };
-    host.innerHTML=head('tasks','TASKS',U2.allTasks,U2.allTasksP,'<div class="whd-a"><a class="btn btn-primary" href="#w/new'+(TQ.p?'/'+esc(TQ.p):'')+'">+ '+T.newTask+'</a></div>')+tseg('list')+
-      '<div class="wtools glass"><div class="wtf" role="toolbar">'+['all','fresh','progress','waiting','upcoming','done','closed'].map(function(k){
-        return '<a class="chipc" data-f="'+k+'" href="#w/tasks'+(k==='all'?'':'/'+k)+'" style="--k:'+FC[k]+'"><i></i>'+U2.f[k]+' <small></small></a>'; }).join('')+'</div>'+
-      '<div class="wtq"><label class="wsearch"><input type="search" dir="auto" placeholder="'+U2.search+'" aria-label="'+U2.search+'" value="'+esc(TQ.q)+'"></label>'+(j.projects.length>1?'<select aria-label="'+T.project+'"><option value="">'+U2.allProj+'</option>'+j.projects.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===TQ.p?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+'</select>':'')+'</div></div><div class="wtasks"></div>';
-    host.querySelector('.wtq input').oninput=function(){ TQ.q=this.value.trim(); draw(); };
-    var ps=host.querySelector('.wtq select'); if(ps) ps.onchange=function(){ TQ.p=ps.value; draw(); };
+  var TQ={q:''};
+  // the three lists (30 Nov): active (what waits on you, in its glass panel, then what the studio is working on), what waits on
+  // you alone, and the completed (the cancelled and declined under them). The older filters' links still land on one of them.
+  // The search narrows the list on screen
+  function drawTasks(j,f){ var on=f==='waiting'||f==='done'||f==='closed'?f:'all';
+    var near=function(a,b){ var x=a.confirmed_date||a.requested_date||'9', y=b.confirmed_date||b.requested_date||'9'; return x<y?-1:x>y?1:0; };
+    var late=function(a,b){ var x=a.updated_at||'', y=b.updated_at||''; return x<y?1:x>y?-1:0; };
+    var draw=function(){ var q=TQ.q.toLowerCase(), hit=function(t){ return !q||(t.title+' '+t.ref+' '+(T.types[t.type]||t.type||'')+' '+(t.project_name||'')).toLowerCase().indexOf(q)>=0; };
+      var by=function(st,s){ return j.tasks.filter(function(t){ return st.indexOf(t.status)>=0&&hit(t); }).sort(s); }, rows=function(L2){ return L2.map(function(t){ return xTask(t); }).join(''); };
+      var W=by(WAITS,near), Lv=by(LIVES,near), D=by(['completed'],late), X=by(SHUT,late), h='';
+      if((on==='all'||on==='waiting')&&W.length) h+='<section class="wcard glass x-wait"><h3 class="x-sec">'+HX.wait+'<b>'+W.length+'</b></h3>'+rows(W)+'</section>';
+      if(on==='all'&&Lv.length) h+='<h3 class="x-sec">'+HX.live+'<b>'+Lv.length+'</b></h3>'+rows(Lv);
+      if(on==='done'&&D.length) h+='<div class="x-one">'+rows(D)+'</div>';
+      if(on==='closed'&&X.length) h+='<h3 class="x-sec">'+XT.closed+'<b>'+X.length+'</b></h3>'+rows(X);
+      if(!h) h=q?'<p class="x-empty">'+XT.noFind+'</p>':on==='waiting'?calmPanel(HM.calm,HM.calmP):on==='done'?'<p class="x-empty">'+XT.noDone+'</p>':on==='closed'?'<p class="x-empty">'+XT.noShut+'</p>':calmPanel(XT.none,XT.noneP);
+      if(on==='done'&&X.length&&!q) h+='<a class="x-more" href="#w/tasks/closed">'+XT.closed+'<b>'+X.length+'</b>'+openPill()+'</a>';
+      host.querySelector('.x-list').innerHTML=h; };
+    host.innerHTML='<div class="x x-col">'+xTasksHead(j,on,TQ.q)+'<div class="x-list"></div></div>';
+    var fl=host.querySelector('.x-find'), inp=fl.querySelector('input');
+    inp.oninput=function(){ TQ.q=this.value.trim(); fl.classList.toggle('has',!!TQ.q); draw(); };
     draw(); rise(); }
 
   /* ---- notifications, full page ---- */
@@ -576,10 +617,10 @@
   }
 
   /* ---- comments (task comments + project discussion share one thread) ---- */
-  function thread(list,me){
+  function thread(list,me,quiet){
     return '<section class="wsec wthread"><div class="wcmts">'+((list||[]).length?list.map(function(c){ return cmt(c,me); }).join(''):'<p class="muted small">'+T.cm.none+'</p>')+'</div>'+
       '<form class="wcompose form" novalidate><textarea name="body" dir="auto" maxlength="4000" placeholder="'+T.cm.ph+'" rows="3"></textarea>'+
-      '<div class="wcrow"><input name="lu" type="url" dir="ltr" placeholder="'+T.cm.link+'"><button class="btn btn-primary" type="submit">'+T.cm.send+'</button></div></form></section>'; }
+      '<div class="wcrow"><input name="lu" type="url" dir="ltr" placeholder="'+T.cm.link+'"><button class="'+(quiet?'x-q2':'btn btn-primary')+'" type="submit">'+T.cm.send+'</button></div></form></section>'; }
   function cmt(c,me){ var st=c.author==='studio', mine=me&&c.author===me;
     return '<div class="wcmt'+(st?' st':mine?' me':'')+'"><div class="wcmt-h"><b>'+esc(st?'Eyeblink Studio':mine?T.cm.you:c.author_name)+'</b><small>'+esc(ago(c.created_at))+'</small>'+
       (mine?'<button type="button" class="linkbtn" data-delc="'+esc(c.id)+'">'+T.cm.del+'</button>':'')+'</div><p>'+paraTc(c.body)+'</p>'+((c.links||[]).length?'<div class="wlinkset">'+linksHTML(c.links)+'</div>':'')+'</div>'; }
@@ -735,37 +776,70 @@
     sheet(AR?'مراحل المهمة':'Task steps',(ex?'<p class="wsheet-ex">'+SHAPE.ex+'<b>'+esc(T.st[t.status])+'</b></p>':'')+
       '<ol class="wsteps">'+PATH.map(function(s,i){ var k=off?'next':(i<at||done)?'done':i===at?'now':'next';
         return '<li class="'+k+'"'+(k==='now'?' aria-current="step"':'')+'>'+SHAPE[k]+'<span>'+esc(T.st[s])+'</span></li>'; }).join('')+'</ol>'); }
+  // the task page (30 Nov), the calm page's way: where the task stands (its timeline, its facts), then the one glass panel for
+  // what waits on the client (the studio's question, the version to review, an extra cost to decide), the versions as rows that
+  // open in place, the request itself folded, the comments, and the history folded
   function task(ref){
     loading(); TC=null;
-    api('?task='+encodeURIComponent(ref)).then(function(j){ if(!j.ok) return fail(j); var t=j.task, cr=t.change_request;
-      var at=PATH.indexOf(t.status==='info'?'review':t.status==='revision'?'feedback':t.status), off=t.status==='rejected'||t.status==='cancelled';
+    api('?task='+encodeURIComponent(ref)).then(function(j){ if(!j.ok) return fail(j); var t=j.task, cr=t.change_request, list=j.deliverables||[], last=list[0], x=t.extras;
+      var at=PATH.indexOf(t.status==='info'?'review':t.status==='revision'?'feedback':t.status), off=SHUT.indexOf(t.status)>=0;
       var canChange=['accepted','progress','feedback','revision'].indexOf(t.status)>=0&&t.confirmed_date&&!(cr&&cr.status==='pending');
-      host.innerHTML='<a class="wback" href="#w/p/'+esc(t.project_id)+'">← '+esc(t.project_name||T.back)+'</a>'+
-        '<div class="wcard glass wtask r-'+esc(t.status)+'"><div class="wthead"><div><span class="k">'+esc(t.ref)+(t.type?' · '+esc(t.type):'')+'</span><h2>'+esc(t.title)+'</h2></div><div>'+pill(t.status)+prio(t.priority)+(t.recurring?'<span class="tprio p-rec">'+T.x.recBadge+'</span>':'')+(t.over_quota?'<span class="tprio p-over">'+T.x.over+'</span>':'')+'</div></div>'+
+      // the latest version waits for the client's word: it opens inside the panel, behind its metal button
+      var rv=!!(last&&last.status==='sent'&&(t.status==='feedback'||t.status==='final'));
+      var say=WAITS.indexOf(t.status)>=0?(HX.say[t.status]||HX.say.feedback)(t.status==='feedback'&&last?'<bdi dir="ltr">'+esc(vname(last))+'</bdi>':''):esc(XT.say[t.status]||'');
+      var when=t.confirmed_date?[XT.conf,d6(t.confirmed_date)]:t.requested_date?[XT.req,mo8(t.requested_at,t.requested_date)]:[XT.when,'—'];
+      var tags=[].concat(t.recurring?[T.x.recBadge]:[],t.over_quota?[T.x.over]:[],t.priority&&t.priority!=='normal'?[L(((C().workspace||{}).priorities||{})[t.priority])||T.p[t.priority]||t.priority]:[]);
+      var h='<a class="x-crumb" href="#w/tasks">← '+XT.back+'</a><h2 class="x-title"><bdi>'+esc(t.title)+'</bdi></h2>'+
+        '<p class="x-sub"><a href="#w/p/'+esc(t.project_id)+'"><bdi>'+esc(t.project_name||T.back)+'</bdi></a>'+tags.map(function(g){ return ' · '+esc(g); }).join('')+(say?' · <span class="x-say2'+(WAITS.indexOf(t.status)>=0?' w':'')+'">'+say+'</span>':'')+'</p>'+
         (off?'':'<ol class="track wtrack" style="--p:'+(Math.max(0,at)/(PATH.length-1))+'">'+PATH.map(function(s,i){ return '<li class="'+(i<at||t.status==='completed'?'done':i===at?'now':'')+'"><i></i><b>'+esc(T.st[s])+'</b></li>'; }).join('')+'</ol>')+
-        stageCap(t,at,off)+xtraBox(t)+
-        '<div class="wdates2"><div><span>'+T.req+'</span><b>'+esc(t.requested_date?mo8(t.requested_at,t.requested_date):T.reqNone)+'</b><small class="muted">'+(AR?'من طرفك':'from you')+'</small></div>'+
-          '<div class="'+(t.confirmed_date?'ok':'')+'"><span>'+T.conf+'</span><b>'+esc(t.confirmed_date?d8(t.confirmed_date):'—')+'</b><small class="muted">'+(t.confirmed_date?(AR?'معتمد من Eyeblink':'confirmed by Eyeblink'):T.confNone)+'</small></div></div>'+
-        (cr&&cr.status==='pending'?'<p class="wnote">'+T.changePend+esc(mo8(cr.date_at,cr.date))+T.changeWait+'</p>':'')+
-        (t.status==='info'?'<div class="wnote warn"><b>'+T.infoH+'</b><p>'+para(t.studio_note||'')+'</p><form class="form wreply"><label>'+T.reply+'<textarea name="text" dir="auto" maxlength="4000"></textarea></label>'+
-          '<div class="lrow2"><input name="ll" placeholder="'+T.f.linkLabel+'" dir="auto"><input name="lu" type="url" dir="ltr" placeholder="'+T.f.linkUrl+'"></div><button class="btn btn-primary" type="submit">'+T.replyBtn+'</button></form></div>':'')+
-        (t.status==='rejected'&&t.studio_note?'<div class="wnote bad"><b>'+T.rejH+'</b><p>'+para(t.studio_note)+'</p></div>':'')+
-        (t.status!=='info'&&t.status!=='rejected'&&t.studio_note?'<div class="wnote"><b>'+T.noteH+'</b><p>'+para(t.studio_note)+'</p></div>':'')+
-        '<div class="wbody">'+(t.description?'<h4>'+T.desc+'</h4><p>'+para(t.description)+'</p>':'')+(t.details?'<h4>'+T.details+'</h4><p>'+para(t.details)+'</p>':'')+
-          ((t.links||[]).length?'<h4>'+T.links+'</h4><div class="wlinkset">'+linksHTML(t.links)+'</div>':'')+
-          ((j.files||[]).length?'<h4>'+AT.h+'</h4><ul class="watt-pv">'+j.files.map(function(x){ return '<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a> <small class="muted">'+esc(AT.cat[x.category]||'')+'</small></li>'; }).join('')+'</ul>':'')+(t.notes?'<h4>'+T.notes+'</h4><p>'+para(t.notes)+'</p>':'')+briefHTML(t.brief)+'</div>'+
-        '<div class="actions wtact">'+(canChange?'<button type="button" class="btn btn-glass glass" data-chg>'+T.change+'</button>':'')+(['new','review','info'].indexOf(t.status)>=0?'<button type="button" class="btn btn-glass glass danger" data-cancel>'+T.cancel+'</button>':'')+'</div>'+
-        '<form class="form wchange" hidden><b>'+T.changeH+'</b><label>'+T.newDate+'<input name="date" type="date" data-time min="'+new Date().toISOString().slice(0,10)+'" required></label><label>'+T.why+'<textarea name="reason" dir="auto" maxlength="1500"></textarea></label><button class="btn btn-primary" type="submit">'+T.changeSend+'</button></form>'+
-        '</div>'+deliveries(j)+'<section class="wsec">'+wh(T.cm.h+((j.comments||[]).length?' ('+j.comments.length+')':''),'#8FA2FF')+thread(j.comments,j.me)+'</section>'+
-        '<section class="wsec">'+wh(T.log,'#AEBBD2')+'<ul class="wact">'+j.activity.map(actText).join('')+'</ul></section>';
+        stageCap(t,at,off)+
+        '<div class="x-facts"><div><span>'+when[0]+'</span><b>'+esc(when[1])+(canChange?'<button type="button" class="x-fl" data-chg aria-expanded="false">'+XT.chg+'</button>':'')+'</b></div>'+
+          '<div><span>'+XT.type+'</span><b>'+esc(T.types[t.type]||t.type||'—')+'</b></div><div><span>'+XT.upd+'</span><b>'+esc(t.updated_at?d6(t.updated_at):'—')+'</b></div>'+
+          '<div><span>'+XT.ref+'</span><b><bdi class="x-num" dir="ltr">'+esc(t.ref)+'</bdi></b></div></div>'+
+        (cr&&cr.status==='pending'?'<p class="x-note">'+T.changePend+esc(mo8(cr.date_at,cr.date))+T.changeWait+'</p>':'')+
+        '<form class="form wchange x-form" hidden><b>'+T.changeH+'</b><label>'+T.newDate+'<input name="date" type="date" data-time min="'+new Date().toISOString().slice(0,10)+'" required></label><label>'+T.why+'<textarea name="reason" dir="auto" maxlength="1500" rows="2"></textarea></label><button class="btn btn-primary" type="submit">'+T.changeSend+'</button></form>'+
+        (t.status==='rejected'&&t.studio_note?'<div class="x-note bad"><b>'+T.rejH+'</b><p>'+para(t.studio_note)+'</p></div>':'')+
+        (t.status!=='info'&&t.status!=='rejected'&&t.studio_note?'<div class="x-note"><b>'+T.noteH+'</b><p>'+para(t.studio_note)+'</p></div>':'')+
+        (x&&x.items&&x.items.length&&x.state!=='pending'?'<p class="x-note">'+(x.state==='accepted'?AGT.acc:AGT.dec)+'</p>':'');
+      // the panel: what waits on the client, each part with its one action
+      var P=[];
+      if(x&&x.items&&x.items.length&&x.state==='pending'){ var d1=x.items.length===1&&x.items[0].max?AGT.noDur(x.items[0].max):AGT.no;
+        P.push('<div class="x-pb"><b class="x-pt">'+AGT.xH+'</b><p>'+AGT.xP+'</p><ul class="wx-items">'+x.items.map(function(i){ return '<li><span>'+esc(i.name)+(i.detail?' <small class="muted" dir="ltr">'+esc(i.detail)+'</small>':'')+'</span><b dir="ltr">'+esc(i.amount+(x.cur||''))+'</b></li>'; }).join('')+'</ul>'+
+          '<div class="x-pa"><button type="button" class="eb-metal x-cta" data-xd="accept" data-ref="'+esc(t.ref)+'">'+AGT.ok+'</button><button type="button" class="x-q2" data-xd="decline" data-ref="'+esc(t.ref)+'">'+esc(d1)+'</button></div></div>'); }
+      if(t.status==='info') P.push('<div class="x-pb"><b class="x-pt">'+T.infoH+'</b>'+(t.studio_note?'<div class="x-pq">'+para(t.studio_note)+'</div>':'')+
+        '<form class="form wreply x-form"><label>'+T.reply+'<textarea name="text" dir="auto" maxlength="4000" rows="3"></textarea></label><div class="lrow2"><input name="ll" placeholder="'+T.f.linkLabel+'" dir="auto"><input name="lu" type="url" dir="ltr" placeholder="'+T.f.linkUrl+'"></div><button class="btn btn-primary" type="submit">'+HM.act.info+'</button></form></div>');
+      if(rv) P.push('<div class="x-pb x-rv"><div class="x-rvi"><button type="button" class="eb-metal x-cta" data-review>'+esc(HM.act[t.status])+'</button><p>'+XT.hint[t.status]+'</p></div><div class="x-rvb" hidden><p class="x-rvh"><span class="x-vt on" dir="ltr">'+esc(vname(last))+'</span><span><bdi>'+esc(last.title||t.title)+'</bdi> · '+esc(d6(last.created_at))+'</span></p>'+dlCard(last,t,true)+'</div></div>');
+      if(P.length) h+='<section class="wcard glass x-act">'+P.join('')+'</section>';
+      // the versions: one row each, the newest first; a row opens its version under it (the one in the panel opens the panel)
+      var vv=list.filter(function(d){ return isVault(d.url); });
+      if(list.length||['accepted','progress','revision'].indexOf(t.status)>=0){
+        h+='<h3 class="x-sec">'+XT.vers+(list.length?'<b>'+list.length+'</b>':'')+(vv.length>1?'<button type="button" class="x-sl wcmp-b" data-cmp>'+CMP.btn+'</button>':'')+'</h3><div class="wcmp-host"></div>'+(list.length?'':'<p class="x-empty">'+T.dl.none+'</p>')+
+          list.map(function(d,i){ var cur=!i, inP=cur&&rv, st=esc(T.dl.st[d.status]||d.status), lab=cur?'<b>'+(d.is_final?XT.fin:XT.cur)+'</b> · '+st:d.is_final?XT.fin+' · '+st:st;   // an older version says only its state («نسخة أقدم», «طُلبت تعديلات»…)
+            return '<div class="x-v"'+(i>1?' hidden':'')+'><button type="button" class="x-ver'+(cur?' cur':'')+'"'+(inP?' data-review':' aria-expanded="false"')+'><span class="x-vt" dir="ltr">'+esc(vname(d))+'</span><span class="x-th" aria-hidden="true"></span>'+
+              '<span class="x-vx">'+lab+'</span><span class="x-vd">'+esc(d6(d.created_at))+'</span>'+(inP?openPill():foldPill())+'</button>'+(inP?'':'<div class="x-vc" hidden>'+dlCard(d,t,cur)+'</div>')+'</div>'; }).join('')+
+          (list.length>2?'<button type="button" class="x-more" data-older>'+XT.more(list.length-2)+foldPill()+'</button>':'');
+      }
+      // the request itself: open while nothing has been delivered yet, folded after
+      var brief=(t.description?'<h4>'+T.desc+'</h4><p>'+para(t.description)+'</p>':'')+(t.details?'<h4>'+T.details+'</h4><p>'+para(t.details)+'</p>':'')+
+        ((t.links||[]).length?'<h4>'+T.links+'</h4><div class="wlinkset">'+linksHTML(t.links)+'</div>':'')+
+        ((j.files||[]).length?'<h4>'+AT.h+'</h4><ul class="watt-pv">'+j.files.map(function(f){ return '<li><a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.title)+'</a> <small class="muted">'+esc(AT.cat[f.category]||'')+'</small></li>'; }).join('')+'</ul>':'')+
+        (t.notes?'<h4>'+T.notes+'</h4><p>'+para(t.notes)+'</p>':'')+briefHTML(t.brief);
+      if(brief) h+=fold(XT.brief,'<div class="wbody x-brief">'+brief+'</div>',!list.length);
+      h+='<h3 class="x-sec">'+T.cm.h+((j.comments||[]).length?'<b>'+j.comments.length+'</b>':'')+'</h3>'+thread(j.comments,j.me,true)+
+        fold(T.log,'<ul class="wact">'+j.activity.map(actText).join('')+'</ul>')+
+        (['new','review','info'].indexOf(t.status)>=0?'<p class="x-end"><button type="button" class="x-q2 x-bad" data-cancel>'+T.cancel+'</button></p>':'');
+      host.innerHTML='<div class="x x-col">'+h+'</div>';
       bindDeliveries(host,j,function(){ task(ref); }); rise();
       var sc=host.querySelector('[data-stage]'); if(sc) sc.onclick=function(){ stageSheet(t,at,off); };
       bindThread(host.querySelector('.wthread').parentNode,{scope:'task',task:t.ref},function(){ task(ref); });
+      // the version to review opens inside the panel: from its metal button, or from its row in the versions
+      var rb=host.querySelector('.x-rvb'); if(rb) [].forEach.call(host.querySelectorAll('[data-review]'),function(b){ b.onclick=function(){ var ri=host.querySelector('.x-rvi'); if(ri) ri.remove(); rb.hidden=false; rb.tabIndex=-1;
+        rb.closest('.x-act').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); rb.focus({preventScroll:true}); }; });
       var w=host.querySelector('.wreply'); if(w) w.onsubmit=function(e){ e.preventDefault(); var b=w.querySelector('button'); b.disabled=true; var u=w.elements.lu.value.trim();
         api('',{action:'reply',task:t.ref,text:w.elements.text.value.trim(),links:/^https?:\/\//i.test(u)?[{label:w.elements.ll.value.trim(),url:u}]:[]}).then(function(r){ if(r.ok){ toast(T.saved); task(ref); } else { b.disabled=false; toast(T.err); } }); };
       var cb=host.querySelector('[data-cancel]'); if(cb) cb.onclick=function(){ if(cb.dataset.armed!=='1'){ cb.dataset.armed='1'; cb.textContent=T.cancelSure; return; } cb.disabled=true;
         api('',{action:'cancel',task:t.ref}).then(function(r){ if(r.ok) task(ref); else { cb.disabled=false; toast(T.err); } }); };
-      var ch=host.querySelector('[data-chg]'), cf=host.querySelector('.wchange'); if(ch) ch.onclick=function(){ cf.hidden=!cf.hidden; if(!cf.hidden) cf.elements.date.focus(); };
+      var ch=host.querySelector('[data-chg]'), cf=host.querySelector('.wchange'); if(ch) ch.onclick=function(){ cf.hidden=!cf.hidden; ch.setAttribute('aria-expanded',String(!cf.hidden)); if(!cf.hidden) cf.elements.date.focus(); };
       cf.onsubmit=function(e){ e.preventDefault(); var b=cf.querySelector('button'); b.disabled=true;
         api('',{action:'dateChange',task:t.ref,date:cf.elements.date.value,date_at:cf.elements.date.dataset.at||'',date_tz:cf.elements.date.dataset.tz||'',reason:cf.elements.reason.value.trim()}).then(function(r){ if(r.ok){ toast(T.saved); task(ref); } else { b.disabled=false; toast(r.error==='date'?T.f.bad:T.err); } }); };
     });
@@ -915,11 +989,11 @@
       '<div class="wdl-t"><b>'+esc(dl.title||t.title)+'</b><small class="muted">'+esc(ago(dl.created_at))+'</small></div><span class="dst s-'+esc(dl.status)+'">'+esc(T.dl.st[dl.status]||dl.status)+'</span></div>'+
       (dl.note?'<div class="wdl-note"><small class="muted">'+T.dl.studio+'</small><p>'+para(dl.note)+'</p></div>':'')+
       (isVault(dl.url)?player(dl):'')+
-      '<div class="wdl-a">'+(isVault(dl.url)?'<a class="btn btn-glass glass" href="'+esc(dl.url)+'?dl=1">↓ '+RV.dl+'</a>':'<a class="btn btn-glass glass" href="'+esc(dl.url)+'" target="_blank" rel="noopener noreferrer">↗ '+T.dl.open+'</a>')+(emb?'<button type="button" class="btn btn-glass glass" data-emb="'+esc(emb)+'">▶ '+T.dl.preview+'</button>':'')+
+      '<div class="wdl-a">'+(isVault(dl.url)?'<a class="x-ip" href="'+esc(dl.url)+'?dl=1" title="'+esc(RV.dl)+'">'+iconPill('down')+'<span class="sr-only">'+esc(RV.dl)+'</span></a>':'<a class="x-ip" href="'+esc(dl.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(T.dl.open)+'">'+openPill(T.dl.open)+'</a>')+(emb?'<button type="button" class="x-ip" data-emb="'+esc(emb)+'" title="'+esc(T.dl.preview)+'">'+iconPill('play')+'<span class="sr-only">'+esc(T.dl.preview)+'</span></button>':'')+
         ((dl.links||[]).length?linksHTML(dl.links):'')+'</div><div class="wembed" hidden></div>'+
       (dl.status==='changes'?'<div class="wdl-fb"><small class="muted">'+T.dl.yours+'</small>'+((dl.points||[]).length?points(dl.points):'')+(dl.decision_note?'<p>'+para(dl.decision_note)+'</p>':'')+(latest&&t.status==='revision'?'<p class="muted small">'+T.dl.working+'</p>':'')+'</div>':'')+
       (dl.status==='approved'&&(dl.decision_note||(dl.points||[]).length)?'<div class="wdl-fb"><small class="muted">'+T.dl.yours+'</small>'+((dl.points||[]).length?points(dl.points):'')+(dl.decision_note?'<p>'+para(dl.decision_note)+'</p>':'')+'</div>':'')+
-      (canDecide?'<div class="wdec"><div class="actions"><button type="button" class="btn btn-primary" data-ok>✓ '+(dl.is_final?T.dl.approveFinal:T.dl.approve)+'</button><button type="button" class="btn btn-glass glass" data-chg2>'+T.dl.changes+'</button></div>'+
+      (canDecide?'<div class="wdec"><div class="actions"><button type="button" class="btn btn-primary" data-ok>'+(dl.is_final?T.dl.approveFinal:T.dl.approve)+'</button><button type="button" class="x-q2" data-chg2 aria-expanded="false">'+T.dl.changes+'</button></div>'+
         (dl.is_final?'<p class="muted small">'+T.dl.finalNote+'</p>':'')+
         '<form class="form wpts" hidden novalidate><b>'+T.dl.chH+'</b><p class="muted small">'+(isVault(dl.url)?RV.hint:T.dl.chHint)+'</p><div class="rows"></div><button type="button" class="linkbtn addp">'+T.dl.addPoint+'</button>'+
         '<label>'+T.dl.general+'<textarea name="note" dir="auto" maxlength="3000" rows="2"></textarea></label><p class="msg" role="alert"></p><div class="actions"><button class="btn btn-primary" type="submit">'+T.dl.send+'</button></div></form></div>':'')+
@@ -1005,7 +1079,7 @@
       if(!seen('player')){ var tip=document.createElement('div'); tip.className='wrv-tip'; tip.setAttribute('role','note'); tip.innerHTML='<p>'+esc(RV.tip)+'</p><button type="button" class="linkbtn">'+esc(RV.tipOk)+'</button>';
         card.querySelector('.wrv').after(tip); var tipDone=function(){ markSeen('player'); tip.remove(); }; tip.querySelector('button').onclick=tipDone; here.addEventListener('click',tipDone,{once:true}); }
       here.onclick=function(){ vid.pause(); f.hidden=false; var r=[].filter.call(rows.children,function(x){ return !x.children[2].value.trim(); })[0]||add(); if(!r) return; r.children[0].value=secTc(vid.currentTime); r.children[2].focus(); paint(); }; }
-    ch.onclick=function(){ f.hidden=!f.hidden; if(!f.hidden) rows.querySelector('input[name=x]').focus(); };
+    ch.onclick=function(){ f.hidden=!f.hidden; ch.setAttribute('aria-expanded',String(!f.hidden)); ch.closest('.wdec').classList.toggle('chg',!f.hidden); if(!f.hidden) rows.querySelector('input[name=x]').focus(); };
     f.onsubmit=function(e){ e.preventDefault(); var msg=f.querySelector('.msg'), bad=null;
       var pts=[].map.call(rows.children,function(r){ var tc=r.children[0].value.trim(), x=r.children[2].value.trim(); if(tc&&!TCRE.test(tc)) bad=r.children[0]; return {t:tc,kind:r.children[1].value,text:x}; }).filter(function(p){ return p.text; });
       if(bad){ msg.textContent=T.dl.badTc; bad.focus(); return; }
@@ -1056,11 +1130,6 @@
   function agNote(d,f){ var el=d.querySelector('.wag-over'); if(!el) return; var pid=f.elements.project.value, pp=((DASH&&DASH.projects)||[]).filter(function(x){ return x.id===pid; })[0]||(pid==='__single'?{in_pkg:1}:null), a=agOf(pp);
     var v=String(d.querySelector('[name=type]').value||'').trim().toLowerCase(), u=a&&a.mode==='package'?a.units.filter(function(x){ return x.name.toLowerCase()===v; })[0]:null;
     var full=u&&u.inc&&((a.used||{})[u.id]||0)>=u.inc+(+((a.carried||{})[u.id])||0)&&u.price; el.hidden=!full; if(full) el.textContent=AGT.over+'('+u.price+(a.cur||'')+')'; }
-  function xtraBox(t){ var x=t.extras; if(!x||!x.items||!x.items.length) return '';
-    var list='<ul class="wx-items">'+x.items.map(function(i){ return '<li><span>'+esc(i.name)+(i.detail?' <small class="muted" dir="ltr">'+esc(i.detail)+'</small>':'')+'</span><b dir="ltr">'+esc(i.amount+(x.cur||''))+'</b></li>'; }).join('')+'</ul>';
-    if(x.state!=='pending') return '<p class="wnote small">'+(x.state==='accepted'?AGT.acc:AGT.dec)+'</p>';
-    var d1=x.items.length===1&&x.items[0].max?AGT.noDur(x.items[0].max):AGT.no;
-    return '<div class="wnote warn wxtra"><b>'+AGT.xH+'</b><p>'+AGT.xP+'</p>'+list+'<div class="wx-acts"><button type="button" class="btn btn-primary" data-xd="accept" data-ref="'+esc(t.ref)+'">'+AGT.ok+'</button><button type="button" class="btn btn-glass glass" data-xd="decline" data-ref="'+esc(t.ref)+'">'+esc(d1)+'</button></div></div>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-xd]'); if(!b) return; b.disabled=true;
     api('',{action:'extrasDecide',task:b.dataset.ref,decision:b.dataset.xd}).then(function(r){ if(r&&r.ok){ toast(b.dataset.xd==='accept'?AGT.okT:AGT.noT); task(b.dataset.ref); } else { b.disabled=false; toast(T.err); } }); });
   /* ---- the client's reports: every report they received, each opens as a page they can save as PDF ---- */
