@@ -1,4 +1,4 @@
-import { isAdmin, json, sweepReminders, sweepDeletions, later } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf, sweepReminders, sweepDeletions, later } from "../_lib/shared.js";
 import { table } from "../_lib/db.js";
 // POST /api/track — the site: one anonymous page view (no cookies, no personal data; IP is never stored)
 // GET  /api/track?days=30 — admin: daily totals, sources, pages, countries, devices and the latest visits
@@ -26,7 +26,7 @@ export async function onRequestPost(ctx) {
   const org = request.headers.get("origin") || request.headers.get("referer") || "";
   try { if (new URL(org).host !== new URL(request.url).host) return new Response(null, { status: 204 }); } catch { return new Response(null, { status: 204 }); }
   if (+(request.headers.get("content-length") || 0) > 4000) return new Response(null, { status: 204 });
-  let d; try { d = await request.json(); } catch { return new Response(null, { status: 204 }); }
+  const d = await bodyOf(request); if (!d) return new Response(null, { status: 204 });
   const c = (v, m) => String(v ?? "").slice(0, m), cf = request.cf || {}, day = new Date().toISOString().slice(0, 10), key = "stat:" + day;
   const page = c(d.p, 80).replace(/\.html$/, "").replace(/^\/en/, "/en ") || "/", u = uaInfo(ua), src = sourceOf(c(d.r, 300), c(d.u, 120));
   // the day's totals live in D1 (one row a day): a page view never spends one of KV's daily writes, which sign-in and requests need

@@ -1,4 +1,4 @@
-import { isAdmin, json, randHex, pbkdf2 } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf, randHex, pbkdf2 } from "../_lib/shared.js";
 // GET    /api/users — admin: client accounts
 // PATCH  /api/users — admin: { email, password } sets a new password for a client who forgot theirs
 // DELETE /api/users?email=... — admin: removes the account (their orders stay)
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
 }
 export async function onRequestPatch({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   const v = await env.EB.get("user:" + String(d.email || "").toLowerCase()); if (!v) return json({ ok: false }, 404);
   const pw = String(d.password || ""); if (pw.length < 8) return json({ ok: false, error: "min 8" }, 400);
   const u = JSON.parse(v); u.salt = randHex(16); u.hash = await pbkdf2(pw, u.salt);

@@ -1,6 +1,6 @@
 // Security headers, closed developer files, and panel-only routes that refuse anyone without the panel session
 import { test, expect } from "@playwright/test";
-import { ADMIN_PASSWORD } from "../playwright.config.mjs";
+import { ADMIN_PASSWORD, PORT } from "../playwright.config.mjs";
 
 test("security headers on pages and API", async ({ request }) => {
   for (const path of ["/", "/api/health"]) {
@@ -53,6 +53,25 @@ test("panel routes need the panel session", async ({ request }) => {
     ["GET", "/api/team?admin=1"], ["PATCH", "/api/orders"], ["PUT", "/api/content"], ["POST", "/api/translate"]])
     expect((await request.fetch(path, { method, data: method === "GET" ? undefined : {} })).status(), method + " " + path).toBe(401);
   expect((await request.get("/api/orders", { headers: { authorization: "Bearer wrong-password" } })).status()).toBe(401);
+});
+
+// JSON that is not an object (null above all: reading a field of it throws) is a bad request like any other, on every
+// route that reads a body, whoever sends it: a visitor, a signed-in client with a workspace, the panel
+test("a body that is not an object breaks no route", async ({ browser, request }) => {
+  const ctx = await browser.newContext(), client = ctx.request, panel = { authorization: "Bearer " + ADMIN_PASSWORD }, email = "odd-body@example.test";
+  expect((await client.post("/api/account", { data: { action: "register", name: "Odd Body", email, password: "e2e-pass-123456" } })).status()).toBe(200);
+  expect((await request.post("/api/access", { headers: panel, data: { action: "setRole", email, role: "client" } })).status()).toBe(200);
+  const ODD = ["null", "7", '"x"', "[]"], json = { "content-type": "application/json", origin: `http://localhost:${PORT}` };
+  const routes = [["POST", "/api/access"], ["POST", "/api/account"], ["POST", "/api/auth"], ["POST", "/api/backup"], ["PUT", "/api/content"], ["POST", "/api/csp"],
+    ["POST", "/api/docs"], ["POST", "/api/orders"], ["PATCH", "/api/orders"], ["PUT", "/api/private"], ["POST", "/api/support"], ["POST", "/api/team"], ["POST", "/api/thread"],
+    ["POST", "/api/track"], ["POST", "/api/translate"], ["POST", "/api/up"], ["PATCH", "/api/users"], ["POST", "/api/vault?op=create"], ["POST", "/api/views"],
+    ["POST", "/api/whatsapp"], ["POST", "/api/work"], ["POST", "/api/work?tg=hook"]];
+  for (const [who, api, headers] of [["a visitor", request, json], ["a client", client, json], ["the panel", request, { ...json, ...panel }]])
+    for (const [method, path] of routes) for (const body of ODD)
+      expect.soft((await api.fetch(path, { method, headers, data: Buffer.from(body) })).status(), `${who}: ${method} ${path} ← ${body}`).not.toBe(500);
+  // the panel's private settings are an object, or they are not saved
+  for (const body of ODD) expect.soft((await request.put("/api/private", { headers: { ...json, ...panel }, data: Buffer.from(body) })).status(), "private ← " + body).toBe(400);
+  await ctx.close();
 });
 
 // last in the run on purpose: it locks this address out of the panel for the rest of the hour

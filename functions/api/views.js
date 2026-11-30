@@ -1,4 +1,4 @@
-import { isAdmin, telegram, currentUser, limited } from "../_lib/shared.js";
+import { isAdmin, telegram, currentUser, limited, bodyOf } from "../_lib/shared.js";
 import { table } from "../_lib/db.js";
 // View counts for the works in the gallery (D1, binding "DB").
 // GET  /api/views         — public: { ok, views: { "<work id>": n } } for every work on the site
@@ -49,7 +49,7 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const D = await db(env); if (!D) return json({ ok: false }, 503);
   const ua = request.headers.get("user-agent") || "";
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   const id = String(d.id || "").slice(0, 80);
   if (!id || BOT.test(ua)) return json({ ok: true, counted: false });
   if (!(await workIds(env)).includes(id)) return json({ ok: false, error: "work" }, 404);

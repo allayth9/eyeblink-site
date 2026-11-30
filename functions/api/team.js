@@ -1,4 +1,4 @@
-import { isAdmin, json, randHex, pbkdf2, limited, SITE, h, sendMail, telegram, greet, mail, num, later, accountMail, deviceInfo, seenDevice, withCookie, brandKit, brandZip } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf, randHex, pbkdf2, limited, SITE, h, sendMail, telegram, greet, mail, num, later, accountMail, deviceInfo, seenDevice, withCookie, brandKit, brandZip } from "../_lib/shared.js";
 // a team member's security e-mails (new device, password changed), sent after the answer
 function tellMember(ctx, u, kind, x){ return later(ctx, (async () => { const m = accountMail(kind, u.lang === "en" ? "en" : "ar", u.name, x); if (m) await sendMail(ctx.env, u.email, m.subject, m.html); })()); }
 // The Eyeblink team: people who apply, are tried, sign a collaboration agreement, and then work on tasks the studio gives them.
@@ -99,7 +99,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
-  const d = await request.json().catch(() => ({}));
+  const d = await bodyOf(request) || {};
   const ip = request.headers.get("cf-connecting-ip") || "x";
   if (d.action === "apply") return apply(ctx, d, ip);
   if (d.action === "login") {

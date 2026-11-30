@@ -1,7 +1,7 @@
 // Telling people: what a client receives (in the workspace, by e-mail, WhatsApp, Web Push and Telegram, each by their
 // own choices), what the studio and the team receive, and the log of every send.
 // (Part of /api/work: see core.js for the order of the parts.)
-import { json, SITE, h, sendMail, telegram, greet, mail, notifyStudio, fmt, later, accountMail } from "../shared.js";
+import { json, bodyOf, SITE, h, sendMail, telegram, greet, mail, notifyStudio, fmt, later, accountMail } from "../shared.js";
 import { db } from "../db.js";
 import { now, clip, excerpt, act, userOf, ST_LABEL, fmtDate } from "./core.js";
 import { billTicket, invoiceArgs } from "./billing.js";
@@ -326,7 +326,7 @@ export async function retryRow(env, D, r){
 // Telegram calls this when someone writes to the bot. Only "/start <one-time code>" (link) and "/stop" (unlink) do anything.
 export async function tgHook(ctx){ const { request, env } = ctx, conf = await tgConf(env);
   if (!conf || !conf.secret || request.headers.get("x-telegram-bot-api-secret-token") !== conf.secret) return json({ ok: false }, 401);
-  const up = await request.json().catch(() => ({})), m = up.message || {}, chat = m.chat && m.chat.id, text = String(m.text || "").trim();
+  const up = await bodyOf(request) || {}, m = up.message || {}, chat = m.chat && m.chat.id, text = String(m.text || "").trim();
   if (!chat || (m.chat.type && m.chat.type !== "private")) return json({ ok: true });
   const D = await db(env); if (!D) return json({ ok: true });
   const st = /^\/start(?:@\w+)?\s+([a-f0-9]{24})$/.exec(text);

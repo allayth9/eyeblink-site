@@ -1,4 +1,4 @@
-import { isAdmin, json, cookie, randHex, currentUser, SITE } from "../../_lib/shared.js";
+import { isAdmin, json, bodyOf, cookie, randHex, currentUser, SITE } from "../../_lib/shared.js";
 // Private delivery storage on Cloudflare R2 (binding "R2"). Nothing in the bucket is public.
 // GET  /api/vault/<key>                → the file, with byte ranges (seeking in the player). Only the studio, or the
 //                                        signed-in client whose delivery points at this file.
@@ -45,7 +45,7 @@ async function mayRead(request, env, key){
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
   if (!env.R2) return json({ ok: false, error: "r2" }, 503);
-  const op = new URL(request.url).searchParams.get("op"), d = await request.json().catch(() => ({}));
+  const op = new URL(request.url).searchParams.get("op"), d = await bodyOf(request) || {};
   if (op === "create") {
     const type = String(d.type || "").toLowerCase(); if (!VTYPES.test(type)) return json({ ok: false, error: "type" }, 415);
     const raw = String(d.name || "file").slice(0, 120), safe = raw.toLowerCase().replace(/[^a-z0-9.\-_]/g, "-").replace(/-+/g, "-").replace(/^[^a-z0-9]+/, "").slice(-60) || "file";

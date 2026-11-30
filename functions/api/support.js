@@ -1,4 +1,4 @@
-import { isAdmin, json, randHex, currentUser, limited, SITE, h, sendMail, telegram, greet, mail, later } from "../_lib/shared.js";
+import { isAdmin, json, bodyOf, randHex, currentUser, limited, SITE, h, sendMail, telegram, greet, mail, later } from "../_lib/shared.js";
 // Support chat: the «هل يوجد مشكلة؟» window on the site, and the «الدعم» inbox in the admin.
 // A visitor opens a ticket (KV "sup:<id>"); a short automatic reply answers at once; the studio replies from the admin
 // (the reply also goes by e-mail). The visitor reads the thread with the ticket's private token, kept in their browser.
@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost(ctx) {
-  const { request, env } = ctx, d = await request.json().catch(() => ({})), now = new Date().toISOString();
+  const { request, env } = ctx, d = await bodyOf(request) || {}, now = new Date().toISOString();
   const ip = request.headers.get("cf-connecting-ip") || "x";
   if (d.action === "open") {
     if (d.website) return json({ ok: true });                                   // honeypot

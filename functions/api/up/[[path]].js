@@ -1,4 +1,4 @@
-import { isAdmin, json, randHex, currentUser, sha256, SITE } from "../../_lib/shared.js";
+import { isAdmin, json, bodyOf, randHex, currentUser, sha256, SITE } from "../../_lib/shared.js";
 import { s3Ready, r2Sign } from "../../_lib/s3.js";
 import { fits } from "../../_lib/sniff.js";
 // Client uploads straight from the browser to R2: the file never passes through this Function (Cloudflare caps a request
@@ -35,7 +35,7 @@ const safeName = raw => raw.toLowerCase().replace(/[^a-z0-9.\-_]/g, "-").replace
 
 export async function onRequestPost({ request, env }){
   if (!env.R2) return json({ ok: false, error: "r2" }, 503);
-  const d = await request.json().catch(() => ({})), op = d.op;
+  const d = await bodyOf(request) || {}, op = d.op;
   if (op === "sign") {
     const name = String(d.name || "").slice(0, 160), size = +d.size || 0, type = /^[\w.+-]+\/[\w.+-]+$/.test(d.type || "") ? String(d.type).toLowerCase() : "application/octet-stream";
     if (!EXT.test(name)) return json({ ok: false, error: "type" }, 415);

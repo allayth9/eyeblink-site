@@ -1,4 +1,4 @@
-import { isAdmin, adminPwOk, json, secLog } from "../_lib/shared.js";
+import { isAdmin, adminPwOk, json, bodyOf, secLog } from "../_lib/shared.js";
 // The studio's backup (panel only).
 // GET  /api/backup                → the full backup as a file: site content, private settings, requests, clients and their
 //                                   workspaces, tasks and deliveries, invoices, quotes and agreements, the team and its fees.
@@ -97,7 +97,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
-  let d = {}; try { d = await request.json(); } catch {}
+  const d = await bodyOf(request) || {};
   if (d.snapshot) {
     if (!env.R2) return json({ ok: false, error: "r2" }, 400);
     const k = await encKey(env), plain = JSON.stringify(await build(env)), key = "backups/" + stamp() + (k ? ".ebk" : ".json");
