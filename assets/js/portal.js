@@ -286,6 +286,9 @@
       say:{feedback:function(v){ return v?'Version '+v+' is ready for review':'A version is ready for review'; },final:function(){ return 'The final delivery is ready for review'; },info:function(){ return 'We need information from you to continue'; }},
       sub:function(w,l){ var a=w===0?'Nothing is waiting on you':w===1?'One thing is waiting on you':w+' things are waiting on you',
         b=l===0?'':l===1?'we are working on one task':'we are working on '+l+' tasks'; return b?a+', and '+b:a; }};
+  // «open»: the homepage's small glass pill («اقرأ رؤيتنا») with its fine chevron and no word; the chevron points the way the page reads.
+  // The word it replaces stays for screen readers
+  function openPill(word){ return '<span class="x-pill" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="'+(AR?'M6.5 2 3.5 5l3 3':'M3.5 2l3 3-3 3')+'"/></svg></span>'+(word?'<span class="sr-only">'+esc(word)+'</span>':''); }
   var XI={lib:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 6l3.5 1-3 12-3.5-1z"/></svg>',rep:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'};
   function d6(s){ try{ return new Date(s.length===10?s+'T12:00:00Z':s).toLocaleDateString(AR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long'}); }catch(_){ return s; } }
   // a task's seven steps, small: the steps behind it are done, the one it is on is «now» (the same reading as the task page's timeline)
@@ -305,7 +308,7 @@
     var LIVE=['new','review','accepted','progress','revision'], n=LIVE.reduce(function(s,k){ return s+(c[k]||0); },0), got={};
     var L=(j.upcoming||[]).concat(j.tasks||[]).filter(function(t){ if(LIVE.indexOf(t.status)<0||got[t.ref]) return false; got[t.ref]=1; return true; }).slice(0,matchMedia('(max-width:860px)').matches?3:4);
     var rowW=function(w,i){ return '<a class="x-row" href="'+w.href+'"><span><span class="t"><i class="x-dot" aria-hidden="true"></i><span>'+w.t+'</span></span><span class="p">'+w.p+'<em>'+w.say+'</em></span></span>'+
-      (i?'<span class="x-lnk">'+esc(w.a)+'</span>':'<span class="eb-metal x-cta">'+esc(w.a)+'</span>')+'</a>'; };
+      (i?openPill(w.a):'<span class="eb-metal x-cta">'+esc(w.a)+'</span>')+'</a>'; };
     var rowT=function(t){ var d=t.confirmed_date||t.requested_date; return '<a class="x-row" href="#w/t/'+esc(t.ref)+'"><span><span class="t"><span><bdi>'+esc(t.title)+'</bdi></span></span><span class="p"><bdi>'+esc(t.project_name)+'</bdi></span></span>'+
       '<span class="x-rd">'+road(t.status)+'<span class="x-st">'+esc(T.st[t.status]||t.status)+'</span></span><span class="dt">'+(d?esc(d6(d)):HX.noDate)+'</span></a>'; };
     var a=j.agreement, U=a&&a.mode==='package'?a.units.filter(function(u){ return u.inc; }):[];

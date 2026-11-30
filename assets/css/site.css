@@ -2778,7 +2778,10 @@ body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
 .x-row .p em{font-style:normal;color:var(--k-amber)}
 .x-row .dt{font-size:14px;color:var(--mist);white-space:nowrap;min-width:74px;text-align:end}
 .x-dot{width:8px;height:8px;border-radius:50%;background:var(--k-amber);flex:none;box-shadow:0 0 0 4px rgba(var(--k-amber-rgb),.14)}
-.x-lnk{font-size:14px;color:var(--light);white-space:nowrap;border-bottom:1px solid var(--hair2);line-height:1.7}
+/* «open»: the homepage's small glass pill («اقرأ رؤيتنا»: .lead-more, the same material) with its fine cyan chevron and no word.
+   Every row that opens something ends with it, on every screen size; the one metal button of a screen keeps its words */
+.x-pill{display:grid;flex:none;width:32px;height:32px;border-radius:999px;place-items:center;background:linear-gradient(180deg,rgba(var(--k-white-rgb),.08),rgba(var(--k-white-rgb),.02));box-shadow:inset 0 0 0 1px rgba(var(--k-white-rgb),.15),inset 0 1px 0 rgba(var(--k-white-rgb),.12)}
+.x-pill svg{width:10px;height:10px;fill:none;stroke:var(--horizon);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* the road: the task's seven steps, small. The same language as the task page's timeline (done is cyan, now is red), with no wave, so a list stays calm */
 .x-rd{display:flex;align-items:center;gap:12px}
 .x-trk{position:relative;display:grid;grid-template-columns:repeat(7,1fr);align-items:center;width:132px;height:14px;flex:none;--p:0}
@@ -2819,7 +2822,7 @@ body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
   .x-row{grid-template-columns:minmax(0,1fr) auto;column-gap:14px;min-height:62px}
   .x-row .x-rd{grid-column:1/-1;grid-row:2;margin-top:6px}
   .x-wait .x-row .p{white-space:normal}
-  .x-row .x-lnk,.x-row .eb-metal.x-cta{grid-column:2;grid-row:1;justify-self:end}
+  .x-row .x-pill,.x-row .eb-metal.x-cta{grid-column:2;grid-row:1;justify-self:end}
   .x-trk{width:96px}
   .x-q{grid-template-columns:minmax(0,1fr)}
 }
