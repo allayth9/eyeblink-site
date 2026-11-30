@@ -182,7 +182,12 @@
     shellBar();
     // phones: the bar lives directly under <body>, so no parent can turn its fixed position into a scrolling one
     // shortcut: decided once per load; turning a tablet across 860px keeps the first layout until reload
-    [].forEach.call(document.querySelectorAll('body>.wnav'),function(o){ o.remove(); }); if(matchMedia('(max-width:860px)').matches) document.body.appendChild(el.querySelector('.wnav'));
+    // a computer: the four places sit inside the site's own bar, so there is one bar (30 Nov)
+    [].forEach.call(document.querySelectorAll('body>.wnav,.nav .bar>.wnav'),function(o){ o.remove(); }); var nv=el.querySelector('.wnav'), bar=document.querySelector('.nav .bar');
+    if(matchMedia('(max-width:860px)').matches||!bar) document.body.appendChild(nv); else { nv.classList.remove('glass'); bar.insertBefore(nv,bar.querySelector('.links')); bar.classList.add('one'); }
+    // every metal button gets the element its turning rim is drawn on (.rim in site.css), whenever a view draws one
+    var rims=function(){ if(window.EBRim) [].forEach.call(document.querySelectorAll('.eb-metal,.ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new'),function(b){ EBRim(b,'b'); }); };
+    new MutationObserver(rims).observe(document.body,{childList:true,subtree:true}); rims();
     route(); }
   function setSec(sec){ if(sec!=='tasks') TC=null; CUR=sec; shell.dataset.sec=sec; var nv=document.querySelector('.wnav'); if(nv) nv.dataset.sec=sec;
     document.body.dataset.wsec=sec;   // the phone hides its bottom bar while a new task is being written
@@ -254,52 +259,68 @@
 
   /* ---- overview ---- */
   function firstName(u){ return u&&u.name?String(u.name).trim().split(/\s+/)[0]:''; }
-  function greet(first){ return U2.hi+(first?(AR?'، ':', ')+first:''); }
+  function greet(first){ return U2.hi+(first?(AR?' ':', ')+first:''); }
   addEventListener('eb:who',function(e){ var g=host&&host.querySelector('.wgreet'); if(g) g.textContent=greet(firstName(e.detail)); });
   function dash(){
     if(DASH&&DASH._at&&Date.now()-DASH._at<5000) return drawDash(DASH);
     loading(); api('?view=dash').then(function(j){ if(!j.ok) return fail(j); j._at=Date.now(); DASH=j; if('unread' in j) setUnread(j.unread); drawDash(j); });
   }
-  // home: three zones by priority (what waits on you, each project's pulse, the latest versions and what is coming)
-  var HM=AR?{z1:'بانتظار إجراء منك',z1P:'ابدأ من هنا: هذه البنود تنتظر ردّك.',calm:'لا يوجد ما يحتاج إلى إجراء منك الآن',calmP:'يتابع الاستوديو العمل على مهامك وفق المواعيد المؤكدة، وسيظهر هنا كل ما يحتاج إلى ردّك.',
-      z2:'المشاريع النشطة',z3a:'أحدث النسخ',z3b:'المواعيد القادمة',noV:'لم تُرفع أي نسخة بعد.',noD:'لا توجد مواعيد مؤكدة قادمة.',
+  var HM=AR?{calm:'لا يوجد ما يحتاج إلى إجراء منك الآن',calmP:'يتابع الاستوديو العمل على مهامك وفق المواعيد المؤكدة، وسيظهر هنا كل ما يحتاج إلى ردّك.',
       act:{feedback:'راجع النسخة',final:'راجع التسليم النهائي',info:'أرسل المعلومات',bill:'اعرض الفاتورة',review:'مراجعة'},
       bill:{pending:'بانتظار الدفع',partial:'مدفوعة جزئياً',overdue:'متأخرة'},inv:'فاتورة',left:'المتبقي',dueOn:'تستحق',
-      rec:'دورية',move:'طلب تغيير الموعد',moveP:'بانتظار ردّ الاستوديو',next:'أقرب تسليم مؤكد',
+      next:'أقرب تسليم مؤكد',
       w:{h:'أهلاً بك في مساحة عملك',review:function(x){ return 'أهم خطوة الآن: مراجعة «'+x+'».'; },first:'أهم خطوة الآن: أرسل أول مهمة إلى الاستوديو.',info:function(x){ return 'أهم خطوة الآن: إرسال المعلومات التي تحتاجها مهمة «'+x+'».'; },bill:function(x){ return 'أهم خطوة الآن: مراجعة الفاتورة '+x+'.'; },calm:'كل ما يحتاج إلى إجراء منك يظهر أولاً في هذه الصفحة.',
         go:'راجع النسخة',new:'أنشئ أول مهمة',x:'إغلاق'}}
-    :{z1:'Waiting on you',z1P:'Start here: these items need your reply.',calm:'Nothing needs your action right now',calmP:'The studio is working on your tasks to the confirmed dates. Anything that needs your reply will show up here.',
-      z2:'Active projects',z3a:'Latest versions',z3b:'Coming up',noV:'No version uploaded yet.',noD:'No confirmed dates coming up.',
+    :{calm:'Nothing needs your action right now',calmP:'The studio is working on your tasks to the confirmed dates. Anything that needs your reply will show up here.',
       act:{feedback:'Review version',final:'Review final delivery',info:'Send the information',bill:'View invoice',review:'Review'},
       bill:{pending:'Awaiting payment',partial:'Partially paid',overdue:'Overdue'},inv:'Invoice',left:'Balance',dueOn:'Due',
-      rec:'Recurring',move:'Date change request',moveP:'Awaiting the studio',next:'Next confirmed delivery',
+      next:'Next confirmed delivery',
       w:{h:'Welcome to your workspace',review:function(x){ return 'The one thing to do now: review “'+x+'”.'; },first:'The one thing to do now: send your first task to the studio.',info:function(x){ return 'The one thing to do now: send the information “'+x+'” needs.'; },bill:function(x){ return 'The one thing to do now: review invoice '+x+'.'; },calm:'Anything that needs your action appears first on this page.',
         go:'Review version',new:'Create your first task',x:'Close'}};
   // first-visit hints: D1 keeps them per client; localStorage answers at once and stops a repeat before the server replies
   function seen(k){ try{ if(localStorage.getItem('eb-tip-'+k)) return true; }catch(_){} return !!(DASH&&(DASH.tips||[]).indexOf(k)>=0); }
   function markSeen(k){ try{ localStorage.setItem('eb-tip-'+k,'1'); }catch(_){} if(DASH) (DASH.tips=DASH.tips||[]).push(k); api('',{action:'tip',k:k}); }
+  // the home, «the calm page» (30 Nov): what waits on you in the screen's one glass panel, then where your work stands, as rows with their road
+  var HX=AR?{wait:'بانتظارك',live:'قيد العمل',all:'كل المهام',pkg:'باقتك هذا الشهر',lib:'مكتبة الهوية',rep:'التقارير',noDate:'دون موعد',due:'الاستحقاق',more:'اختصارات',
+      say:{feedback:function(v){ return v?'النسخة '+v+' جاهزة للمراجعة':'نسخة جاهزة للمراجعة'; },final:function(){ return 'التسليم النهائي جاهز للمراجعة'; },info:function(){ return 'نحتاج منك معلومات لنكمل'; }},
+      sub:function(w,l){ var a=w===0?'لا شيء بانتظارك':w===1?'لديك أمر واحد بانتظارك':w===2?'لديك أمران بانتظارك':w<=10?'لديك '+w+' أمور بانتظارك':'لديك '+w+' أمراً بانتظارك',
+        b=l===0?'':l===1?'نعمل الآن على مهمة واحدة':l===2?'نعمل الآن على مهمتين':l<=10?'نعمل الآن على '+l+' مهام':'نعمل الآن على '+l+' مهمة'; return b?a+'، و'+b:a; }}
+    :{wait:'Waiting on you',live:'In progress',all:'All tasks',pkg:'Your package this month',lib:'Brand library',rep:'Reports',noDate:'No date',due:'Due',more:'Shortcuts',
+      say:{feedback:function(v){ return v?'Version '+v+' is ready for review':'A version is ready for review'; },final:function(){ return 'The final delivery is ready for review'; },info:function(){ return 'We need information from you to continue'; }},
+      sub:function(w,l){ var a=w===0?'Nothing is waiting on you':w===1?'One thing is waiting on you':w+' things are waiting on you',
+        b=l===0?'':l===1?'we are working on one task':'we are working on '+l+' tasks'; return b?a+', and '+b:a; }};
+  var XI={lib:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 6l3.5 1-3 12-3.5-1z"/></svg>',rep:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'};
+  function d6(s){ try{ return new Date(s.length===10?s+'T12:00:00Z':s).toLocaleDateString(AR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long'}); }catch(_){ return s; } }
+  // a task's seven steps, small: the steps behind it are done, the one it is on is «now» (the same reading as the task page's timeline)
+  function road(st){ var at=Math.max(0,PATH.indexOf(st==='info'?'review':st==='revision'?'feedback':st)), fin=st==='completed', h='';
+    for(var i=0;i<PATH.length;i++) h+='<i'+((i<at||fin)?' class="done"':i===at?' class="now"':'')+'></i>';
+    return '<span class="x-trk" style="--p:'+(at/(PATH.length-1)).toFixed(4)+'" aria-hidden="true">'+h+'</span>'; }
   function drawDash(j){
     var act=j.projects.filter(function(p){return p.status==='active'}), c=j.counts||{}, today=new Date().toISOString().slice(0,10);
-    var first=firstName(window.EBHdr&&EBHdr.user()), ar=AR?'←':'→';
-    var wait=(j.waiting||[]).map(function(w){ return '<li><span class="wz-k sk-'+esc(w.status)+'" aria-hidden="true"></span><div class="wz-t">'+pill(w.status)+'<b><bdi>'+esc(w.title)+'</bdi></b><small class="muted"><bdi>'+esc(w.project_name)+'</bdi> · <bdi dir="ltr">'+esc(w.ref)+'</bdi></small></div>'+
-        '<a class="btn btn-primary wz-go" href="#w/t/'+esc(w.ref)+'">'+esc(HM.act[w.status]||HM.act.review)+'</a></li>'; })
-      .concat((j.due||[]).map(function(b){ var late=b.due_date&&b.due_date<today, st=late?'overdue':b.status;
-        return '<li><span class="wz-k sk-bill'+(late?' late':'')+'" aria-hidden="true"></span><div class="wz-t"><span class="bpill s-'+esc(st)+'">'+esc(HM.bill[st]||st)+'</span><b>'+esc(HM.inv)+' <bdi dir="ltr">'+esc(b.no)+'</bdi>'+(b.title?' · <bdi>'+esc(b.title)+'</bdi>':'')+'</b>'+
-          '<small class="muted">'+esc(HM.left)+' <bdi dir="ltr">'+esc(money((+b.total||0)-(+b.paid||0),b.currency))+'</bdi>'+(b.due_date?' · '+esc(HM.dueOn)+' '+esc(d8(b.due_date)):'')+'</small></div>'+
-          '<a class="btn btn-primary wz-go" href="#w/invoices/'+esc(b.id)+'">'+esc(HM.act.bill)+'</a></li>'; }));
-    var z1=!j.projects.length?'':wait.length?'<section class="wz1 glass" aria-labelledby="wz1h"><div class="wz-h"><h3 id="wz1h">'+HM.z1+' <span class="wz-n">'+wait.length+'</span></h3><p class="muted small">'+HM.z1P+'</p></div><ul class="wz-l">'+wait.join('')+'</ul></section>'
-      :'<section class="wz1 calm glass"><span class="wz-ok" aria-hidden="true">'+ICO.done+'</span><div><h3>'+HM.calm+'</h3><p class="muted small">'+HM.calmP+'</p></div>'+'</section>';
-    var vers=(j.delivered||[]).map(function(d){ return '<li><a href="#w/t/'+esc(d.ref)+'"><span class="wver'+(d.is_final?' fin':'')+'" dir="ltr">'+esc(d.is_final?'Final':d.label)+'</span><span class="wz-t"><b><bdi>'+esc(d.title)+'</bdi></b><small class="muted"><bdi>'+esc(d.project_name)+'</bdi> · '+esc(d8(d.created_at))+'</small></span>'+
-        '<span class="dst s-'+esc(d.status)+'">'+esc(T.dl.st[d.status]||d.status)+'</span><span class="wz-rv">'+HM.act.review+' '+ar+'</span></a></li>'; });
-    var dates=(j.upcoming||[]).map(function(u){ return {d:u.confirmed_date,h:'<li><a href="#w/t/'+esc(u.ref)+'"><b class="wz-d">'+esc(d8(u.confirmed_date))+'</b><span class="wz-t"><b><bdi>'+esc(u.title)+'</bdi></b><small class="muted"><bdi>'+esc(u.project_name)+'</bdi></small></span></a></li>'}; })
-      .concat((j.recurring||[]).map(function(r){ return {d:r.next_run,h:'<li><span class="wz-row"><b class="wz-d">'+esc(d8(r.next_run))+'</b><span class="wz-t"><b><bdi>'+esc(r.title)+'</bdi> <span class="tprio p-rec">'+HM.rec+'</span></b><small class="muted"><bdi>'+esc(r.project_name)+'</bdi></small></span></span></li>'}; }))
-      .sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; }).map(function(x){ return x.h; })
-      .concat((j.moves||[]).map(function(t){ var cr=t.change_request||{}; return '<li class="wz-mv"><a href="#w/t/'+esc(t.ref)+'"><b class="wz-d">'+esc(d8(t.confirmed_date))+' '+ar+' '+esc(d8(cr.date))+'</b><span class="wz-t"><b>'+HM.move+': <bdi>'+esc(t.title)+'</bdi></b><small class="muted">'+HM.moveP+'</small></span></a></li>'; }));
-    host.innerHTML=head('overview','WORKSPACE','<span class="wgreet">'+esc(greet(first))+'</span>',U2.hiP)+welcome(j,c,act)+z1+agCard(j.agreement,j.projects)+
-      (j.projects.length?'<section class="wsec">'+wh(HM.z2,'#A78BFA','<a class="wh-more" href="#w/projects">'+U2.allProj+' '+ar+'</a>')+(act.length?'<div class="wprojects">'+act.slice(0,6).map(projCard).join('')+'</div>':'<p class="muted small">'+T.empty+'</p>')+'</section>'+
-        '<div class="wz3"><section class="wsec">'+wh(HM.z3a,'#E07BE0')+(vers.length?'<ul class="wz-l2">'+vers.join('')+'</ul>':'<p class="muted small">'+HM.noV+'</p>')+'</section>'+
-        '<section class="wsec">'+wh(HM.z3b,'#F5C66B')+(dates.length?'<ul class="wz-l2">'+dates.join('')+'</ul>':'<p class="muted small">'+HM.noD+'</p>')+'</section></div>'
-        :'<div class="wcard glass wempty"><p>'+T.empty+'</p></div>');
+    var first=firstName(window.EBHdr&&EBHdr.user()), ar=AR?'←':'→', now=new Date();
+    var eb=now.toLocaleDateString('en-GB',{weekday:'long'}).toUpperCase()+' · '+now.getDate()+' '+now.toLocaleDateString('en-GB',{month:'short'}).toUpperCase();
+    // what waits on the client: tasks, then invoices (their amount stays on the invoice itself). Only the first row carries the metal button
+    var W=(j.waiting||[]).map(function(w){ var v=w.status==='feedback'?((j.delivered||[]).filter(function(d){ return d.ref===w.ref&&!d.is_final; })[0]||{}).label:'';
+        return {href:'#w/t/'+esc(w.ref),t:'<bdi>'+esc(w.title)+'</bdi>',p:'<bdi>'+esc(w.project_name)+'</bdi> · ',say:(HX.say[w.status]||HX.say.feedback)(v?'<bdi dir="ltr">'+esc(v)+'</bdi>':''),a:HM.act[w.status]||HM.act.review}; })
+      .concat((j.due||[]).map(function(b){ var st=b.due_date&&b.due_date<today?'overdue':b.status;
+        return {href:'#w/invoices/'+esc(b.id),t:esc(HM.inv)+' <bdi dir="ltr">'+esc(b.no)+'</bdi>',p:'',say:esc(HM.bill[st]||st)+(b.due_date?' · '+HX.due+' '+esc(d6(b.due_date)):''),a:HM.act.bill}; }));
+    // in progress: everything open that is the studio's move, the nearest dates first (the 12 latest tasks fill in those with no date yet)
+    var LIVE=['new','review','accepted','progress','revision'], n=LIVE.reduce(function(s,k){ return s+(c[k]||0); },0), got={};
+    var L=(j.upcoming||[]).concat(j.tasks||[]).filter(function(t){ if(LIVE.indexOf(t.status)<0||got[t.ref]) return false; got[t.ref]=1; return true; }).slice(0,matchMedia('(max-width:860px)').matches?3:4);
+    var rowW=function(w,i){ return '<a class="x-row" href="'+w.href+'"><span><span class="t"><i class="x-dot" aria-hidden="true"></i><span>'+w.t+'</span></span><span class="p">'+w.p+'<em>'+w.say+'</em></span></span>'+
+      (i?'<span class="x-lnk">'+esc(w.a)+'</span>':'<span class="eb-metal x-cta">'+esc(w.a)+'</span>')+'</a>'; };
+    var rowT=function(t){ var d=t.confirmed_date||t.requested_date; return '<a class="x-row" href="#w/t/'+esc(t.ref)+'"><span><span class="t"><span><bdi>'+esc(t.title)+'</bdi></span></span><span class="p"><bdi>'+esc(t.project_name)+'</bdi></span></span>'+
+      '<span class="x-rd">'+road(t.status)+'<span class="x-st">'+esc(T.st[t.status]||t.status)+'</span></span><span class="dt">'+(d?esc(d6(d)):HX.noDate)+'</span></a>'; };
+    var a=j.agreement, U=a&&a.mode==='package'?a.units.filter(function(u){ return u.inc; }):[];
+    host.innerHTML='<div class="x x-col"><span class="x-eb">'+eb+'</span><h2 class="x-h wgreet">'+esc(greet(first))+'</h2>'+
+      (j.projects.length?'<p class="x-sub">'+HX.sub(W.length,n)+'</p>'+welcome(j,c,act)+
+        (W.length?'<section class="wcard glass x-wait" aria-labelledby="xwh"><h3 class="x-sec" id="xwh">'+HX.wait+'<b>'+W.length+'</b></h3>'+W.map(rowW).join('')+'</section>'
+          :'<section class="wcard glass x-sum"><i class="x-ok" aria-hidden="true"></i><div class="x-say"><b>'+HM.calm+'</b><span>'+HM.calmP+'</span></div></section>')+
+        (n||L.length?'<h3 class="x-sec">'+HX.live+'<b>'+(n||L.length)+'</b><a href="#w/tasks">'+HX.all+' '+ar+'</a></h3>'+L.map(rowT).join(''):'')+
+        (U.length?'<h3 class="x-sec">'+HX.pkg+'</h3><div class="x-q">'+U.map(function(u){ var used=(a.used||{})[u.id]||0, have=u.inc+(+((a.carried||{})[u.id])||0);
+          return '<div><span>'+esc(u.name)+'<b dir="ltr">'+used+' / '+have+'</b></span><i style="--v:'+Math.min(100,Math.round(used*100/have))+'%"></i></div>'; }).join('')+'</div>':'')+
+        '<nav class="x-qk" aria-label="'+HX.more+'"><a href="#w/brand">'+XI.lib+HX.lib+'</a><a href="#w/reports">'+XI.rep+HX.rep+'</a></nav>'
+        :'<p class="x-sub">'+U2.hiP+'</p><div class="wcard glass wempty" style="margin-top:24px"><p>'+T.empty+'</p></div>')+'</div>';
     var wb=host.querySelector('.wwel'); if(wb) wb.addEventListener('click',function(e){ if(e.target.closest('.wwel-x,.wwel a')){ markSeen('welcome'); wb.remove(); } });
     rise();
   }

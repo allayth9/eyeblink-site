@@ -1,5 +1,5 @@
 /* the brand palette, written once: everything else reads from here (--k-*: never changed by a theme) */
-:root{--k-night:#04061A;--k-night-rgb:4,6,26;--k-card:#0B1236;--k-card-rgb:11,18,54;--k-deep:#0E1A5C;--k-deep-rgb:14,26,92;--k-hour:#2E62FF;--k-hour-rgb:46,98,255;--k-horizon:#3FE0E8;--k-horizon-rgb:63,224,232;--k-dusk:#8B5CFF;--k-dusk-rgb:139,92,255;--k-venus:#E07BE0;--k-venus-rgb:224,123,224;--k-light:#EEF2F6;--k-light-rgb:238,242,246;--k-mist:#AEBBD2;--k-mist-rgb:174,187,210;--k-dim:#6F7FA0;--k-dim-rgb:111,127,160;--k-white:#FFFFFF;--k-white-rgb:255,255,255;--k-black:#000000;--k-black-rgb:0,0,0;--k-g1:#2FC4D8;--k-g1-rgb:47,196,216;--k-g2:#2A86E6;--k-g2-rgb:42,134,230;--k-g3:#1C45E6;--k-g3-rgb:28,69,230;--k-g4:#1638C4;--k-g4-rgb:22,56,196;--k-peri:#6E8BFF;--k-peri-rgb:110,139,255;--k-ice:#A0BEFF;--k-ice-rgb:160,190,255;--k-haze:#BED2FF;--k-haze-rgb:190,210,255;--k-gold:#F5C66B;--k-gold-rgb:245,198,107;--k-amber:#FFD27A;--k-amber-rgb:255,210,122;--k-rose:#FF8C9C;--k-rose-rgb:255,140,156;--k-blush:#FF9EAE;--k-blush-rgb:255,158,174;--k-coral:#FF6E82;--k-coral-rgb:255,110,130}
+:root{--k-night:#04061A;--k-night-rgb:4,6,26;--k-card:#0B1236;--k-card-rgb:11,18,54;--k-deep:#0E1A5C;--k-deep-rgb:14,26,92;--k-hour:#2E62FF;--k-hour-rgb:46,98,255;--k-horizon:#3FE0E8;--k-horizon-rgb:63,224,232;--k-dusk:#8B5CFF;--k-dusk-rgb:139,92,255;--k-venus:#E07BE0;--k-venus-rgb:224,123,224;--k-light:#EEF2F6;--k-light-rgb:238,242,246;--k-mist:#AEBBD2;--k-mist-rgb:174,187,210;--k-dim:#6F7FA0;--k-dim-rgb:111,127,160;--k-white:#FFFFFF;--k-white-rgb:255,255,255;--k-black:#000000;--k-black-rgb:0,0,0;--k-g1:#2FC4D8;--k-g1-rgb:47,196,216;--k-g2:#2A86E6;--k-g2-rgb:42,134,230;--k-g3:#1C45E6;--k-g3-rgb:28,69,230;--k-g4:#1638C4;--k-g4-rgb:22,56,196;--k-saph1:#2A5BEE;--k-saph2:#1B40D8;--k-saph3:#102AA8;--k-peri:#6E8BFF;--k-peri-rgb:110,139,255;--k-ice:#A0BEFF;--k-ice-rgb:160,190,255;--k-haze:#BED2FF;--k-haze-rgb:190,210,255;--k-gold:#F5C66B;--k-gold-rgb:245,198,107;--k-amber:#FFD27A;--k-amber-rgb:255,210,122;--k-rose:#FF8C9C;--k-rose-rgb:255,140,156;--k-blush:#FF9EAE;--k-blush-rgb:255,158,174;--k-coral:#FF6E82;--k-coral-rgb:255,110,130}
 @font-face{font-family:"Manrope";src:url(../fonts/manrope-300.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Manrope";src:url(../fonts/manrope-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Manrope";src:url(../fonts/manrope-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
@@ -1526,10 +1526,6 @@ body[data-page="workspace"] .page-hero.ws-page{padding-block:clamp(14px,2.4vw,30
 .wnav{--ac:var(--k-horizon);--ac2:var(--k-peri)}
 .wsx[data-sec="projects"],.wnav[data-sec="projects"]{--ac:#A78BFA;--ac2:var(--k-venus)}.wsx[data-sec="tasks"],.wnav[data-sec="tasks"]{--ac:var(--k-peri);--ac2:var(--k-horizon)}.wsx[data-sec="invoices"],.wnav[data-sec="invoices"]{--ac:var(--k-gold);--ac2:#FFC56B}
 .wsx[data-sec="notifications"],.wnav[data-sec="notifications"]{--ac:#FF7AB6;--ac2:var(--k-venus)}.wsx[data-sec="settings"],.wnav[data-sec="settings"]{--ac:var(--k-mist);--ac2:#7DD3FC}.wsx[data-sec="new"],.wnav[data-sec="new"]{--ac:var(--k-venus);--ac2:var(--k-horizon)}
-.wsx::before{content:"";position:absolute;top:-180px;left:50%;width:100vw;height:760px;z-index:-1;pointer-events:none;transform:translateX(-50%);
-  background:radial-gradient(34% 46% at 70% 34%,color-mix(in srgb,var(--ac) 15%,transparent),transparent 72%),radial-gradient(30% 40% at 28% 22%,color-mix(in srgb,var(--ac2) 10%,transparent),transparent 72%);
-  -webkit-mask-image:linear-gradient(180deg,var(--k-black) 55%,transparent);mask-image:linear-gradient(180deg,var(--k-black) 55%,transparent)}
-[dir=rtl] .wsx::before{transform:translateX(-50%) scaleX(-1)}
 .wsx bdi[dir=ltr]{white-space:nowrap;font-family:var(--latin);letter-spacing:.04em}
 /* views are swapped in place: no scroll anchoring (it would follow the footer while a view loads) */
 body[data-page="workspace"]{overflow-anchor:none}
@@ -1805,7 +1801,6 @@ a.wkpi:hover .wk-go{opacity:1;transform:none}
   body[data-page="workspace"] .lang-li:not(.home-li){border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
   body[data-page="workspace"] .links .ws-li{display:none}
   body[data-page="workspace"]{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  body[data-page="workspace"] footer{padding-bottom:20px}
   .wnav{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));inset-inline:12px;z-index:80;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 64px repeat(2,minmax(0,1fr));align-items:center;gap:2px;
     padding:6px;border-radius:26px;background:rgba(10,14,42,.9)}
   .wnav::after{top:-1px;bottom:auto}
@@ -2136,25 +2131,21 @@ body[data-page="workspace"] .nav .brand{margin-inline-end:auto}
    From the liquid-metal button the studio chose: a moving metal rim round a body in the identity blue (its black body swapped).
    CSS instead of one WebGL canvas per button. Used for: workspace action buttons, "new task" (top bar, and the round + on phones),
    and the "workspace" link in the site's menu. The label sits exactly in the middle. */
-@property --lm{syntax:'<angle>';inherits:false;initial-value:0deg}
 .eb-metal,body[data-page="workspace"] .ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new,.nav .links a.ws-link{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;gap:8px;
-  border:2px solid transparent!important;border-radius:999px;color:var(--k-white)!important;font-weight:600;text-shadow:0 1px 2px rgba(var(--k-night-rgb),.45);
-  background:linear-gradient(180deg,var(--k-g2) 0%,var(--k-g3) 55%,#1638C4 100%) padding-box,
-    conic-gradient(from var(--lm),#e9edf3,#7c8696,#f7f9fc 12%,#9fe3ff 18%,#5d6678 25%,#eef2f6 33%,#a3adbd 40%,#ffd6de 46%,#6f7a8a 52%,#f4f7fb 62%,#8fd8ff 70%,#5b6475 78%,#e9edf3 88%,#9aa6b8 94%,#e9edf3) border-box!important;
-  box-shadow:0 0 0 1px rgba(0,0,0,.3),0 20px 12px rgba(0,0,0,.08),0 9px 9px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.15),0 10px 28px -10px rgba(var(--k-g3-rgb),.8)!important;
-  animation:lmRim 7s linear infinite}
+  border:2px solid transparent!important;border-radius:999px;color:var(--k-white)!important;font-weight:600;text-shadow:none;position:relative;--rim-w:160%;
+  --edge:#eef2f8,#7c8696,#fbfcfe 12%,#a9e6ff 18%,#566074 25%,#f1f4f8 33%,#a3adbd 40%,#ffdfe6 46%,#6a7586 52%,#f6f8fb 62%,#98dcff 70%,#525c6e 78%,#eef2f8 88%,#9aa6b8 94%,#eef2f8;
+  background:linear-gradient(180deg,var(--k-saph1) 0%,var(--k-saph2) 50%,var(--k-saph3) 100%) padding-box,conic-gradient(var(--edge)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.28),0 0 0 1px rgba(var(--k-night-rgb),.5),0 8px 18px -10px rgba(var(--k-deep-rgb),.95)!important}
 .eb-metal:hover,body[data-page="workspace"] .ws-page .btn-primary:hover,.nav .bar>.btn.ws-new:hover,.wnav a.wnav-new:hover,.nav .links a.ws-link:hover{filter:brightness(1.08) saturate(1.1);transform:translateY(-1px)}
-.eb-metal:active,body[data-page="workspace"] .ws-page .btn-primary:active,.nav .bar>.btn.ws-new:active,.wnav a.wnav-new:active,.nav .links a.ws-link:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3)!important}
+
 .eb-metal:focus-visible,body[data-page="workspace"] .ws-page .btn-primary:focus-visible,.nav .bar>.btn.ws-new:focus-visible,.wnav a.wnav-new:focus-visible,.nav .links a.ws-link:focus-visible{outline:2px solid var(--k-horizon);outline-offset:3px}
-.eb-metal:disabled,body[data-page="workspace"] .ws-page .btn-primary:disabled,.nav .bar>.btn.ws-new:disabled,.wnav a.wnav-new:disabled,.nav .links a.ws-link:disabled{animation:none;filter:grayscale(.6) brightness(.8)}
+
 .eb-metal svg,.nav .bar>.btn.ws-new svg,.wnav a.wnav-new svg{flex:none;fill:none;stroke:currentColor}
 /* the round one: the label is the + itself, centred in the circle */
 .eb-metal.round{width:56px;height:56px;padding:0;border-radius:50%}
 /* the site menu's workspace link: no ring or dot of its own, the metal rim replaces them */
-.nav .links a.ws-link::before,.nav .links a.ws-link i{display:none}
+.nav .links a.ws-link::before,.nav .links a.ws-link i:not(.rim){display:none}
 .nav .links a.ws-link{padding:9px 18px}
-@keyframes lmRim{to{--lm:360deg}}
-@media (prefers-reduced-motion:reduce){.eb-metal,body[data-page="workspace"] .ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new,.nav .links a.ws-link{animation:none}}
 
 /* review player: the frame takes the video's own shape (a vertical reel is not boxed in a wide black frame) */
 .wrv{width:min(100%,calc(70vh * var(--ar,1.7778)));margin-inline:auto}
@@ -2734,3 +2725,98 @@ html:not([dir="rtl"]) .ow-row>input{text-align:right}
 .dsel-list::-webkit-scrollbar-thumb{border:4px solid transparent;border-radius:999px;background:rgba(var(--k-light-rgb),.24);background-clip:content-box;min-height:36px}
 .dsel-list::-webkit-scrollbar-thumb:hover,.dsel-list::-webkit-scrollbar-thumb:active{background:rgba(var(--k-horizon-rgb),.75);background-clip:content-box}
 @supports not selector(::-webkit-scrollbar){ .dsel-list{scrollbar-width:thin;scrollbar-color:rgba(var(--k-light-rgb),.28) transparent} }
+/* ===================== workspace A, phase 1 (30 Nov): the shell and the calm home =====================
+   Model: notes/workspace/a-model-2026-11-29. One bar on a computer, one sky behind every section, the current place marked by its name
+   alone, the metal button «ياقوت», and a home made of one glass panel (what waits on you) and rows on hairlines (where your work stands). */
+/* one bar on a computer: the four places sit inside the site's own capsule (portal.js moves the nav there and marks the bar «one») */
+.nav .bar>.wnav{position:static;z-index:auto;flex:none;gap:0;padding:0;margin-inline:6px auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.nav .bar>.wnav::after{display:none}
+body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
+/* the bar and the dock keep one colour on every section, and the current place has no plate, ring, glow or underline: its name turns white and a little heavier */
+.wnav[data-sec]{--ac:var(--k-horizon);--ac2:var(--k-peri)}
+.wnav a.on:not(.wnav-new),.wnav a:not(.wnav-new):hover{background:none;box-shadow:none}
+.wnav a.on:not(.wnav-new)::after{display:none}
+@media (max-width:860px){
+  /* what scrolls under the floating dock fades out before it, instead of showing in the sliver under it (only while the dock is there) */
+  body[data-page="workspace"][data-wsec]:not([data-wsec="new"])::after{content:"";position:fixed;inset:auto 0 0 0;height:124px;z-index:70;pointer-events:none;
+    background:linear-gradient(180deg,rgba(var(--k-night-rgb),0),rgba(var(--k-night-rgb),.9) 52%,var(--k-night) 80%)}
+}
+/* the metal button «ياقوت»: one deep, solid sapphire with a fine top line. Its metal rim is a layer that turns (the element .rim, see the
+   top bar's edge above), added by EBRim in navdrop.js; without it the rim stays, still (the border-box layer of the button's own background) */
+.rim.b{inset:-2px;padding:2px}
+.rim.b::before{animation-duration:9s}
+:is(.eb-metal,body[data-page="workspace"] .ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new,.nav .links a.ws-link):active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(var(--k-black-rgb),.5),0 0 0 1px rgba(var(--k-black-rgb),.6)!important}
+:is(.eb-metal,body[data-page="workspace"] .ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new,.nav .links a.ws-link):disabled{filter:grayscale(.6) brightness(.8)}
+:is(.eb-metal,body[data-page="workspace"] .ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new,.nav .links a.ws-link):disabled>.rim::before{animation:none}
+/* the bar's «new task»: 40px high, its words in the middle of it (the Arabic face sits high in its line, hence the uneven padding) */
+.nav .bar>.btn.ws-new{padding:10px 20px;font-size:14px;line-height:16px}
+.nav .bar>.btn.ws-new>span{line-height:inherit}
+.nav .bar>.btn.ws-new svg{width:16px;height:16px}
+/* (these two must outweigh the older rule that pads every Arabic metal button 10px/14px) */
+[lang="ar"] body[data-page="workspace"] .nav .bar>.btn.ws-new.eb-metal{padding:7px 20px 13px!important}
+[lang="ar"] body[data-page="workspace"] .nav .bar>.btn.ws-new.eb-metal svg{top:3px}
+/* between a phone and a wide screen the capsule is tight: the wordmark steps aside, the eye stays */
+@media (min-width:861px) and (max-width:1060px){ body[data-page="workspace"] .nav .bar.one .brand .wm{display:none} }
+
+/* ---- the calm page ---- */
+.x{--hair:rgba(var(--k-light-rgb),.09);--hair2:rgba(var(--k-light-rgb),.17);font:400 15px/1.6 var(--body);color:var(--light);min-width:0}
+.x-col{max-width:780px;margin-inline:auto;width:100%}
+.x-eb{display:block;font:400 10.5px/1 var(--latin);letter-spacing:.3em;color:var(--horizon);direction:ltr;unicode-bidi:isolate;text-align:left}
+[dir=rtl] .x-eb{text-align:right}
+.x-h{font:700 30px/1.3 var(--display);margin:10px 0 4px}
+.x-sub{color:var(--mist);font-size:15.5px;line-height:1.7;margin:0}
+.x-sec{display:flex;align-items:baseline;gap:10px;margin:30px 0 2px;font:400 13px/1.6 var(--body);color:var(--dim)}
+.x-sec b{font:300 15px/1 var(--latin);color:var(--mist)}
+.x-sec a{margin-inline-start:auto;color:var(--mist);font-size:13px;transition:color .3s}
+.x-sec a:hover,.x-qk a:hover{color:var(--light)}
+.x-row{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:22px;width:100%;min-height:64px;padding:11px 0;border-bottom:1px solid var(--hair);color:inherit;transition:background .3s}
+.x-row:hover{background:linear-gradient(90deg,transparent,rgba(var(--k-light-rgb),.03),transparent)}
+.x-row:focus-visible,.x-sec a:focus-visible,.x-qk a:focus-visible{outline:1px solid var(--horizon);outline-offset:3px}
+.x-row .t{font-size:15.5px;line-height:1.5;color:var(--light);display:flex;align-items:center;gap:10px;min-width:0}
+.x-row .t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-row .p{display:block;font-size:12.5px;line-height:1.5;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-row .p em{font-style:normal;color:var(--k-amber)}
+.x-row .dt{font-size:14px;color:var(--mist);white-space:nowrap;min-width:74px;text-align:end}
+.x-dot{width:8px;height:8px;border-radius:50%;background:var(--k-amber);flex:none;box-shadow:0 0 0 4px rgba(var(--k-amber-rgb),.14)}
+.x-lnk{font-size:14px;color:var(--light);white-space:nowrap;border-bottom:1px solid var(--hair2);line-height:1.7}
+/* the road: the task's seven steps, small. The same language as the task page's timeline (done is cyan, now is red), with no wave, so a list stays calm */
+.x-rd{display:flex;align-items:center;gap:12px}
+.x-trk{position:relative;display:grid;grid-template-columns:repeat(7,1fr);align-items:center;width:132px;height:14px;flex:none;--p:0}
+.x-trk::before,.x-trk::after{content:"";position:absolute;top:50%;height:2px;margin-top:-1px;inset-inline:calc(100%/14);border-radius:2px;background:var(--line)}
+.x-trk::after{inset-inline-end:auto;width:calc((100% - 100%/7) * var(--p));background:linear-gradient(90deg,var(--horizon),var(--dusk));box-shadow:0 0 8px rgba(var(--k-horizon-rgb),.5)}
+[dir=rtl] .x-trk::after{background:linear-gradient(270deg,var(--horizon),var(--dusk))}
+.x-trk i{position:relative;z-index:1;justify-self:center;width:6px;height:6px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 1.5px rgba(var(--k-haze-rgb),.3)}
+.x-trk i.done{background:var(--horizon);box-shadow:none}
+.x-trk i.now{width:9px;height:9px;background:var(--k-live);box-shadow:0 0 0 2.5px rgba(var(--k-live-rgb),.22),0 0 10px rgba(var(--k-live-rgb),.75)}
+.x-st{font-size:12.5px;color:var(--mist);white-space:nowrap;min-width:98px}
+/* the one glass panel of a screen: the site's own .wcard.glass, holding rows, or one sentence when nothing waits */
+.x .wcard.glass.x-wait,.x .wcard.glass.x-sum{margin-top:24px}
+.x .x-wait>.x-sec:first-child{margin-top:0}
+.x .x-wait>.x-row:last-child{border-bottom:0;padding-bottom:0}
+.x .wcard.glass.x-sum{display:flex;align-items:center;gap:16px;padding:20px 22px}
+.x-say{flex:1;min-width:0;display:grid;gap:2px}
+.x-say b{font-weight:500;font-size:16px;line-height:1.6;color:var(--light)}
+.x-say span{font-size:13px;line-height:1.7;color:var(--mist)}
+.x-ok{flex:none;width:9px;height:9px;border-radius:50%;background:var(--horizon);box-shadow:0 0 0 4px rgba(var(--k-horizon-rgb),.14)}
+/* the screen's one metal button: 38px high, its words in the middle */
+.x .eb-metal.x-cta{padding:9px 18px;font-size:14px;line-height:16px;white-space:nowrap}
+[lang="ar"] body[data-page="workspace"] .x .eb-metal.x-cta:not(.round){padding:6px 18px 12px!important}
+/* the month's package as thin bars, and two quiet shortcuts */
+.x-q{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 30px;margin-top:12px}
+.x-q>div{display:grid;gap:7px}
+.x-q span{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mist)}
+.x-q span b{font:300 14px/1.4 var(--latin);color:var(--light)}
+.x-q i{display:block;height:2px;border-radius:2px;background:var(--hair2);position:relative;overflow:hidden}
+.x-q i::after{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:var(--v);background:var(--light)}
+.x-qk{display:flex;gap:26px;margin-top:32px;padding-top:16px;border-top:1px solid var(--hair)}
+.x-qk a{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--mist);transition:color .3s}
+.x-qk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (max-width:860px){
+  .x-h{font-size:26px}.x-sub{font-size:14.5px}.x-sec{margin-top:24px}
+  .x-row{grid-template-columns:minmax(0,1fr) auto;column-gap:14px;min-height:62px}
+  .x-row .x-rd{grid-column:1/-1;grid-row:2;margin-top:6px}
+  .x-wait .x-row .p{white-space:normal}
+  .x-row .x-lnk,.x-row .eb-metal.x-cta{grid-column:2;grid-row:1;justify-self:end}
+  .x-trk{width:96px}
+  .x-q{grid-template-columns:minmax(0,1fr)}
+}
