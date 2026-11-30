@@ -49,8 +49,9 @@ test("inline scripts run only with the response's nonce (no 'unsafe-inline')", a
   }
 });
 
-test("developer and dot files are not served", async ({ request }) => {
-  for (const path of ["/.env", "/.dev.vars", "/.gitignore", "/.github/workflows/tests.yml", "/dev/README.md", "/dev/package.json", "/dev/test-orders.mjs"])
+test("developer files, dot files and the server's own source are not served", async ({ request }) => {
+  for (const path of ["/.env", "/.dev.vars", "/.gitignore", "/.github/workflows/tests.yml", "/dev/README.md", "/dev/package.json", "/dev/test-orders.mjs",
+    "/functions/README.md", "/functions/api/work.js", "/functions/_lib/shared.js"])
     expect((await request.get(path)).status(), path).toBe(404);
 });
 
