@@ -1,4 +1,4 @@
-import { isAdmin, json, cookie, randHex, currentUser, SITE, h } from "../../_lib/shared.js";
+import { isAdmin, json, cookie, randHex, currentUser, SITE } from "../../_lib/shared.js";
 // Private delivery storage on Cloudflare R2 (binding "R2"). Nothing in the bucket is public.
 // GET  /api/vault/<key>                → the file, with byte ranges (seeking in the player). Only the studio, or the
 //                                        signed-in client whose delivery points at this file.

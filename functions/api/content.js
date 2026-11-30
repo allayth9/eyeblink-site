@@ -1,4 +1,4 @@
-import { same, isAdmin, json, h } from "../_lib/shared.js";
+import { isAdmin, json } from "../_lib/shared.js";
 // GET /api/content — public: the live site content (404 until the first publish)
 // PUT /api/content — admin: replace the content; the previous version is kept for 30 days
 // «فـي» → «في»: a tatweel once typed after the faa to dodge a font fault (now fixed in CSS) is dropped, on reading and on saving

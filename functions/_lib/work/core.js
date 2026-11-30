@@ -24,7 +24,8 @@ export function parseP(p){ if (!p) return p; try { p.services = JSON.parse(p.ser
 export function parseA(a){ try { a.data = JSON.parse(a.data || "{}"); } catch { a.data = {}; } return a; }
 export function parseD(x){ try { x.links = JSON.parse(x.links || "[]"); } catch { x.links = []; } try { x.points = JSON.parse(x.points || "[]"); } catch { x.points = []; } x.is_final = !!x.is_final; return x; }
 export function parseC(x){ try { x.links = JSON.parse(x.links || "[]"); } catch { x.links = []; } return x; }
-export const PT_KIND = ["edit", "ask", "note", "love"], PT_ST = ["open", "progress", "resolved", "na"];
+const PT_KIND = ["edit", "ask", "note", "love"];
+export const PT_ST = ["open", "progress", "resolved", "na"];
 export function cleanPoints(list){ return (Array.isArray(list) ? list : []).slice(0, 30).map(x => ({ t: TC.test(clip(x && x.t, 8)) ? clip(x.t, 8) : "", text: clip(x && x.text, 600), kind: PT_KIND.includes(x && x.kind) ? x.kind : "edit", status: "open", done: false })).filter(x => x.text); }
 // what the client sees of a version: everything but the studio's internal notes
 export const forClient = list => list.map(d => ({ ...d, points: (d.points || []).filter(p => !p.internal) }));

@@ -1,4 +1,4 @@
-import { isAdmin, json, cookie, randHex, pbkdf2, limited, SITE, h, sendMail, telegram, greet, mail, num, rows, steps, later, accountMail, deviceInfo, seenDevice, withCookie, brandKit, brandZip } from "../_lib/shared.js";
+import { isAdmin, json, randHex, pbkdf2, limited, SITE, h, sendMail, telegram, greet, mail, num, later, accountMail, deviceInfo, seenDevice, withCookie, brandKit, brandZip } from "../_lib/shared.js";
 // a team member's security e-mails (new device, password changed), sent after the answer
 function tellMember(ctx, u, kind, x){ return later(ctx, (async () => { const m = accountMail(kind, u.lang === "en" ? "en" : "ar", u.name, x); if (m) await sendMail(ctx.env, u.email, m.subject, m.html); })()); }
 // The Eyeblink team: people who apply, are tried, sign a collaboration agreement, and then work on tasks the studio gives them.
@@ -28,7 +28,6 @@ const ROLE_AR = { editor: "مونتير", motion: "موشن ديزاينر", col
 // how a member's fee is paid, as agreed with them (studio only; it also goes into their agreement)
 const cleanPay = p => p && ["usdt", "wu", "bank", "wise", "payoneer", "shamcash", "local", "other"].includes(p.method) ? { method: p.method, details: C_(p.details, 200) } : null;
 const APP_ST = ["new", "trial", "interview", "accepted", "rejected"];
-const TASK_ST = ["assigned", "progress", "qc", "changes", "approved", "declined"];
 const DECLINE_MS = 60 * 60 * 1000;   // the agreement: one hour from receiving a task
 const MAIL_OK = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const URL_OK = /^https?:\/\/[^\s<>"]{3,600}$/i;

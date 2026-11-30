@@ -1,4 +1,4 @@
-import { same, json, cookie, randHex, currentUser, startSession, pbkdf2, limited, hits, unreadFor, sendMail, mail, later, SITE, accountMail, deviceInfo, seenDevice, withCookie, setAvatar, telegram, DELETE_DAYS } from "../_lib/shared.js";
+import { same, json, cookie, randHex, currentUser, startSession, pbkdf2, limited, hits, unreadFor, sendMail, later, SITE, accountMail, deviceInfo, seenDevice, withCookie, setAvatar, telegram, DELETE_DAYS } from "../_lib/shared.js";
 // GET  /api/account — the signed-in client and a summary of their orders (401 if not signed in)
 // POST /api/account — { action: "register", name, email, password } | { action: "login", email, password }
 //                     | { action: "google", credential } | { action: "logout" }

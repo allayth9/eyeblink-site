@@ -1,4 +1,4 @@
-import { same, isAdmin, json } from "../_lib/shared.js";
+import { isAdmin, json } from "../_lib/shared.js";
 // POST /api/translate — admin: Arabic → English for the panel's bilingual fields.
 //   body { items: { "<id>": "<Arabic text>", … } }  →  { ok, items: { "<id>": "<English text>", … } }
 // Uses Cloudflare Workers AI (binding "AI": Pages → Settings → Bindings → Workers AI). Free daily allowance.

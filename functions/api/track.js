@@ -1,4 +1,4 @@
-import { isAdmin, json, h, telegram, sweepReminders, sweepDeletions, later } from "../_lib/shared.js";
+import { isAdmin, json, sweepReminders, sweepDeletions, later } from "../_lib/shared.js";
 import { table } from "../_lib/db.js";
 // POST /api/track — the site: one anonymous page view (no cookies, no personal data; IP is never stored)
 // GET  /api/track?days=30 — admin: daily totals, sources, pages, countries, devices and the latest visits
