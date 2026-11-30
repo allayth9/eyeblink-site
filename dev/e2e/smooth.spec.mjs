@@ -34,12 +34,13 @@ test("the field of light runs on an inner page and sleeps on the home page until
   await page.goto("/pricing", { waitUntil: "load" });
   const on = await page.waitForSelector("canvas#field.on", { timeout: 10_000 }).catch(() => null);
   test.skip(!on, "the field did not load (three.js comes from a CDN): nothing to check");
-  expect(await asked(1500)).toBeGreaterThan(15);
+  // awake is «more than a few requests», asleep is «none»: a slow machine (the runner on GitHub draws about ten frames a second) must pass too
+  expect(await asked(1500)).toBeGreaterThan(4);
   await page.goto("/", { waitUntil: "load" });
   await page.waitForSelector("canvas#field.on", { timeout: 10_000 });
   await page.waitForTimeout(7000);                      // the opening plays, and the page glides down once
   expect(await asked(1500)).toBeLessThanOrEqual(2);     // nothing of the field is on screen up here: asleep
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(1200);
-  expect(await asked(1500)).toBeGreaterThan(15);        // the field by the footer is in view: awake
+  expect(await asked(1500)).toBeGreaterThan(4);        // the field by the footer is in view: awake
 });
