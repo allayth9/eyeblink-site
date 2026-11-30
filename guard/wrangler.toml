@@ -1,0 +1,27 @@
+# The guard (worker.js): a Worker of its own beside the site, on the same Cloudflare account. It answers no requests;
+# a timer runs it every 5 minutes. It reads the site's storage (KV for its own state, D1 for the week's errors, R2 for
+# the backups' dates), so the three bindings point at the site's own: the same namespace, database and bucket.
+#
+# Deploy (from this folder, once signed in with `wrangler login`):   node ../dev/node_modules/wrangler/bin/wrangler.js deploy
+# Its two secrets are set once by the owner, never in this file: Cloudflare → Workers & Pages → eyeblink-guard →
+# Settings → Variables and Secrets → TELEGRAM_TOKEN and TELEGRAM_CHAT (the same values as the site's).
+name = "eyeblink-guard"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "EB"
+id = "00000000000000000000000000000000"   # the site's KV namespace (EB): filled in at setup
+
+[[d1_databases]]
+binding = "DB"
+database_name = "site-database"          # the site's D1 database (DB): filled in at setup
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "site-bucket"              # the site's R2 bucket (R2): filled in at setup
