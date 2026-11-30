@@ -733,7 +733,7 @@
         if(t.id!=='f-details') return; oid('owIdea').classList.remove('bad'); t.style.height=''; if(t.scrollHeight>t.clientHeight+2) t.style.height=Math.min(t.scrollHeight,170)+'px'; });   // grows only when the words need it
       oid('olbClose').addEventListener('click',closeOrder);
       olb.addEventListener('click',function(e){ if(e.target===olb) closeOrder(); });
-      addEventListener('keydown',function(e){ if(e.key==='Escape'&&olb&&!olb.hidden) closeOrder(); }); }
+      addEventListener('keydown',function(e){ if(e.key==='Escape'&&olb&&!olb.hidden&&!(e.target.closest&&e.target.closest('.dw-ov'))) closeOrder(); }); }
     var want=(location.hash||'').slice(1);
     if(want && (P.items||[]).some(function(p){return p.id===want}) && !selected) pick(want,true); else calc();
     who();
@@ -800,11 +800,12 @@
   function goStep(n,now){ n=Math.max(0,Math.min(2,n)); var st=oid('owSteps'), secs=st.children, pr=oid('owProg');
     var swap=function(){ ostep=n; [].forEach.call(secs,function(s,i){ s.hidden=i!==n; });
       [].forEach.call(pr.children,function(b,i){ b.classList.toggle('on',i<=n); }); pr.setAttribute('aria-label',UI.stepOf.replace('{n}',n+1));
-      oid('owBack').hidden=!n; oid('owGoNext').hidden=n===2; oid('owGoSend').hidden=n!==2;
+      oid('owBack').hidden=!n; oid('owGoNext').hidden=n===2; oid('owGoSend').hidden=n!==2; centreBtns();
       if(n===2) recap(); secs[n].scrollTop=0;
       if(!now){ var f=(n===1&&innerWidth>860)?oid('f-details'):secs[n].querySelector('h3'); if(f) f.focus({preventScroll:true}); } };
     if(now||matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
     oblink(st); setTimeout(swap,150); }
+  function centreBtns(){ if(window.EBCentre&&olb) [].forEach.call(olb.querySelectorAll('.ow-go,.ow-bk,.ow-lnk'),EBCentre); }
   // the phone's «back» takes one shot back before it closes the window
   window.EBOrderBack=function(){ if(!olb||olb.hidden||!ostep||!oid('orderDone').hidden) return false; goStep(ostep-1); return true; };
   // the review shot repeats the brief, so the whole request is read on one screen
@@ -815,7 +816,7 @@
     if(!oid('platforms').hidden) parts.push(pv||UI.notSet); if(!E.deadline.closest('.ow-row').hidden) parts.push(dv||UI.later);
     var w=oid('owRWhen'); w.innerHTML=parts.map(function(x){ return '<bdi>'+esc(x)+'</bdi>'; }).join(' · '); w.classList.toggle('ph',!pv&&!dv); }
   function openOrder(){ if(!olb||(C.settings||{}).ordersOpen===false) return; lastFocus=document.activeElement; goStep(0,true); olb.hidden=false; olb._closing=0; void olb.offsetWidth;
-    requestAnimationFrame(function(){ olb.classList.add('show'); }); document.body.style.overflow='hidden'; root.classList.add('modal-open');
+    requestAnimationFrame(function(){ olb.classList.add('show'); centreBtns(); }); document.body.style.overflow='hidden'; root.classList.add('modal-open');
     waves(true,olb,olb.querySelector('.owc'));
     setTimeout(function(){ var h=oid(oid('orderDone').hidden?'selName':'owDoneT'); if(h) h.focus({preventScroll:true}); },500);
     try{ history.replaceState(null,'','#'+selected); }catch(_){} }
@@ -856,7 +857,7 @@
     ta.value=code+'\n'+summary; ta.hidden=ok; box.querySelector('.copy').hidden=ok; oid('owIg').hidden=ok;
     oid('owTrack').hidden=!ok; oid('owTrack').setAttribute('href','account#'+code);
     if(!ok){ try{ navigator.clipboard.writeText(ta.value).catch(function(){}); }catch(_){} }
-    setTimeout(function(){ oid('owDoneT').focus({preventScroll:true}); },60); }
+    setTimeout(function(){ oid('owDoneT').focus({preventScroll:true}); centreBtns(); },60); }
   function showForm(){ oid('orderDone').hidden=true; olb.querySelector('.ow-sum').hidden=false; oid('orderForm').hidden=false; }
   document.addEventListener('submit',function(e){
     var f=e.target; if(f.id!=='orderForm') return; e.preventDefault();
@@ -875,8 +876,8 @@
     E.contact.value=contactValue();
     var data={package:p.id, packageName:L(p.name), addons:adds, items:items, cur:cur, visit:visit, total:oid('total').textContent, qty:isPack(p)?1:qty, platforms:plats, payPref:pm, ccy:VC,
       contact:E.contact.value.trim(), details:E.details.value.trim(), link:E.link.value.trim(), deadline:E.deadline.value, deadlineAt:E.deadline.dataset.at||'', deadlineTz:E.deadline.dataset.tz||'', lang:lang, website:E.website?E.website.value:''};
-    var btn=oid('owGo'), lab=oid('owGoSend'), old=lab.textContent, idle=function(){ btn.disabled=false; lab.textContent=old; };
-    btn.disabled=true; lab.textContent=UI.sending;
+    var btn=oid('owGo'), lab=oid('owGoSend'), old=lab.textContent, idle=function(){ btn.disabled=false; lab.textContent=old; centreBtns(); };
+    btn.disabled=true; lab.textContent=UI.sending; centreBtns();
     var summary=[UI.pkg+': '+data.packageName+(data.qty>1?' × '+data.qty:''), UI.addons+': '+(adds.join('، ')||UI.none), plats.length?UI.platform+': '+plats.join('، '):'', UI.total+': '+data.total, '—', data.contact, data.details, data.link, data.deadline].filter(Boolean).join('\n');
     var offline=function(){ idle(); showDone(false,'EB-'+Math.random().toString(36).slice(2,7).toUpperCase(),summary); };
     var send=function(){

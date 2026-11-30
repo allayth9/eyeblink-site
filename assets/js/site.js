@@ -162,3 +162,16 @@
   // the service worker (notifications, and our own page when the internet is gone), once the page has settled
   if('serviceWorker' in navigator) addEventListener('load',function(){ setTimeout(function(){ navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){}); },2500); });
 })();
+/* A button's words in its middle by their ink (30 Nov): the Arabic face sits high in its own box, and each word reaches its own way
+   above and below (the alef's top, the tail of ي or م), so the button's label (.lbl) moves by what its ink is off. Layout px, so it
+   holds inside a transformed parent. The order window (pricing) and the workspace's new-task window use it. */
+(function(){
+  var cv=null;
+  window.EBCentre=function(btn){ var l=btn&&btn.querySelector('.lbl:not([hidden])'), t=l&&l.textContent.trim(); if(!t||!btn.offsetHeight) return;
+    var cs=getComputedStyle(l), font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+    if(document.fonts&&!document.fonts.check(font,t)){ if(!btn._ink){ btn._ink=1; document.fonts.load(font,t).then(function(){ window.EBCentre(btn); },function(){}); } return; }
+    btn._ink=0; l.style.removeProperty('--ink'); cv=cv||document.createElement('canvas').getContext('2d'); cv.font=font; cv.direction=cs.direction;
+    var m=cv.measureText(t), mk=document.createElement('i'); mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline'; l.insertBefore(mk,l.firstChild);
+    var R=btn.getBoundingClientRect(), k=R.height/btn.offsetHeight||1, base=(mk.getBoundingClientRect().bottom-R.top)/k; mk.remove();
+    var off=((base-m.actualBoundingBoxAscent)-(btn.offsetHeight-base-m.actualBoundingBoxDescent))/2; if(Math.abs(off)>=.25) l.style.setProperty('--ink',(-off).toFixed(2)+'px'); };
+})();
