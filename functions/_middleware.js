@@ -7,7 +7,6 @@ async function titles(env) {
   let t = null; try { t = (JSON.parse(await env.EB.get("content", { cacheTtl: 60 }) || "{}").titles) || null; } catch {}
   memo = { at: Date.now(), titles: t }; return t;
 }
-const attr = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Security headers on every response (pages, API, files): no other site may show these pages inside a frame
 // (clickjacking: a hidden admin panel or client account laid under a fake page), and browsers stay on HTTPS.
 const SECURITY = {

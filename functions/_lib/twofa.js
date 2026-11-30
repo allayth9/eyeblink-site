@@ -5,7 +5,7 @@ import { sha256, same } from "./shared.js";
 
 const enc = new TextEncoder();
 export const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-export const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
+const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
 export const randB64u = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
 
 export async function load(env){ try { return JSON.parse(await env.EB.get("auth:2fa") || "null"); } catch { return null; } }

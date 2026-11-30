@@ -53,12 +53,11 @@ export async function forClientP(D, p, en){ if (!p) return p; delete p.terms; de
 // the client's view of their package: what is included, what was used (and by which project), what one more costs; never the package price or per-unit prices
 export async function clientAgreement(D, email){ const a = await agreementOf(D, email); if (!a) return null; const t = a.terms, m = cycleOf(a), u = await usageOf(D, email, m);
   return { mode: t.mode, cur: t.cur, used: u.used, by: u.by, carried: carryOf(a, m), units: t.units.map(x => ({ id: x.id, name: x.name, ...(t.mode === "package" ? { inc: x.inc, price: x.price || undefined } : {}) })) }; }
-const monthsFrom = (a, b) => { const out = []; let m = a; for (let i = 0; i < 60 && m <= b; i++) { out.push(m); const d = new Date(m + "-15T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); m = d.toISOString().slice(0, 7); } return out; };
 export async function creditOf(D, email){ return amt((await D.prepare("SELECT SUM(amount) AS s FROM credits WHERE email=?").bind(email).first()).s || 0); }
 // everything a client owes that no invoice covers yet: the package's months, extras they approved, work outside the package, units at a price;
 // what is still in progress (shown, not billed); and their prepaid credit
 export async function unbilledOf(D, email){
-  const a = await agreementOf(D, email), t = a && a.terms, cur = (t && t.cur) || "$", now7 = monthOf(now());
+  const a = await agreementOf(D, email), t = a && a.terms, cur = (t && t.cur) || "$";
   const rows = (await D.prepare(`SELECT k.id, k.ref, k.title, k.unit, k.status, k.created_at, k.completed_at, k.extras, k.invoice_id, k.project_id, p.name AS pname, p.in_pkg, p.single
       FROM tasks k JOIN projects p ON p.id=k.project_id WHERE p.client_email=? AND k.status NOT IN ('cancelled','rejected') ORDER BY k.created_at`).bind(email).all()).results.map(parse);
   const pn = r => r.single ? "أعمال منفردة" : r.pname, inPkg = r => t && r.in_pkg !== 0 && r.unit && t.units.some(u => u.id === r.unit), out = { cur, pkg: !!(t && t.mode === "package"), months: [], pkgTasks: [], extras: [], others: [], units: [], open: [], credit: await creditOf(D, email) };

@@ -1,4 +1,4 @@
-import { cleanMoment, same, json, currentUser, limited, unreadFor, cleanFiles, siteSettings, notifyStudio, notifyClient, invoicePage, later } from "../_lib/shared.js";
+import { cleanMoment, json, currentUser, limited, unreadFor, cleanFiles, siteSettings, notifyStudio, notifyClient, invoicePage, later } from "../_lib/shared.js";
 // GET  /api/thread?code=EB-XXXXX[&invoice=deposit|final] — the signed-in client's order: progress + messages (marks studio messages as read)
 // POST /api/thread — { code, text, files? }: the client writes to the studio (closed once delivered or cancelled)
 //                    { code, review: { stars, text, publish } }: rating after delivery

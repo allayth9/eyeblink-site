@@ -59,7 +59,7 @@ const T = {
     wsBtn: "Activate the workspace", wsIn: "Open the workspace", wsDone: "Workspace active" },
 };
 
-export async function onRequestGet({ request, env, params }) {
+export async function onRequestGet({ env, params }) {
   const t = String([].concat(params.path || [])[0] || "").toLowerCase();
   const v = /^[a-f0-9]{32}$/.test(t) && await env.EB.get("doc:" + t);
   if (!v) return page(404, "ar", "Eyeblink Studio", `<main class="gone"><img src="/assets/img/invoice-logo.png" alt="Eyeblink Studio" width="184" height="20"><p>${h(T.ar.gone)}</p><p dir="ltr">${h(T.en.gone)}</p></main>`);

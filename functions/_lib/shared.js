@@ -34,7 +34,7 @@ export async function adminPwOk(req, env, pw){
 }
 // Telegram notes about the panel's own security (new device, lockout, two-step turned off)
 // browser and system in a few words (the Telegram notes and the security log)
-export function uaShort(ua){ ua=String(ua||"");
+function uaShort(ua){ ua=String(ua||"");
   const br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"متصفح آخر";
   const os=/iPhone|iPad/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac OS/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"نظام آخر";
   return br+" على "+os; }
@@ -62,7 +62,7 @@ export async function adminAlert(env, req, kind){
 }
 // Panel password, stored like client passwords: "pbkdf2$<iterations>$<salt>$<hash>" (salted PBKDF2-SHA256).
 // A bare 64-character SHA-256 hash from before still works once, then is replaced.
-export async function adminPbkdf2(pw, salt, iter){
+async function adminPbkdf2(pw, salt, iter){
   const k=await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
   const b=await crypto.subtle.deriveBits({ name:"PBKDF2", hash:"SHA-256", salt:new TextEncoder().encode(salt), iterations:iter }, k, 256);
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -71,7 +71,7 @@ export async function adminPwHash(pw){
   const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
   return "pbkdf2$100000$"+salt+"$"+await adminPbkdf2(pw, salt, 100000);
 }
-export async function adminPwCheck(pw, stored){
+async function adminPwCheck(pw, stored){
   const p=stored.split("$");
   if(p[0]==="pbkdf2" && p.length===4) return same(await adminPbkdf2(pw, p[2], Math.min(+p[1]||100000, 100000)), p[3]);
   return same(await sha256(pw), stored);
@@ -80,7 +80,7 @@ export const json=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,heade
 
 // ---- client accounts ----
 // Sessions: random token in an HttpOnly cookie "eb_s" → KV "sess:<token>" = email (30 days).
-export const SESSION_DAYS = 30;
+const SESSION_DAYS = 30;
 export function cookie(req, name){ const m=(req.headers.get("cookie")||"").match(new RegExp("(?:^|;\\s*)"+name+"=([^;]+)")); return m?m[1]:""; }
 export function randHex(n){ return [...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 export async function currentUser(req, env){
@@ -119,19 +119,16 @@ export async function bump(env, key, ttl){   // +1, the window starting at the f
 export async function limited(env, key, max, ttl){ if ((await hits(env, key)) >= max) return true; await bump(env, key, ttl); return false; }
 export function unreadFor(o, who){ const seen = who==="client" ? (o.seenClient||"") : (o.seenAdmin||""); const other = who==="client" ? "studio" : "client";
   return (o.messages||[]).filter(m=>m.from===other && m.at>seen).length; }
-export function publicOrder(o){ return { code:o.code, status:o.status, createdAt:o.createdAt, packageName:o.packageName, package:o.package, addons:o.addons||[], total:o.total, price:o.price,
-  paid:!!o.paid, details:o.details, link:o.link, deadline:o.deadline, deadlineAt:o.deadlineAt, deadlineTz:o.deadlineTz, history:o.history||[], messages:(o.messages||[]).map(m=>({from:m.from,text:m.text,at:m.at,files:m.files||undefined,kind:m.kind||undefined})), unread:unreadFor(o,"client"),
-  name:o.name, email:o.email, method:o.method, review:o.review||null, payInfo:o.payInfo||null, invoice:o.invoice||null, deposit:o.deposit||null, plan:o.plan||"full", items:o.items||[], cur:o.cur||"", qty:o.qty||1, platforms:o.platforms||[], payPref:o.payPref||"" }; }
 // attachments must point at files uploaded through /api/files
 export function cleanFiles(list){ return (Array.isArray(list)?list:[]).slice(0,8).filter(f=>f&&/^\/api\/files\/[a-z0-9][a-z0-9.\-_]{10,120}$/.test(f.url||""))
   .map(f=>({url:f.url, name:String(f.name||"file").slice(0,120), type:String(f.type||"").slice(0,80), size:+f.size||0})); }
 
 // ---- notifications: Resend e-mail + Telegram (each one is skipped quietly until its secrets are set) ----
 export const SITE = "https://eyeblinkstudio.com";
-export const ST_AR = {"new":"استلمنا الطلب","discussing":"نناقش التفاصيل","confirmed":"تأكيد التفاصيل","awaiting-payment":"بانتظار الدفع","paid":"تم الدفع","in-progress":"قيد التنفيذ","review":"بانتظار مراجعتك","delivered":"تم التسليم","cancelled":"ملغى"};
-export const ST_EN = {"new":"Request received","discussing":"Discussing details","confirmed":"Details confirmed","awaiting-payment":"Awaiting payment","paid":"Paid","in-progress":"In production","review":"Awaiting your review","delivered":"Delivered","cancelled":"Cancelled"};
+const ST_AR = {"new":"استلمنا الطلب","discussing":"نناقش التفاصيل","confirmed":"تأكيد التفاصيل","awaiting-payment":"بانتظار الدفع","paid":"تم الدفع","in-progress":"قيد التنفيذ","review":"بانتظار مراجعتك","delivered":"تم التسليم","cancelled":"ملغى"};
+const ST_EN = {"new":"Request received","discussing":"Discussing details","confirmed":"Details confirmed","awaiting-payment":"Awaiting payment","paid":"Paid","in-progress":"In production","review":"Awaiting your review","delivered":"Delivered","cancelled":"Cancelled"};
 export function h(t){ return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-export async function siteContent(env){ try { return JSON.parse(await env.EB.get("content")||"{}"); } catch { return {}; } }
+async function siteContent(env){ try { return JSON.parse(await env.EB.get("content")||"{}"); } catch { return {}; } }
 export async function siteSettings(env){ return (await siteContent(env)).settings || {}; }
 export async function sendMail(env, to, subject, html){
   if (!env.RESEND_API_KEY || !to) return false;
@@ -314,7 +311,7 @@ export async function notifyClient(env, o, kind, text){
 export function num(v){ const n = parseFloat(String(v ?? "").replace(/,/g, "").replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; }
 export function curOf(o){ return o.cur || (String(o.price || o.total || "").match(/[^\d\s.,]+/) || ["$"])[0]; }
 export function fmt(n, c){ const neg = n < 0, a = Math.abs(n), v = (Math.round(a * 100) / 100).toFixed(a % 1 ? 2 : 0); return (neg ? "−" : "") + (c === "$" || c === "€" || c === "£" ? c + v : v + " " + c); }
-export function totalOf(o){ return num(o.price) || (o.items || []).reduce((a, x) => a + num(x.unit) * (num(x.qty) || 1), 0) || num(o.total); }
+function totalOf(o){ return num(o.price) || (o.items || []).reduce((a, x) => a + num(x.unit) * (num(x.qty) || 1), 0) || num(o.total); }
 // what the client pays at each step: everything at once, or a deposit and then the rest
 export function stageOf(o){ if (o.plan === "split") return (o.deposit && o.deposit.paid) ? "final" : "deposit"; return "full"; }
 export function stageAmount(o, stage){ const t = totalOf(o), pct = num(o.depositPct) || 50;
@@ -323,14 +320,14 @@ export function stageAmount(o, stage){ const t = totalOf(o), pct = num(o.deposit
 export const STAGE = { ar:{ full:"كامل المبلغ", deposit:"العربون", final:"الدفعة النهائية" }, en:{ full:"Full amount", deposit:"Deposit", final:"Final payment" } };
 
 // ---- the invoice: a quiet, precise document (white, small type, thin rules) — one design for e-mail, the account page and PDF ----
-export const INV_T = {
+const INV_T = {
   en:{ title:"Invoice", no:"Invoice no.", date:"Date issued", order:"Order", status:"Status", from:"From", to:"Billed to", desc:"Description", qty:"Qty", unit:"Unit price", amount:"Amount",
        sub:"Subtotal", dep:"Deposit paid", paid:"Amount paid", bal:"Balance due", method:"Payment method", paidOn:"Paid on", st:{ full:"Paid", final:"Paid in full", deposit:"Deposit paid" },
        adj:"Adjustment (agreed on the brief)", disc:"Discount", note:{ deposit:"The balance is due before final delivery.", other:"Thank you for working with Eyeblink Studio." }, svc:"Video editing · Motion graphics · Film" },
   ar:{ title:"فاتورة", no:"رقم الفاتورة", date:"تاريخ الإصدار", order:"رقم الطلب", status:"الحالة", from:"من", to:"إلى", desc:"البيان", qty:"الكمية", unit:"سعر الوحدة", amount:"المبلغ",
        sub:"المجموع", dep:"العربون المدفوع", paid:"المبلغ المدفوع", bal:"المتبقي", method:"طريقة الدفع", paidOn:"تاريخ الدفع", st:{ full:"مدفوعة", final:"مدفوعة بالكامل", deposit:"عربون مدفوع" },
        adj:"تعديل وفق المتطلبات المتفق عليها", disc:"خصم", note:{ deposit:"المبلغ المتبقي يُدفع قبل التسليم النهائي.", other:"شكراً لتعاملك مع Eyeblink Studio." }, svc:"مونتاج · موشن غرافيك · أفلام" } };
-export function invoiceHTML(o, inv, opt){
+function invoiceHTML(o, inv, opt){
   opt = opt || {}; const en = o.lang === "en", L = INV_T[en ? "en" : "ar"], dir = en ? "ltr" : "rtl", s = en ? "left" : "right", e = en ? "right" : "left";
   const c = curOf(o), total = totalOf(o);
   let lines = (o.items || []).filter(x => x && x.name).map(x => ({ name: x.name, qty: num(x.qty) || 1, unit: num(x.unit) }));
@@ -446,7 +443,7 @@ export function invoicePage(o, inv, opt){
 
 // ---- client e-mails: the request summary; an invoice for every payment ----
 export function rows(list, rtl){ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:8px 0 4px">${list.filter(r=>r&&r[1]!==""&&r[1]!=null).map(([k,v,strong])=>`<tr><td style="padding:12px 0;border-bottom:1px solid #1B2556;color:#8E9BB8;font-size:13.5px;width:38%;vertical-align:top">${h(k)}</td><td style="padding:12px 0;border-bottom:1px solid #1B2556;color:${strong?"#fff":"#DCE3F0"};font-size:${strong?"17px":"14px"};font-weight:${strong?"bold":"normal"};text-align:${rtl?"right":"left"}">${v}</td></tr>`).join("")}</table>`; }
-export function steps(list){ return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 0">${list.map((s,i)=>`<tr><td style="vertical-align:top;padding:0 0 12px;width:26px"><div style="width:24px;height:24px;line-height:24px;border-radius:12px;background:#2A86E6;color:#FFFFFF;text-align:center;font:bold 12px/24px Arial">${i+1}</div></td><td style="padding:2px 12px 12px;color:#C3CEE2;font-size:14px;line-height:1.7">${h(s)}</td></tr>`).join("")}</table>`; }
+function steps(list){ return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 0">${list.map((s,i)=>`<tr><td style="vertical-align:top;padding:0 0 12px;width:26px"><div style="width:24px;height:24px;line-height:24px;border-radius:12px;background:#2A86E6;color:#FFFFFF;text-align:center;font:bold 12px/24px Arial">${i+1}</div></td><td style="padding:2px 12px 12px;color:#C3CEE2;font-size:14px;line-height:1.7">${h(s)}</td></tr>`).join("")}</table>`; }
 export async function mailReceived(env, o){
   if (!o.email) return;
   const en = o.lang === "en", link = SITE + (en ? "/en" : "") + "/account.html#" + o.code, rtl = !en;
@@ -464,7 +461,7 @@ export async function mailReceived(env, o){
 export async function mailInvoice(env, o, kind){
   const inv = kind === "deposit" ? (o.deposit || {}).invoice : o.invoice;
   if (!o.email || !inv) return;
-  const en = o.lang === "en", link = SITE + (en ? "/en" : "") + "/account.html#" + o.code, s = await siteSettings(env), c = curOf(o);
+  const en = o.lang === "en", link = SITE + (en ? "/en" : "") + "/account.html#" + o.code, c = curOf(o);
   const T = en ? { deposit:"Deposit received ✓", final:"Final payment received ✓", full:"Payment received ✓",
                    depositP:"Your deposit is confirmed and production starts now. The remaining "+fmt(Math.max(0,totalOf(o)-num(inv.amount)),c)+" is due before final delivery. Your invoice is below.",
                    finalP:"Your request is now fully paid. Thank you! Your invoice is below.", fullP:"Your payment is confirmed and production starts now. You can follow every stage from your account. Your invoice is below.", cta:"View my request" }
@@ -566,7 +563,7 @@ export function withCookie(res, c){ if (c) res.headers.append("set-cookie", c); 
 // ---- a client leaves with everything that hangs on them (moved here from work.js, 27 Nov, so a self-deletion can run from any request).
 // The rows go to R2 (backups/purge/…, kept 8 weeks) before anything is deleted; the client's uploads in R2 go too.
 // keepMoney (a client deleting their own account): invoices and paid site orders stay, for the accounts. ----
-export const PURGE = [["deliverables","client_email"],["comments","client_email"],["files","client_email"],["tasks","client_email"],["recurring","client_email"],["invoices","client_email"],
+const PURGE = [["deliverables","client_email"],["comments","client_email"],["files","client_email"],["tasks","client_email"],["recurring","client_email"],["invoices","client_email"],
   ["project_members","email"],["projects","client_email"],["activity","client_email"],["notifications","recipient"],["notify_prefs","email"],["notify_log","recipient"],
   ["scheduled_sends","recipient"],["pending_sends","recipient"],["rule_log","recipient"],["push_subs","email"],["tg_links","email"],["client_tips","email"],
   ["brand_kits","email"],["brand_assets","email"],["report_cfg","email"],["client_reports","email"],["clients","email"]];
@@ -656,8 +653,8 @@ export function accountMail(kind, lang, name, x){
 export const RULES = {
   invSoon: ["auto", 3, "aao"], invDue: ["auto", 2, "aao"], invFollow: ["ask", 10, "aao"], review: ["auto", 3, "aao"], info: ["auto", 2, "aao"],
   orderPay: ["auto", 2, "ao"], report: ["auto", 0, "ao"], teamSoon: ["auto", 1, "ao"], teamLate: ["auto", 1, "ao"], qcWait: ["auto", 1, "ao"], invPersonal: ["auto", 4, "ao"] };
-export const QUIET = { from: 10, to: 19, fri: true };   // Gulf time (UTC+4)
-export const DIGEST = { on: true, time: "09:30", tg: true, email: true, fri: true, skipEmpty: true };   // the studio's morning summary
+const QUIET = { from: 10, to: 19, fri: true };   // Gulf time (UTC+4)
+const DIGEST = { on: true, time: "09:30", tg: true, email: true, fri: true, skipEmpty: true };   // the studio's morning summary
 export async function rulesOf(env){
   let r = {}; try { r = JSON.parse(await env.EB.get("rules") || "{}") || {}; } catch {}
   const q = r.quiet || {}, out = { quiet: { from: Math.min(23, Math.max(0, parseInt(q.from ?? QUIET.from) || 0)), to: Math.min(24, Math.max(1, parseInt(q.to ?? QUIET.to) || 24)), fri: q.fri !== undefined ? !!q.fri : QUIET.fri }, rules: {} };
@@ -671,7 +668,7 @@ export async function rulesOf(env){
 // ---- the client's photo: one small square image, set by the client (account page) or by the studio (client profile); the latest wins ----
 // kept as public KV media under a random name (/api/media/av-…), on the account (user.pic) and on the client row (clients.logo_url)
 const AV_MAX = 400 * 1024;
-export function avatarType(b){ if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+function avatarType(b){ if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
   if (b.length > 3 && b[0] === 0xFF && b[1] === 0xD8) return "image/jpeg"; if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return "image/png"; return ""; }
 export async function setAvatar(env, email, dataUrl){   // dataUrl: "data:image/…;base64,…" or null to remove → { ok, url } | { ok:false, error }
   let bytes = null, type = "";
@@ -701,7 +698,7 @@ const ZMAX = 90 * 1024 * 1024;   // shortcut: the zip is built in memory (an iso
 let CRC = null;
 function crc32(b){ if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
   let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-export function zipStore(files){   // [{ name, data: Uint8Array }] → Uint8Array
+function zipStore(files){   // [{ name, data: Uint8Array }] → Uint8Array
   const enc = new TextEncoder(), local = [], central = []; let off = 0;
   for (const f of files) { const nm = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
     const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);

@@ -1,4 +1,4 @@
-import { sha256, same, isAdmin, json, randHex, limited, SITE, h, telegram, num, fmt, later } from "../_lib/shared.js";
+import { sha256, isAdmin, json, randHex, limited, SITE, telegram, num, fmt, later } from "../_lib/shared.js";
 // Quotes and agreements: documents the studio prepares for one order and shares as a private link — eyeblinkstudio.com/d/<token>
 // (the page itself is drawn by functions/d/[[path]].js; this route stores them and records what the client does with them)
 // GET  /api/docs?key=order:…                                   — admin: every document of that order
