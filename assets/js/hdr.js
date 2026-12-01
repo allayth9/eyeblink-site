@@ -7,16 +7,15 @@
   var BASE=body.getAttribute('data-base')||'', API=BASE+'api/', PAGE=body.getAttribute('data-page'), WS=BASE+'workspace';
   var bar=document.querySelector('.nav .bar'), acct=bar&&bar.querySelector('.acct-link');
   if(!bar||!acct||!/^https?:/.test(location.protocol)) return;
-  var T=AR?{ws:'مساحة العمل',acct:'حسابي',inv:'الفواتير',set:'إعدادات الإشعارات',tasks:'كل المهام',newTask:'مهمة جديدة',out:'تسجيل الخروج',del:'حذف الحساب',client:'عميل متعاقد',customer:'حساب عميل',
-      site:'العودة إلى الموقع الرئيسي',lang:'English',setWs:'الإعدادات',cat:{all:'الكل',tasks:'المهام',requests:'طلبات المعلومات',deliveries:'التسليمات',comments:'التعليقات',projects:'المشاريع',billing:'الفواتير'},nt:'الإشعارات',all:'تعليم الكل كمقروء',none:'لا توجد إشعارات بعد.',seeAll:'كل الإشعارات',err:'تعذّر التحميل.'}
-    :{ws:'Workspace',acct:'My account',inv:'Invoices',set:'Notification settings',tasks:'All tasks',newTask:'New task',out:'Sign out',del:'Delete account',client:'Active client',customer:'Client account',
-      site:'Back to the main site',lang:'العربية',setWs:'Settings',cat:{all:'All',tasks:'Tasks',requests:'Information requests',deliveries:'Deliveries',comments:'Comments',projects:'Projects',billing:'Invoices'},nt:'Notifications',all:'Mark all as read',none:'No notifications yet.',seeAll:'All notifications',err:'Could not load.'};
+  var T=AR?{ws:'مساحة العمل',acct:'حسابي',inv:'الفواتير',newTask:'مهمة جديدة',out:'تسجيل الخروج',del:'حذف الحساب',client:'عميل متعاقد',customer:'حساب عميل',
+      site:'الموقع الرئيسي',lang:'English',setWs:'الإعدادات',cat:{all:'الكل',tasks:'المهام',requests:'طلبات المعلومات',deliveries:'التسليمات',comments:'التعليقات',projects:'المشاريع',billing:'الفواتير'},nt:'الإشعارات',all:'تعليم الكل كمقروء',none:'لا توجد إشعارات بعد.',seeAll:'كل الإشعارات',err:'تعذّر التحميل.'}
+    :{ws:'Workspace',acct:'My account',inv:'Invoices',newTask:'New task',out:'Sign out',del:'Delete account',client:'Active client',customer:'Client account',
+      site:'Main site',lang:'العربية',setWs:'Settings',cat:{all:'All',tasks:'Tasks',requests:'Information requests',deliveries:'Deliveries',comments:'Comments',projects:'Projects',billing:'Invoices'},nt:'Notifications',all:'Mark all as read',none:'No notifications yet.',seeAll:'All notifications',err:'Could not load.'};
   var ICON={globe:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5z"/></svg>',home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20H14.5v-5h-5v5H4z"/></svg>',ws:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="4" width="7" height="7" rx="2"/><rect x="3.5" y="14" width="7" height="6" rx="2"/><rect x="13.5" y="14" width="7" height="6" rx="2"/></svg>',
     bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
     user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.4 4-5 7.2-5s5.9 1.6 7.2 5"/></svg>',
     inv:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3v14l-2-1.2-2 1.2-2-1.2-2 1.2-2-1.2-2 1.2z"/><path d="M9 9h6M9 12.5h6M9 16h3.5"/></svg>',
     set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
-    tasks:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.8 6.5 1.3 1.3 2.2-2.6M3.8 12l1.3 1.3 2.2-2.6M3.8 17.5l1.3 1.3 2.2-2.6"/></svg>',
     plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>',
     out:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7"/><path d="M11 12h9M17 8.5 20.5 12 17 15.5"/></svg>'};
@@ -73,21 +72,70 @@
     document.addEventListener('mouseover',function(e){ if(menu&&e.target.closest&&e.target.closest('.hmenu')) clearTimeout(hov); });
     document.addEventListener('mouseout',function(e){ if(menu&&e.target.closest&&e.target.closest('.hmenu')) out(e); }); }
   function item(href,icon,label,cls){ return '<a role="menuitem" class="'+(cls||'')+'" href="'+href+'">'+ICON[icon]+'<span>'+esc(label)+'</span></a>'; }
+  // 1 Dec · the menu comes out of the picture and goes back into it (Laith chose «A, the drop»: https://claude.ai/artifact/9CQyaea6YV27imMTqa8qZW).
+  // Its glass layer grows from the picture's box on a spring (the bar's drop) and the words follow row by row; a glass drop slides under
+  // the row the pointer or the keys rest on. On a phone it sits on <body>, over a dimmed page and above the bottom bar, and scrolls
+  // inside when it is taller than the room. With «reduce motion» it simply fades.
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches, dim=null;
+  var SPR=(function(z){ var w=6.2/z, wd=w*Math.sqrt(1-z*z), p=[]; for(var i=0;i<=48;i++){ var t=i/48; p.push(+(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w/wd)*Math.sin(wd*t))).toFixed(4)); } p[48]=1;
+    var s='linear('+p.join(',')+')'; try{ document.createElement('i').animate([{opacity:0},{opacity:1}],{duration:1,easing:s}).cancel(); return s; }catch(_){ return 'cubic-bezier(.2,1.25,.35,1)'; } })(.66);   // a browser without linear(): a curve with the same little overshoot
+  // the picture's box, in the menu's own units (the bar shrinks with a scale once the page scrolls)
+  function fromPic(m){ var M=m.getBoundingClientRect(), A=acct.getBoundingClientRect(), k=(m.offsetWidth&&M.width/m.offsetWidth)||1;
+    return 'translate('+((A.left-M.left)/k)+'px,'+((A.top-M.top)/k)+'px) scale('+(A.width/M.width)+','+(A.height/M.height)+')'; }
+  function grow(m,d){ var rows=[].slice.call(m.querySelector('.hm-in').children,1);
+    if(d) d.animate([{opacity:0},{opacity:1}],{duration:still?0:300,fill:'forwards'});
+    if(still){ m.animate([{opacity:0},{opacity:1}],{duration:160}); return; }
+    m.querySelector('.hm-glass').animate([{transform:fromPic(m),borderRadius:'50%',opacity:.55},{transform:'none',borderRadius:'22px',opacity:1}],{duration:620,easing:SPR});
+    rows.forEach(function(r,i){ r.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340,delay:210+i*26,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}); }); }
+  function shrink(m,d){ var end=function(){ m.remove(); if(d) d.remove(); }; m.style.pointerEvents='none';
+    if(d) d.animate([{opacity:1},{opacity:0}],{duration:still?0:260,fill:'forwards'});
+    if(still){ m.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}).onfinish=end; return; }
+    m.querySelector('.hm-in').animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
+    m.querySelector('.hm-glass').animate([{transform:'none',borderRadius:'22px',opacity:1},{transform:fromPic(m),borderRadius:'50%',opacity:0}],{duration:340,delay:50,easing:'cubic-bezier(.55,0,.7,.2)',fill:'forwards'}).onfinish=end; }
+  // the glass drop under the row the pointer or the keys rest on; on «delete account» it turns rose
+  function plate(m){ var hl=m.querySelector('.hm-hl'), inn=m.querySelector('.hm-in');
+    var to=function(r){ m.classList.toggle('del-on',!!(r&&r.classList.contains('hm-del'))); if(!r){ hl.style.opacity='0'; return; }
+      var first=hl.style.opacity!=='1'; if(first) hl.style.transition='opacity .18s';
+      hl.style.transform='translateY('+r.offsetTop+'px)'; hl.style.height=r.offsetHeight+'px'; if(first){ void hl.offsetWidth; hl.style.transition=''; } hl.style.opacity='1'; };
+    inn.addEventListener('pointerover',function(e){ var r=e.target.closest('[role=menuitem]'); if(r) to(r); });
+    inn.addEventListener('pointerleave',function(){ var f=document.activeElement; to(f&&inn.contains(f)?f.closest('[role=menuitem]'):null); });
+    inn.addEventListener('focusin',function(e){ var r=e.target.closest('[role=menuitem]'); if(r) to(r); }); }
+  // the keys inside it: the arrows go round the items, Home and End to the ends, Tab leaves it closed (Escape is handled below)
+  function keys(e,m){ var L=[].filter.call(m.querySelectorAll('[role=menuitem]'),function(x){ return x.offsetParent!==null; }), i=L.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus({preventScroll:true}); }
+    else if(e.key==='Home'||e.key==='End'){ e.preventDefault(); L[e.key==='Home'?0:L.length-1].focus({preventScroll:true}); }
+    else if(e.key==='Tab') closeAll(); }
   function openMenu(byHover){
-    var u=S.u, cl=u.role==='client';
-    menu=document.createElement('div'); menu.className='hmenu'; menu.setAttribute('role','menu');
-    menu.innerHTML='<div class="hm-h"><b>'+esc(u.name)+'</b><small dir="ltr">'+esc(u.email)+'</small><span class="hm-role'+(cl?' on':'')+'">'+(cl?T.client:T.customer)+'</span></div>'+
-      (cl?item(WS,'ws',T.ws,'c-ws')+item(WS+'#w/tasks','tasks',T.tasks,'c-tasks')+item(WS+'#w/invoices','inv',T.inv,'c-inv')+item(WS+'#w/settings','set',PAGE==='workspace'?T.setWs:T.set,'c-set')+'<i class="hm-sep"></i>':'')+(PAGE==='workspace'?item(BASE||'./','home',T.site,'c-site')+(bar.querySelector('.lang')?item(bar.querySelector('.lang').getAttribute('href').split('#')[0],'globe',T.lang,'c-lang'):''):'')+
-      item(BASE+'account','user',T.acct,'c-acct')+'<button type="button" role="menuitem" class="hm-out">'+ICON.out+'<span>'+T.out+'</span></button>'+
-      '<i class="hm-sep"></i><button type="button" role="menuitem" class="hm-del">'+ICON.trash+'<span>'+T.del+'</span></button>';
-    bar.appendChild(menu); acct.setAttribute('aria-expanded','true'); requestAnimationFrame(function(){ menu.classList.add('show'); });
+    var u=S.u, cl=u.role==='client', ws=PAGE==='workspace', lang=bar.querySelector('.lang'), ph=matchMedia('(max-width:860px)').matches;
+    var init=(String(u.name||u.email||'?').trim().charAt(0)||'?').toUpperCase(), pic=u.pic?'<img src="'+esc(u.pic)+'" alt="">':esc(init);
+    menu=document.createElement('div'); menu.className='hmenu'+(ph?' ph':''); menu.setAttribute('role','menu'); menu.setAttribute('aria-label',T.acct);
+    menu.innerHTML='<div class="hm-glass"></div><div class="hm-in"><span class="hm-hl" aria-hidden="true"></span>'+
+      '<div class="hm-h"><span class="hm-av" aria-hidden="true">'+pic+'</span><div><b>'+esc(u.name)+'</b><small><bdi>'+esc(u.email)+'</bdi></small></div></div>'+
+      '<div class="hm-role'+(cl?' on':'')+'"><i></i>'+(cl?T.client:T.customer)+'</div>'+
+      // on the site: a client's way into the workspace; inside the workspace: nothing its own bar already has
+      (cl&&!ws?item(WS,'ws',T.ws,'hm-key')+item(WS+'#w/invoices','inv',T.inv)+item(WS+'#w/settings','set',T.setWs)+'<i class="hm-sep"></i>':'')+
+      (ws?(cl?item(WS+'#w/settings','set',T.setWs):'')+item(BASE||'./','home',T.site)+(lang?item(lang.getAttribute('href').split('#')[0],'globe',T.lang,'c-lang'):'')+'<i class="hm-sep"></i>':'')+
+      item(BASE+'account','user',T.acct)+'<button type="button" role="menuitem" class="hm-out">'+ICON.out+'<span>'+T.out+'</span></button>'+
+      '<i class="hm-sep"></i><button type="button" role="menuitem" class="hm-del">'+ICON.trash+'<span>'+T.del+'</span></button></div>';
+    var im=menu.querySelector('.hm-av img'); if(im) im.onerror=function(){ im.replaceWith(document.createTextNode(init)); };   // a picture that does not load: the first letter
+    // it lives on <body>: inside the glass bar its own glass could only blur the bar (a glass element is a backdrop root for what is in
+    // it), and on a phone the workspace's bottom bar sat above the header's layer
+    if(ph){ dim=document.createElement('div'); dim.className='hm-dim'; body.appendChild(dim); dim.addEventListener('click',closeAll); dim.addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false}); }
+    body.appendChild(menu); var top=Math.round(bar.getBoundingClientRect().bottom+10), A=acct.getBoundingClientRect(), mine=menu;
+    menu.style.top=top+'px'; menu.querySelector('.hm-in').style.maxHeight=(innerHeight-top-16)+'px';
+    if(!ph){ var W=menu.offsetWidth; menu.style.left=Math.round(AR?Math.max(12,A.left-14):Math.min(innerWidth-12-W,A.right+14-W))+'px'; }
+    // the bar moves once the page scrolls: more than a little scroll closes it
+    var y0=scrollY; addEventListener('scroll',function sc(){ if(menu!==mine) return removeEventListener('scroll',sc); if(Math.abs(scrollY-y0)>24){ removeEventListener('scroll',sc); closeAll(); } },{passive:true});
+    acct.setAttribute('aria-expanded','true'); grow(menu,dim); plate(menu);
+    menu.addEventListener('keydown',function(e){ keys(e,mine); });
     menu.querySelector('.hm-del').onclick=function(){ closeAll(); delSheet(); };
     menu.querySelector('.hm-out').onclick=function(){ post('account',{action:'logout'}).then(function(){ try{ sessionStorage.removeItem(KEY); }catch(_){} location.href=(BASE||'./'); }); };
     menu.addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return;
       // the language item works like the bar's switch: same view, and the account's e-mail language follows
       if(a.classList.contains('c-lang')){ a.setAttribute('href',a.getAttribute('href').split('#')[0]+location.hash); try{ navigator.sendBeacon(API+'account',new Blob([JSON.stringify({action:'lang',lang:document.documentElement.lang==='en'?'ar':'en'})],{type:'application/json'})); }catch(_){} return; }
       sameHash(e,a); });
-    var f=!byHover&&menu.querySelector('a,button'); if(f) f.focus({preventScroll:true});   // opened by the mouse: no focus ring on the first item
+    // opened by the mouse: no focus on the first item; by a click or the keys: on it once the rows are there (its glass drop with them)
+    var f=!byHover&&menu.querySelector('[role=menuitem]'); if(f) setTimeout(function(){ if(menu===mine) f.focus({preventScroll:true}); },still?0:240);
   }
   /* ---- deleting one's own account: what goes, what stays, open work, the 14 days, then proof (password, or the e-mail for a Google account) ---- */
   var D=AR?{eye:'ACCOUNT',h:'حذف الحساب',lead:'نأسف لرحيلك. هذا ما سيحدث لبياناتك:',goes:'يُحذف',stays:'يبقى',
@@ -174,7 +222,7 @@
     panel.querySelector('.hp-f').addEventListener('click',function(e){ sameHash(e,this); });
   }
   function closeAll(){
-    if(menu){ var m=menu; menu=null; m.classList.remove('show'); acct.setAttribute('aria-expanded','false'); setTimeout(function(){ m.remove(); },180); }
+    if(menu){ var m=menu, d=dim; menu=null; dim=null; acct.setAttribute('aria-expanded','false'); shrink(m,d); }
     if(panel){ var p=panel; panel=null; p.classList.remove('show'); if(bell) bell.setAttribute('aria-expanded','false'); setTimeout(function(){ p.remove(); },180); }
   }
   document.addEventListener('click',function(e){ if((menu||panel)&&!e.target.closest('.hmenu,.hpanel,.hbell,.acct-link')) closeAll(); });

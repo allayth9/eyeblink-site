@@ -3198,3 +3198,44 @@ button.eb-metal{font-family:inherit}
   .x .xr-hero .xr-per{font-size:21px}
   .xr-nums b{font-size:32px}
 }
+/* ===================== 1 Dec · the account menu (Laith chose «A, the drop»: https://claude.ai/artifact/9CQyaea6YV27imMTqa8qZW) =====================
+   It comes out of the picture and goes back into it: hdr.js scales the glass layer (.hm-glass) from the picture's box on a spring and back.
+   The site's glass with the drop's fine ring of light; one quiet colour (the mist), the horizon only for the way into the workspace; the
+   picture (or the name's first letter on the identity's gradient) in its head; a glass drop under the row the pointer or the keys rest on.
+   It sits on <body> (inside the glass bar its glass could only blur the bar); on a phone over a dimmed page and above the bottom bar, and
+   it scrolls inside when it is taller than the room. */
+.hmenu{position:fixed;z-index:160;inset:auto;width:300px;padding:0;display:block;background:none;box-shadow:none;border-radius:22px;opacity:1;transform:none;pointer-events:auto;transition:none}
+.hm-glass{position:absolute;inset:0;border-radius:22px;transform-origin:0 0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--k-white-rgb),.1),rgba(var(--k-white-rgb),.035)),rgba(var(--k-card-rgb),.62);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.22),0 30px 70px -24px rgba(var(--k-black-rgb),.8),0 2px 10px -4px rgba(var(--k-black-rgb),.45)}
+.hm-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--k-white-rgb),.5),rgba(var(--k-white-rgb),.05) 55%,rgba(var(--k-horizon-rgb),.2));
+  -webkit-mask:linear-gradient(var(--k-black) 0 0) content-box,linear-gradient(var(--k-black) 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.hm-in{position:relative;padding:10px;display:grid;gap:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.hm-in::-webkit-scrollbar{display:none}
+.hmenu .hm-h{display:flex;align-items:center;gap:12px;padding:8px 10px 6px;border:0;margin:0}
+.hm-av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;font:700 19px/1 var(--display);color:var(--k-white);
+  background:linear-gradient(45deg,var(--k-g1) 0%,var(--k-g2) 24%,var(--k-g3) 52%,var(--k-g4) 76%,var(--k-deep) 100%);box-shadow:inset 0 0 0 1px rgba(var(--k-white-rgb),.28)}
+.hm-av img{width:100%;height:100%;object-fit:cover}
+.hmenu .hm-h b{display:block;font:700 15.5px/1.4 var(--display)}
+.hmenu .hm-h small{display:block;font:300 12.5px/1.4 var(--latin);color:var(--dim);text-align:start}
+.hmenu .hm-role{display:flex;align-items:center;gap:8px;margin:0;padding:4px 12px 10px;border-radius:0;background:none;font-size:12.5px;color:var(--mist)}
+.hmenu .hm-role i{width:6px;height:6px;border-radius:50%;background:var(--k-dim)}
+.hmenu .hm-role.on i{background:var(--k-horizon);box-shadow:0 0 8px rgba(var(--k-horizon-rgb),.7)}
+.hmenu .hm-sep{height:1px;margin:6px 10px;background:rgba(var(--k-light-rgb),.08)}
+.hmenu a,.hmenu button{position:relative;z-index:1;border-radius:14px;color:var(--light);transition:color .2s}
+.hmenu a svg,.hmenu button svg{stroke:var(--mist);transition:stroke .2s}
+.hmenu a:hover,.hmenu a:focus-visible,.hmenu button:hover,.hmenu button:focus-visible{background:none;outline:none}
+.hmenu .hm-key svg{stroke:var(--k-horizon)}
+.hmenu .hm-out{color:var(--light)}
+.hmenu .hm-del,.hmenu .hm-del:hover,.hmenu .hm-del:focus-visible{font-size:13px;color:var(--dim);padding-block:8px;background:none}
+.hmenu .hm-del svg{width:16px;height:16px;stroke:var(--dim)}
+.hmenu.del-on .hm-del{color:var(--k-rose)}.hmenu.del-on .hm-del svg{stroke:var(--k-rose)}
+.hm-hl{position:absolute;left:10px;right:10px;top:0;height:42px;border-radius:14px;z-index:0;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(var(--k-light-rgb),.11),rgba(var(--k-light-rgb),.04));box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.18);
+  transition:transform .34s cubic-bezier(.2,1.3,.35,1),height .34s cubic-bezier(.2,1.3,.35,1),opacity .18s}
+.hmenu.del-on .hm-hl{background:rgba(var(--k-rose-rgb),.08);box-shadow:none}
+.hm-dim{position:fixed;inset:0;z-index:159;background:rgba(var(--k-night-rgb),.55);opacity:0}
+.hmenu.ph{inset-inline:max(12px,env(safe-area-inset-left,0px));width:auto}
+@media (prefers-reduced-motion:reduce){ .hm-hl{transition:opacity .18s} }
