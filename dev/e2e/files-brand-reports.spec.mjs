@@ -85,6 +85,13 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
   await expect(page.locator(".inv-modal .x")).toBeFocused();   // the window hands the focus to its ×, then Escape is its own
   await page.keyboard.press("Escape"); await expect(page.locator(".inv-modal")).toHaveCount(0);
 
+  // the account menu (1 Dec): it lives on <body> (inside the glass bar its glass could not blur the page), holds the workspace's own
+  // items (nothing its bar already has), and Escape closes it
+  await page.locator(".nav .bar .acct-link").click();
+  const menu = page.locator("body > .hmenu"); await expect(menu).toBeVisible();
+  await expect(menu.locator("[role=menuitem]:visible")).toHaveText(["الإعدادات", "الموقع الرئيسي", "حسابي", "تسجيل الخروج", "حذف الحساب"]);
+  await page.keyboard.press("Escape"); await expect(page.locator(".hmenu")).toHaveCount(0);
+
   expect(errs, "no page errors").toEqual([]);
   await ctx.close();
 });
