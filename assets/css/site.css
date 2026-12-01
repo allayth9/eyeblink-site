@@ -3253,3 +3253,74 @@ button.eb-metal{font-family:inherit}
 .hp-f:hover{color:var(--light)}
 .hp-f:focus-visible{outline:1px solid var(--horizon);outline-offset:-5px;border-radius:12px;color:var(--light)}
 @media (prefers-reduced-motion:reduce){ .hp-load i{animation:none} }
+/* ===================== 1 Dec · the app, advertised (Laith chose «A, the perfume»: https://claude.ai/artifact/JnCfkuTmUS9uHBUvqnUToQ) =====================
+   The home page's section between the numbers and the contact card: a dark stage where appad.js draws a phone in studio light (WebGL),
+   the words under it in the middle like a perfume's line, and two badges (black glass, a fine metal ring, Apple's and Android's icons)
+   that install.js answers. On a phone the picture sits on top and the words follow. The install sheet (.inst) and the workspace's small
+   bar (.inst-pill) wear the account menu's glass (.hm-glass). */
+.appad-stage{position:relative;height:clamp(660px,60vw,820px);border-radius:28px;overflow:hidden;background:var(--k-night);isolation:isolate;
+  box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.07),0 60px 120px -60px rgba(var(--k-black-rgb),.95)}
+.appad-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 46% at 50% 34%,rgba(var(--k-hour-rgb),.26),transparent 70%)}
+.appad-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
+.appad-stage.gl-on .appad-gl{opacity:1}
+.appad-copy{position:absolute;z-index:2;left:50%;bottom:44px;transform:translateX(-50%);width:min(680px,90%);display:grid;gap:16px;justify-items:center;text-align:center}
+.appad-copy .eyebrow{letter-spacing:.38em}
+.appad-copy h2{margin:0;font-size:clamp(36px,4.4vw,58px);line-height:1.18;text-wrap:balance;
+  background:linear-gradient(180deg,var(--k-white) 30%,var(--k-haze));-webkit-background-clip:text;background-clip:text;color:transparent}
+.appad-copy p{margin:0;color:var(--k-mist);font-size:16px;line-height:1.95;max-width:52ch}
+.appad-badges{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
+.is-app .appad-badges{display:none}
+.appbadge{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 20px 0 22px;border-radius:16px;direction:ltr;
+  --edge:#eef2f8,#7c8696,#fbfcfe 12%,#a9e6ff 18%,#566074 25%,#f1f4f8 33%,#a3adbd 40%,#ffdfe6 46%,#6a7586 52%,#f6f8fb 62%,#98dcff 70%,#525c6e 78%,#eef2f8 88%,#9aa6b8 94%,#eef2f8;
+  background:linear-gradient(180deg,rgba(var(--k-white-rgb),.08),rgba(var(--k-white-rgb),.02)),rgba(var(--k-night-rgb),.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(var(--k-white-rgb),.14),0 18px 40px -18px rgba(var(--k-black-rgb),.9);transition:transform .35s cubic-bezier(.22,.9,.24,1)}
+.appbadge::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from 210deg,var(--edge));opacity:.55;pointer-events:none;transition:opacity .35s;
+  -webkit-mask:linear-gradient(var(--k-black) 0 0) content-box,linear-gradient(var(--k-black) 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.appbadge:hover{transform:translateY(-2px)}.appbadge:hover::before{opacity:1}
+.appbadge:focus-visible{outline:2px solid var(--k-horizon);outline-offset:3px}
+.appbadge svg{width:26px;height:26px;fill:var(--k-light);flex:none}
+.appbadge svg .eye{fill:var(--k-night)}
+.appbadge span{display:grid;text-align:left;line-height:1.15}
+.appbadge small{font:400 11px/1.2 var(--body);color:var(--k-mist);direction:rtl;text-align:left}
+.appbadge b{font:600 19px/1.15 "Manrope",system-ui,sans-serif;letter-spacing:-.01em;color:var(--k-white)}
+@media (max-width:760px){
+  .appad-stage{height:auto;border-radius:24px}
+  .appad-gl{position:relative;height:460px;-webkit-mask-image:linear-gradient(var(--k-black) 78%,transparent);mask-image:linear-gradient(var(--k-black) 78%,transparent)}
+  .appad-stage::before{bottom:auto;height:460px}
+  .appad-copy{position:relative;left:auto;bottom:auto;transform:none;width:auto;padding:0 22px 34px;margin-top:-24px}
+  .appad-copy h2{font-size:38px}
+  .appad-copy p{font-size:15.5px;line-height:1.9}
+}
+/* the install sheet: the guide (iPhone, or Android without the browser's own window) or a QR code for the other phone */
+.inst{position:fixed;z-index:170;inset:auto;width:380px;border-radius:26px}
+.inst.ph{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto}
+.inst .hm-glass,.inst-pill .hm-glass{border-radius:inherit}
+.inst-in{position:relative;padding:18px 18px 16px;display:grid;gap:14px}
+.inst-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.inst-h img{width:44px;height:44px;border-radius:12px}
+.inst-h b{font-size:16px;font-weight:700;line-height:1.45;font-family:var(--display)}
+:lang(en) .inst-h b{font-family:var(--latin);font-weight:500}
+.inst-x{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--k-dim);font-size:18px;align-self:start}
+.inst-x:hover,.inst-x:focus-visible{color:var(--k-light);background:rgba(var(--k-light-rgb),.08)}
+.inst-st{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.inst-st li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;font-size:14px;line-height:1.6;color:var(--k-mist)}
+.inst-st li>span:first-child{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(var(--k-light-rgb),.08);color:var(--k-light)}
+.inst-st svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.inst-st svg circle{fill:currentColor;stroke:none}
+.inst-qr{display:grid;justify-items:center;gap:12px;text-align:center}
+.inst-qr canvas{width:196px;height:196px;border-radius:16px;box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.1)}
+.inst-qr p{margin:0;font-size:14px;line-height:1.7;color:var(--k-mist);max-width:30ch}
+.inst-url{font:500 15px var(--latin);color:var(--k-light);direction:ltr}
+.inst-here{all:unset;cursor:pointer;justify-self:center;font-size:13.5px;color:var(--k-horizon);padding:6px 12px;border-radius:999px}
+.inst-here:hover,.inst-here:focus-visible{background:rgba(var(--k-horizon-rgb),.08)}
+.inst-dim{z-index:169}
+/* the workspace's small bar (C): once, from a client's second day; a corner on a computer, above the bottom bar on a phone */
+.inst-pill{position:fixed;z-index:150;left:28px;bottom:28px;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 10px;border-radius:999px;direction:rtl}
+.inst-pill>:not(.hm-glass){position:relative}
+.inst-pill img{width:34px;height:34px;border-radius:50%}
+.inst-pill span{font-size:14px;color:var(--k-light);white-space:nowrap;padding-inline-end:4px}
+.inst-pill .go{all:unset;position:relative;cursor:pointer;height:36px;padding:0 18px;border-radius:999px;background:var(--k-light);color:var(--k-night);font-size:13.5px;font-weight:500;line-height:36px}
+.inst-pill .x{all:unset;position:relative;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;color:var(--k-dim);font-size:18px;border-radius:50%}
+.inst-pill .go:focus-visible,.inst-pill .x:focus-visible{outline:2px solid var(--k-horizon);outline-offset:2px}
+.inst-pill.ph{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px))}
+.inst-pill.ph span{flex:1}

@@ -1198,7 +1198,8 @@
   function bindChannels(f,PU,TG,X){
     var st=f.querySelector('[data-pst]'), note=f.querySelector('[data-pnote]'), on=f.querySelector('[data-pon]'), off=f.querySelector('[data-poff]'), test=f.querySelector('[data-ptest]');
     var say=function(t){ note.textContent=t; note.hidden=!t; };
-    if(!pushOK()){ say(isIOS()&&!standalone()?X.ios:X.nosup); }
+    if(!pushOK()){ say(isIOS()&&!standalone()?X.ios:X.nosup);
+      if(isIOS()&&!standalone()&&window.EBInstall){ var hw=document.createElement('button'); hw.type='button'; hw.className='btn btn-glass glass x-sm'; hw.setAttribute('data-install','ios'); hw.textContent=AR?'أرني كيف':'Show me how'; note.after(hw); } }
     else mySub().then(function(sub){ var here=!!sub; on.hidden=here; off.hidden=!here; if(here) st.textContent=X.devOn+(PU.devices>1?' · '+X.devN(PU.devices):''); if(Notification.permission==='denied'&&!here) say(X.denied); });
     if(on) on.onclick=function(){ on.disabled=true; say('');
       Notification.requestPermission().then(function(perm){ if(perm!=='granted'){ on.disabled=false; say(X.denied); return; }

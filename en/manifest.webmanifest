@@ -3,7 +3,7 @@
   "name": "Eyeblink Studio — Workspace",
   "short_name": "Eyeblink",
   "start_url": "/en/workspace",
-  "scope": "/en/workspace",
+  "scope": "/en/",
   "display": "standalone",
   "dir": "ltr",
   "lang": "en",
