@@ -3,7 +3,9 @@
    buttons). Pick another page and the pill stretches toward it and settles there (spring physics); then the usual
    blink takes you there. With «reduce motion» it stays still and pages open as before.
    14 Nov: the WebGL water drop was removed (its look read as a bubble, and its shader slowed the first paint);
-   the motion is the same, drawn with one CSS element. */
+   the motion is the same, drawn with one CSS element.
+   1 Dec: the workspace's four places have it too (Laith chose it): the same glass and spring, without the metal that turns (there the
+   metal is «new task»'s alone), following the place the workspace marks: a click, a link inside a page, «back». */
 (function(){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
   var nav=document.querySelector('header.nav');
@@ -13,11 +15,11 @@
   // every metal button gets its rim, on any page and whichever script draws it (the workspace's screens, the menu's «workspace»
   // link, the account windows): they are looked for again whenever something is added to the page
   var METAL='.eb-metal,.ws-page .btn-primary,.nav .bar>.btn.ws-new,.wnav a.wnav-new';
-  function metal(){ [].forEach.call(document.querySelectorAll(METAL),function(b){ rim(b,'b'); }); }
+  function metal(){ [].forEach.call(document.querySelectorAll(METAL),function(b){ rim(b,'b'); }); wsDrop(); }
   new MutationObserver(metal).observe(document.body,{childList:true,subtree:true}); metal();
 
-  function Drop(list,items,host,isOn){
-    var css=document.createElement('span'); css.className='nav-drop'; css.setAttribute('aria-hidden','true'); rim(css);
+  function Drop(list,items,host,isOn,ws){
+    var css=document.createElement('span'); css.className='nav-drop'+(ws?' ws':''); css.setAttribute('aria-hidden','true'); if(!ws) rim(css);
     host.insertBefore(css,host.firstChild);
     host.classList.add('has-drop','drop-css');
 
@@ -81,10 +83,19 @@
     function place(){ if(measure(S.cur<0?0:S.cur,false)){ S.alphaT=S.alpha=S.cur<0?0:1; S.moving=false; S.sats=[]; S.rips=[]; S.sy={s:1,v:0}; draw(); } }
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(place); place();
     addEventListener('resize',function(){ S.ready=false; place(); });
-    if('ResizeObserver' in window){ var lw=-1; new ResizeObserver(function(){ var w=list.offsetWidth; if(w!==lw){ lw=w; S.ready=false; place(); } }).observe(list); }
+    if('ResizeObserver' in window){ var lw=-1; new ResizeObserver(function(){ var w=list.offsetWidth; if(w===lw) return; lw=w;
+      if(S.moving&&S.ready&&S.cur>=0){ measure(S.cur,true); loop(); } else { S.ready=false; place(); } }).observe(list); }   // the current name turns bolder and wider: a drop on its way keeps going
     new IntersectionObserver(function(e){ S.vis=e[0].isIntersecting; if(S.vis) loop(); }).observe(host);
     document.addEventListener('visibilitychange',function(){ S.vis=!document.hidden; if(S.vis) loop(); });
 
+    // the workspace never leaves the page: the drop follows the place its script marks (aria-current), and fades away on a page
+    // that is none of the four (settings, notifications, the new-task window)
+    if(ws){ new MutationObserver(function(){ var i=items.findIndex(function(a){ return a.getAttribute('aria-current')==='page'; }); if(i===S.cur) return;
+        if(reduce){ S.cur=i; place(); return; }
+        if(i<0){ S.cur=-1; S.alphaT=0; loop(); return; }
+        if(S.cur<0){ measure(i,false); S.alphaT=1; } else measure(i,true);
+        S.cur=i; loop(); }).observe(list,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+      return; }
     // the move: the drop travels to the picked page, then the usual blink (site.js) takes you there
     items.forEach(function(a,i){
       a.addEventListener('click',function(ev){
@@ -107,4 +118,10 @@
   var dock=document.querySelector('nav.dock');
   if(dock) Drop(dock,[].slice.call(dock.querySelectorAll(':scope>a')),dock,function(){ return getComputedStyle(dock).display!=='none'; });
   var edge=document.querySelector('.nav .bar.glass'); if(edge) rim(edge);
+  // the workspace's four places (portal.js draws them once it knows the client, inside the top bar on a computer, as the bottom bar on
+  // a phone): one drop for each bar it draws
+  function wsDrop(){ var inn=document.querySelector('.wnav>.wnav-in'); if(!inn||inn._drop) return; inn._drop=1;
+    var bar=inn.parentNode, host=bar.parentNode===document.body?bar:inn;
+    Drop(host,[].slice.call(inn.querySelectorAll(':scope>a[data-s]')),host,function(){ return host.getClientRects().length>0; },true); }
+  wsDrop();
 })();
