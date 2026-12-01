@@ -25,6 +25,10 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
   // ---- a project's files: nothing yet → the one panel open, a sentence, no metal button
   await go("w/p/" + P + "/files", ".xf");
   await expect(page.locator(".xf-addp")).toBeVisible(); await expect(page.locator("[data-addf]")).toHaveCount(0);
+  // the current place (1 Dec): the site's drop sits on «projects», with no metal that turns
+  await expect.poll(() => page.evaluate(() => { const d = document.querySelector(".nav-drop.ws"), a = document.querySelector('.wnav>.wnav-in>a[data-s="projects"]');
+    if (!d || !a || d.querySelector(".rim")) return "missing"; const R = d.getBoundingClientRect(), A = a.getBoundingClientRect();
+    return Math.abs((R.left + R.width / 2) - (A.left + A.width / 2)) < 3 && +getComputedStyle(d).opacity > .9 ? "on projects" : "off"; })).toBe("on projects");
   await expect(page.locator('.xf-chip[aria-checked="true"]')).toHaveText("مواد خام");
   // a link, as a document: without https:// it is refused with a sentence; with it, a row with its host, opening in a new tab
   await page.locator('.xf-chip[data-ac="document"]').click(); await expect(page.locator('.xf-chip[data-ac="document"]')).toHaveAttribute("aria-checked", "true");

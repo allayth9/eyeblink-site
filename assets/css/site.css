@@ -2622,6 +2622,13 @@ body[data-page="workspace"] .nav .bar.one>.brand{margin-inline-end:0}
 .wnav[data-sec]{--ac:var(--k-horizon);--ac2:var(--k-peri)}
 .wnav a.on:not(.wnav-new),.wnav a:not(.wnav-new):hover{background:none;box-shadow:none}
 .wnav a.on:not(.wnav-new)::after{display:none}
+/* 1 Dec · the current place (Laith chose «A, the drop»): the site's drop under it, its glass and its spring (navdrop.js), following the
+   place the page marks. No metal that turns (here the metal is «new task»'s alone): a still ring, a fine line of light from above.
+   The places stay above it; in the phone's bar it takes the item's own corners */
+.wnav-in.has-drop{position:relative}
+.wnav-in.has-drop>a,.wnav.has-drop>.wnav-in>a{z-index:1}
+.nav-drop.ws::after{background:linear-gradient(180deg,rgba(var(--k-white-rgb),.5),rgba(var(--k-white-rgb),.05) 55%,rgba(var(--k-horizon-rgb),.2))}
+.wnav>.nav-drop{border-radius:18px}
 @media (max-width:860px){
   /* what scrolls under the floating dock fades out before it, instead of showing in the sliver under it (only while the dock is there) */
   body[data-page="workspace"][data-wsec]:not([data-wsec="new"])::after{content:"";position:fixed;inset:auto 0 0 0;height:124px;z-index:70;pointer-events:none;
