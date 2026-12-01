@@ -1,106 +1,56 @@
-/* Eyeblink — the app, advertised on the home page (1 Dec, Laith chose «A, the perfume»: https://claude.ai/artifact/JnCfkuTmUS9uHBUvqnUToQ).
-   A phone in studio light, like a perfume bottle: three.js (r128, the same file the sky on the other pages loads), drawn only while the
-   section is on the screen, at thirty frames a second on a phone, and once (still) with «reduce motion». Its screen shows the eye mark
-   (assets/img/mark.svg, exact) and the wordmark; the badges under it are install.js's. If WebGL is not there, a quiet glow stays. */
+/* Eyeblink — the app, advertised on the home page (v2, 1 Dec: Laith chose «المنصة», https://claude.ai/artifact/XUnE5rxRM6DUqBp9joYchD).
+   A photographed phone (Higgsfield) whose screen is drawn here on its glass: a plane the size of the glass set in the photo's
+   perspective (a homography from the glass's four corners, measured on the photo: notes/app-ad-2026-12-01/fit.py), drawn at the size it
+   shows so nothing fine is lost, and added onto the glass (screen) so its own reflection stays over it. The camera pill is masked where
+   this phone carries it (a little off the middle). The shots (the studio with the exact eye mark, your workspace, your task arrived, its
+   stages, approving a version: the real workspace, notes/app-ad-2026-12-01/screens/capture-all.cjs) come in one after another under a
+   glint of light crossing the glass (transform and opacity only). Nothing loads until the section comes near; the shots go round only
+   while it is on the screen; «reduce motion» keeps the first one. */
 (function(){
   var stage=document.querySelector('.appad-stage'); if(!stage) return;
-  var cv=stage.querySelector('.appad-gl'), still=matchMedia('(prefers-reduced-motion: reduce)').matches, fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var started=false;
-  var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting&&!started){ started=true; load(); } },{rootMargin:'700px 0px'}); io.observe(stage);
-  function load(){ if(window.THREE) return go();
-    var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload=go; s.onerror=fail; document.head.appendChild(s); }
-  function fail(){ stage.classList.add('nogl'); }
-  function go(){ var T=window.THREE, R; if(!T) return fail();
-    try{ R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}); }catch(_){ return fail(); }
-    R.setPixelRatio(Math.min(fine?2:1.5,devicePixelRatio||1)); R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
-    var S=new T.Scene(); S.background=new T.Color(0x04061A);
-    S.fog=new T.Fog(0x04061A,10.5,20);   // r128 mixes the fog in after the output encoding: its colour stays as seen; the floor's is made linear below
-    var cam=new T.PerspectiveCamera(26,1,.1,60);
-    // the studio the metal and the glass reflect: a dark room with soft boxes (white above, a pale cyan strip at the left, a pale blue at the right)
-    (function(){ var es=new T.Scene(); es.background=new T.Color(0x010208);
-      var box=function(w,h,x,y,z,c,i){ var m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); es.add(m); };
-      box(7,1.6,0,7,3,0xffffff,5); box(1.1,9,-7,1.5,2.5,0xdff8ff,2.6); box(1.1,9,7,1,-1.5,0xb4c2ff,2.2); box(3,3,4,3,6,0xffffff,1.4); box(2,6,-3,2,-7,0xffffff,.9);
-      var pm=new T.PMREMGenerator(R); S.environment=pm.fromScene(es,.02).texture; pm.dispose(); })();
-    // the phone: an extruded rounded slab with bevelled edges (titanium), its screen (lit by itself), a glass skin, a glint now and then
-    var W=1.46, H=3.0, D=.16, RAD=.27, BV=.035, FLOOR=-1.62;
-    function rr(w,h,r){ var s=new T.Shape(), x=-w/2, y=-h/2; s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-      s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y); return s; }
-    function flatUV(g,w,h){ var p=g.attributes.position, uv=[]; for(var i=0;i<p.count;i++) uv.push(p.getX(i)/w+.5,p.getY(i)/h+.5); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); return g; }
-    function radial(stops,size){ var c=document.createElement('canvas'); c.width=c.height=size||256; var g=c.getContext('2d'), s=c.width/2, gr=g.createRadialGradient(s,s,0,s,s,s); stops.forEach(function(x){ gr.addColorStop(x[0],x[1]); }); g.fillStyle=gr; g.fillRect(0,0,c.width,c.height); return new T.CanvasTexture(c); }
-    var metal=new T.MeshPhysicalMaterial({color:0x6b7486,metalness:1,roughness:.26,clearcoat:.7,clearcoatRoughness:.18,envMapIntensity:1.15,side:T.DoubleSide});
-    var back=new T.MeshPhysicalMaterial({color:0x0d1226,metalness:.4,roughness:.35,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.8,side:T.DoubleSide});
-    var bodyG=new T.ExtrudeGeometry(rr(W-2*BV,H-2*BV,RAD-BV),{depth:D-2*BV,bevelEnabled:true,bevelThickness:BV,bevelSize:BV,bevelSegments:8,curveSegments:40}); bodyG.translate(0,0,-(D-2*BV)/2);
-    var phone=new T.Group(); phone.add(new T.Mesh(bodyG,[back,metal]));
-    var SW=W-.1, SH=H-.1, scrC=document.createElement('canvas'); scrC.width=880; scrC.height=Math.round(880*SH/SW);
-    var scrT=new T.CanvasTexture(scrC); scrT.encoding=T.sRGBEncoding; scrT.anisotropy=8;
-    var screen=new T.Mesh(flatUV(new T.ShapeGeometry(rr(SW,SH,RAD-.05),40),SW,SH),new T.MeshBasicMaterial({map:scrT,toneMapped:false,side:T.DoubleSide})); screen.position.z=D/2+.002; phone.add(screen);
-    var skin=new T.Mesh(new T.ShapeGeometry(rr(W-.03,H-.03,RAD-.015),40),new T.MeshStandardMaterial({color:0,metalness:1,roughness:.05,envMapIntensity:.85,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
-    skin.position.z=D/2+.004; phone.add(skin);
-    var gC=document.createElement('canvas'); gC.width=gC.height=512; (function(g){ var gr=g.createLinearGradient(0,512,512,0); gr.addColorStop(.46,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,255,255,.5)'); gr.addColorStop(.54,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,512,512); })(gC.getContext('2d'));
-    var gT=new T.CanvasTexture(gC);
-    var glint=new T.Mesh(flatUV(new T.ShapeGeometry(rr(SW,SH,RAD-.05),40),SW,SH),new T.MeshBasicMaterial({map:gT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,toneMapped:false})); glint.position.z=D/2+.005; phone.add(glint);
-    [[-W/2-.006,.75,.32],[-W/2-.006,.32,.32],[W/2+.006,.55,.5]].forEach(function(k){ var m=new T.Mesh(new T.BoxGeometry(.03,k[2],.06),metal); m.position.set(k[0],k[1],0); phone.add(m); });
-    S.add(phone);
-    var mirror=phone.clone(); mirror.scale.y=-1; S.add(mirror);   // its reflection in the floor
-    // the floor: the background's own colour (made linear, kept out of the tone mapping), the reflection showing through it near the phone;
-    // drawn first and hiding nothing, so the glows go on over it and no horizon line shows
-    var floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({color:new T.Color(0x04061A).convertSRGBToLinear(),toneMapped:false,transparent:true,depthWrite:false,alphaMap:radial([[0,'#9a9a9a'],[.07,'#c8c8c8'],[.16,'#fff']],512)}));
-    floor.rotation.x=-Math.PI/2; floor.position.y=FLOOR; floor.renderOrder=-1; S.add(floor);
-    var glow=function(stops,w,h){ var m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:radial(stops),transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})); m.renderOrder=1; return m; };
-    var pool=glow([[0,'rgba(70,120,255,.24)'],[.4,'rgba(46,98,255,.06)'],[1,'rgba(0,0,0,0)']],6,6); pool.rotation.x=-Math.PI/2; pool.position.y=FLOOR+.003; S.add(pool);
-    var shadow=new T.Mesh(new T.PlaneGeometry(2.6,1),new T.MeshBasicMaterial({map:radial([[0,'rgba(0,0,0,.7)'],[1,'rgba(0,0,0,0)']]),transparent:true,depthWrite:false})); shadow.rotation.x=-Math.PI/2; shadow.position.y=FLOOR+.006; shadow.renderOrder=1; S.add(shadow);
-    var aura=glow([[0,'rgba(46,98,255,.5)'],[.4,'rgba(28,69,230,.16)'],[1,'rgba(0,0,0,0)']],7,7); aura.position.set(0,FLOOR+3.5,-1.6); S.add(aura);
-    // the beam from above
-    var beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{uC:{value:new T.Color(0xbfe9ff)},uA:{value:.22}},
-      vertexShader:'varying vec3 vN;varying vec3 vV;varying float vY;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vY=uv.y;gl_Position=projectionMatrix*mv;}',
-      fragmentShader:'uniform vec3 uC;uniform float uA;varying vec3 vN;varying vec3 vV;varying float vY;void main(){float f=pow(abs(dot(vN,vV)),2.2);float h=smoothstep(0.,1.,vY)*.85+.15*smoothstep(.0,.25,vY);gl_FragColor=vec4(uC,uA*f*h);}'});
-    var beam=new T.Mesh(new T.ConeGeometry(1.9,7.4,64,1,true),beamM); beam.position.set(0,FLOOR+3.7,0); beam.renderOrder=1; S.add(beam);
-    // the big word behind the phone
-    var wC=document.createElement('canvas'); wC.width=2400; wC.height=520; var wT=new T.CanvasTexture(wC); wT.encoding=T.sRGBEncoding;
-    var word=new T.Mesh(new T.PlaneGeometry(10.5,2.275),new T.MeshBasicMaterial({map:wT,transparent:true,depthWrite:false,opacity:.5})); word.position.set(0,.55,-3.2); S.add(word);
-    // dust in the light
-    var N=still?0:(fine?260:140), pos=new Float32Array(N*3), spd=new Float32Array(N); for(var i=0;i<N;i++){ pos[i*3]=(Math.random()-.5)*6; pos[i*3+1]=FLOOR+Math.random()*6; pos[i*3+2]=(Math.random()-.5)*4; spd[i]=.05+Math.random()*.12; }
-    var dG=new T.BufferGeometry(); dG.setAttribute('position',new T.BufferAttribute(pos,3));
-    S.add(new T.Points(dG,new T.PointsMaterial({size:.035,map:radial([[0,'rgba(255,255,255,1)'],[.4,'rgba(200,235,255,.5)'],[1,'rgba(0,0,0,0)']],64),transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:0xbfe6ff,opacity:.7,toneMapped:false})));
-    // lights: a key from above and two rims (cyan at the left, blue at the right)
-    var key=new T.SpotLight(0xffffff,2.4,30,.42,.9,1.2); key.position.set(0,7,4); S.add(key,key.target);
-    var rimA=new T.DirectionalLight(0x3FE0E8,1.3); rimA.position.set(-5,3,-4); S.add(rimA);
-    var rimB=new T.DirectionalLight(0x2E62FF,1.0); rimB.position.set(5,2,-4); S.add(rimB);
-    S.add(new T.HemisphereLight(0x22346e,0x000000,.35));
-    // the screen: the eye mark glowing on the night, under the edge of the light (as the home page's opening), and the wordmark
-    var X=scrC.getContext('2d'), CW=scrC.width, CH=scrC.height, markImg=new Image();
-    function rrect(x,y,w,h,r){ X.beginPath(); X.moveTo(x+r,y); X.arcTo(x+w,y,x+w,y+h,r); X.arcTo(x+w,y+h,x,y+h,r); X.arcTo(x,y+h,x,y,r); X.arcTo(x,y,x+w,y,r); X.closePath(); }
-    function drawScreen(){ var g=X.createLinearGradient(0,0,0,CH); g.addColorStop(0,'#050822'); g.addColorStop(1,'#0b1648'); X.fillStyle=g; X.fillRect(0,0,CW,CH);
-      var r=X.createRadialGradient(CW/2,CH*.47,10,CW/2,CH*.47,CW*.85); r.addColorStop(0,'rgba(46,98,255,.5)'); r.addColorStop(1,'rgba(4,6,26,0)'); X.fillStyle=r; X.fillRect(0,0,CW,CH);
-      var ar=X.createRadialGradient(CW/2,-CW*1.35,CW*1.3,CW/2,-CW*1.35,CW*1.62); ar.addColorStop(0,'rgba(170,220,255,0)'); ar.addColorStop(.1,'rgba(200,240,255,.85)'); ar.addColorStop(.3,'rgba(63,224,232,.25)'); ar.addColorStop(1,'rgba(4,6,26,0)'); X.fillStyle=ar; X.fillRect(0,0,CW,CH*.45);
-      var mw=CW*.5, mh=mw*320/970; X.save(); X.shadowColor='rgba(63,224,232,.85)'; X.shadowBlur=60; X.drawImage(markImg,(CW-mw)/2,CH*.44-mh/2,mw,mh); X.restore(); X.drawImage(markImg,(CW-mw)/2,CH*.44-mh/2,mw,mh);
-      try{ X.letterSpacing=(CW*.022)+'px'; }catch(_){}
-      var y=CH*.44+mh/2+CW*.16, f=CW*.052; X.textBaseline='alphabetic'; X.direction='ltr'; X.textAlign='left';
-      X.font='600 '+f+'px Manrope'; var a=X.measureText('EYEBLINK').width; X.font='300 '+f+'px Manrope'; var b=X.measureText(' STUDIO').width, x0=(CW-a-b)/2;
-      X.fillStyle='#EEF2F6'; X.font='600 '+f+'px Manrope'; X.fillText('EYEBLINK',x0,y); X.fillStyle='#AEBBD2'; X.font='300 '+f+'px Manrope'; X.fillText(' STUDIO',x0+a,y);
-      try{ X.letterSpacing='0px'; }catch(_){}
-      X.fillStyle='#000'; var iw=CW*.3, ih=CW*.085; rrect((CW-iw)/2,CW*.04,iw,ih,ih/2); X.fill();
-      X.fillStyle='rgba(238,242,246,.55)'; rrect(CW*.36,CH-CW*.045,CW*.28,CW*.012,CW*.006); X.fill(); scrT.needsUpdate=true; }
-    function drawWord(){ var g=wC.getContext('2d'); g.clearRect(0,0,wC.width,wC.height); var gr=g.createLinearGradient(0,0,0,wC.height); gr.addColorStop(0,'rgba(238,242,246,.95)'); gr.addColorStop(1,'rgba(238,242,246,.15)');
-      g.fillStyle=gr; g.textAlign='center'; g.textBaseline='middle'; try{ g.letterSpacing='60px'; }catch(_){} g.font='600 260px Manrope'; g.fillText('EYEBLINK',wC.width/2+30,wC.height/2+20); wT.needsUpdate=true; }
-    var narrow=false;
-    function size(){ var r=cv.getBoundingClientRect(), w=Math.max(1,r.width), h=Math.max(1,r.height); narrow=matchMedia('(max-width:760px)').matches; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
-      word.scale.setScalar(narrow?.62:1); if(still&&ready) draw(0); }
-    var t=0, last=performance.now(), vis=false, skip=false, ready=false;
-    function draw(dt){ t+=still?0:dt;
-      var sway=still?0:Math.sin(t*.35)*.13, bob=still?0:Math.sin(t*.9)*.035, y=.2+bob, yaw=-.32+sway;
-      phone.position.set(0,y,0); phone.rotation.set(0,yaw,0); mirror.position.set(0,2*FLOOR-y,0); mirror.rotation.set(0,yaw,0);
-      key.position.x=Math.sin(t*.4)*2.2;
-      var gp=(t%7)/7; gT.offset.x=-1.1+Math.min(1,gp/.28)*2.4; glint.material.opacity=still?0:(gp<.28?.42:0);
-      if(N){ var a=dG.attributes.position.array; for(var i=0;i<N;i++){ a[i*3+1]+=spd[i]*dt; a[i*3]+=Math.sin(t*.6+i)*.0015; if(a[i*3+1]>FLOOR+6) a[i*3+1]=FLOOR; } dG.attributes.position.needsUpdate=true; }
-      // a little low, looking up at the phone like at a bottle; the words sit under it
-      if(narrow){ cam.position.set(0,.3,12.4); cam.lookAt(0,-.1,0); } else { cam.position.set(0,.15,13.2); cam.lookAt(0,-1.0,0); }
-      R.render(S,cam); }
-    // drawn only while it is on the screen (and the tab is in front); a phone draws every other frame
-    function spin(now){ if(!vis) return; requestAnimationFrame(spin); var dt=Math.min(.05,(now-last)/1000); last=now; if(document.hidden||!ready) return; if(!fine&&(skip=!skip)) return; draw(dt); }
-    new IntersectionObserver(function(e){ var v=e[0].isIntersecting; if(v&&!vis){ vis=true; last=performance.now(); if(still){ if(ready) draw(0); } else requestAnimationFrame(spin); } else if(!v) vis=false; }).observe(stage);
-    addEventListener('resize',size);
-    markImg.onload=function(){ Promise.all([document.fonts.load('600 40px Manrope'),document.fonts.load('300 40px Manrope')]).catch(function(){}).then(function(){ drawScreen(); drawWord(); ready=true; size(); stage.classList.add('gl-on'); if(still||vis) draw(0); }); };
-    fetch('/assets/img/mark.svg').then(function(r){ return r.text(); }).then(function(svg){ markImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg fill="#EEF2F6" ')); }).catch(fail);
-  }
+  var art=stage.querySelector('.appad-art'), scr=art.querySelector('.appad-scr'), dsp=scr.querySelector('.appad-dsp'), pl=scr.querySelector('.appad-pl'), gw=dsp.querySelector('.appad-gw');
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches, narrow=matchMedia('(max-width:860px)');
+  // the glass's corners (top-left, top-right, bottom-right, bottom-left) as fractions of each photo, and where its camera pill sits
+  var GLASS={pc:{w:2688,h:1520,q:[[.185796,.091211],[.306901,.163072],[.372786,.801993],[.261429,.835868]],p:{cx:.559,cy:.0411,w:.276,h:.0359}},
+             ph:{w:1520,h:2688,q:[[.342132,.186879],[.623553,.257303],[.695349,.659885],[.413447,.681086]],p:{cx:.527,cy:.0382,w:.236,h:.0378}}};
+  var HOLD={brand:4000,home:3600,done:3300,track:3600,review:3400};
+  var shots=[].slice.call(dsp.querySelectorAll('.appad-sc')), order=shots.map(function(s){ return s.dataset.k; });
+  var pos=0, tm=[], vis=false, loaded=false, started=false, mark=null;
+  function homog(src,dst){ var A=[],b=[],i,c,r,k;
+    for(i=0;i<4;i++){ var x=src[i][0],y=src[i][1],u=dst[i][0],v=dst[i][1]; A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v); }
+    for(c=0;c<8;c++){ var p=c; for(r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
+      var t=A[c]; A[c]=A[p]; A[p]=t; t=b[c]; b[c]=b[p]; b[p]=t;
+      for(r=0;r<8;r++) if(r!==c){ var f=A[r][c]/A[c][c]; for(k=c;k<8;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    return b.map(function(v,i){ return v/A[i][i]; }); }
+  function dist(a,b){ return Math.hypot(a[0]-b[0],a[1]-b[1]); }
+  function place(){ var s=GLASS[narrow.matches?'ph':'pc'], W=art.clientWidth, H=art.clientHeight; if(!W||!H) return;
+    var sc=Math.max(W/s.w,H/s.h), ox=(W-s.w*sc)*.5, oy=(H-s.h*sc)*(narrow.matches?.42:.5);
+    var Q=s.q.map(function(q){ return [q[0]*s.w*sc+ox,q[1]*s.h*sc+oy]; });
+    // the plane is the glass (about 0.472 as wide as tall), drawn a little larger than it shows
+    var PW=Math.max(200,Math.round(Math.max(dist(Q[0],Q[1]),dist(Q[3],Q[2]),dist(Q[0],Q[3])/2.118,dist(Q[1],Q[2])/2.118)*1.15)), PH=PW*2.118;
+    scr.style.setProperty('--u',(PW/1000)+'px');
+    var h=homog([[0,0],[PW,0],[PW,PH],[0,PH]],Q);
+    scr.style.transform='matrix3d('+[h[0],h[3],0,h[6],h[1],h[4],0,h[7],0,0,1,0,h[2],h[5],0,1].join(',')+')';
+    var pw=s.p.w*PW*1.1, ph=s.p.h*PH*1.3; pl.style.left=(s.p.cx*PW-pw/2)+'px'; pl.style.top=(s.p.cy*PH-ph/2)+'px'; pl.style.width=pw+'px'; pl.style.height=ph+'px'; }
+  function load(){ if(loaded) return; loaded=true;
+    [].forEach.call(stage.querySelectorAll('img[data-src]'),function(i){ i.addEventListener('load',function(){ i.classList.add('in'); }); i.src=i.dataset.src; i.removeAttribute('data-src'); });
+    fetch('/assets/img/mark.svg').then(function(r){ return r.text(); }).then(function(t){ var mk=stage.querySelector('.appad-mk'); mk.innerHTML=t.replace(/<\?xml[^>]*>/,'');
+      mark=mk.querySelector('svg'); if(mark&&!still){ mark.classList.add('shut'); if(started) eyeOpen(); } }).catch(function(){}); }
+  function eyeOpen(){ if(!mark||still) return; mark.classList.remove('open'); mark.classList.add('shut'); void mark.getBoundingClientRect(); mark.classList.remove('shut'); mark.classList.add('open'); }
+  function show(k){ shots.forEach(function(s){ s.classList.toggle('on',s.dataset.k===k); s.classList.remove('nx'); }); }
+  // a glint crosses the glass; the next shot comes in under it
+  function glint(k,then){ var nx=dsp.querySelector('.appad-sc[data-k="'+k+'"]'), D=1750; nx.classList.add('nx');
+    if(k==='brand'&&mark){ mark.classList.remove('open'); mark.classList.add('shut'); }
+    gw.animate([{transform:'translateX(-170%) rotate(24deg)',opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{transform:'translateX(260%) rotate(24deg)',opacity:0}],{duration:D,easing:'cubic-bezier(.45,.05,.55,.95)'});
+    var a=nx.animate([{opacity:0},{opacity:1}],{duration:560,delay:D*.36,easing:'ease-in-out',fill:'backwards'});
+    if(k==='brand') tm.push(setTimeout(eyeOpen,D*.45));
+    a.onfinish=function(){ show(k); if(then) then(); }; }
+  function step(){ tm.push(setTimeout(function(){ if(!vis||document.hidden) return; pos=(pos+1)%order.length; glint(order[pos],step); },HOLD[order[pos]]||3600)); }
+  function stop(){ tm.forEach(clearTimeout); tm=[]; }
+  function run(){ stop(); if(!still) step(); }
+  function start(){ started=true; place(); show(order[pos]); setTimeout(function(){ scr.classList.add('on'); },still?0:250); tm.push(setTimeout(eyeOpen,1100)); run(); }
+  new IntersectionObserver(function(e){ if(e[0].isIntersecting){ load(); } },{rootMargin:'800px 0px'}).observe(stage);
+  new IntersectionObserver(function(e){ vis=e[0].isIntersecting; if(!vis) return stop(); if(!started) start(); else run(); },{threshold:.35}).observe(art);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else if(vis&&started) run(); });
+  if(window.ResizeObserver) new ResizeObserver(place).observe(art); else addEventListener('resize',place);
 })();

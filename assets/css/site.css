@@ -296,22 +296,25 @@ footer .c{font-family:var(--latin);font-size:13px;color:var(--dim);direction:ltr
 /* ---- stats ---- */
 .stats{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px;position:relative}
 .stats::after{content:"";position:absolute;left:18%;right:18%;bottom:-20px;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--k-horizon-rgb),.38),transparent)}   /* the horizon under the row */
-/* the eyelid (27 Nov): no boxes; a thin arc from the logo's lid over each number, drawn slowly while it counts */
-.stat{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-block:6px;position:relative;isolation:isolate}
-.stat{--lw:120px}.stat .lid{width:var(--lw);height:auto;overflow:visible;margin-bottom:2px}
-.stat .lid path:not(.gl){fill:none;stroke-width:1.3;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:140}
-.stat .lid stop{stop-color:var(--k-hour);stop-opacity:.15}.stat .lid stop.m{stop-color:var(--k-horizon);stop-opacity:1}
-.stat.cu .lid path{stroke-dashoffset:140}
-.stat.cu.go .lid path{stroke-dashoffset:0;transition:stroke-dashoffset 3.4s var(--ease)}
-.stat .lid.lo{margin:0}.stat .lid.lo stop{stop-opacity:.08}.stat .lid.lo stop.m{stop-opacity:.4}.stat.cu.go .lid.lo path{transition-delay:.3s}   /* the lower lid: much fainter, opens a beat later */
-/* the lid's glass (27 Nov): a thin crescent inside each lid, bright at the lid line and clear toward the number; it tapers to nothing at the lid's ends, and draws with the line */
-.stat .lid stop.g0{stop-color:var(--k-white);stop-opacity:.2}.stat .lid stop.g1{stop-color:var(--k-horizon);stop-opacity:.08}.stat .lid stop.g2{stop-color:var(--k-horizon);stop-opacity:0}
-.stat .lid.lo stop.g0{stop-color:var(--k-horizon);stop-opacity:0}.stat .lid.lo stop.g1{stop-color:var(--k-horizon);stop-opacity:.07}.stat .lid.lo stop.g2{stop-color:var(--k-white);stop-opacity:.15}
-.stat.cu .lid .gl{clip-path:inset(0 100% 0 0)}.stat.cu.go .lid .gl{clip-path:inset(0 0 0 0);transition:clip-path 3.4s var(--ease)}.stat.cu.go .lid.lo .gl{transition-delay:.3s}
-.stat b{font-family:var(--latin);font-weight:300;font-size:clamp(40px,5vw,64px);line-height:1;letter-spacing:-.01em;direction:ltr;unicode-bidi:isolate;position:relative;display:inline-flex;justify-content:center;color:transparent;background:linear-gradient(180deg,var(--k-white) 10%,var(--mist) 120%);-webkit-background-clip:text;background-clip:text;padding-block:.06em}
-/* the + after the number, on the digits' top line, like an exponent (27 Nov) */
-.stat b i{position:absolute;top:.2em;left:100%;margin-left:.16em;font-style:normal;font-weight:300;font-size:.42em;line-height:1;color:var(--horizon)}   /* shortcut: a value with both a prefix and a suffix would stack them; none has */
+/* the figures (1 Dec, Laith: metal, through the blink's opening, counting; no drawn lids): statchrome.js draws each in chrome into its
+   canvas; the text under it is for readers and for a browser without WebGL. With the count on (.cu), each is seen through an eye that
+   opens on it (clip-path), coming into focus, its horizon flashing; render.js (countUp) opens them together and counts */
+.stat{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;position:relative;min-width:0}
+.stat .sm{--bs:clamp(84px,10.5vw,150px);position:relative;width:100%;height:calc(var(--bs)*1.16)}
+.stat .sm>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stat b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--latin);font-weight:200;font-size:var(--bs);line-height:1;direction:ltr;unicode-bidi:isolate;color:transparent;
+  background:linear-gradient(180deg,var(--k-white) 10%,var(--k-mist) 62%,var(--k-dim) 125%);-webkit-background-clip:text;background-clip:text}
+.stat b i{font-style:normal;font-weight:300;font-size:.34em;align-self:flex-start;margin:.36em 0 0 .05em;color:var(--k-horizon);-webkit-text-fill-color:var(--k-horizon)}
+.stats.chrome .stat b{opacity:0}
+.stats.cu .stat .sm>canvas,.stats.cu .stat .sm>b{clip-path:ellipse(64% 0% at 50% 52%);filter:blur(7px);transform:scale(1.05);transition:clip-path .95s var(--ease),filter 1.2s var(--ease),transform 1.6s var(--ease)}
+.stats.cu .stat.open .sm>canvas,.stats.cu .stat.open .sm>b{clip-path:ellipse(160% 160% at 50% 52%);filter:none;transform:none}
+.stats.snap .stat .sm>canvas,.stats.snap .stat .sm>b,.stats.snap .stat>span{transition:none!important}
+.stat .hz{position:absolute;left:4%;right:4%;top:54%;height:1px;background:linear-gradient(90deg,transparent,var(--k-horizon),transparent);box-shadow:0 0 16px var(--k-horizon);opacity:0;transform:scaleX(.15);pointer-events:none}
+.stats.cu .stat.open .hz{animation:statHz 1.1s var(--ease)}
+@keyframes statHz{0%{opacity:0;transform:scaleX(.15)}22%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.04)}}
 .stat>span{color:var(--mist);font-size:16px}
+.stats.cu .stat>span{opacity:0;transform:translateY(6px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.stats.cu.counted .stat>span{opacity:1;transform:none}   /* «counted», not «done»: div.done is the order window's last step */
 /* ---- service worlds (only inside a service page) ---- */
 .svc-hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(40px,7vw,96px) clamp(24px,4vw,48px)}
 .svc-hero h1{font-size:clamp(38px,5.6vw,74px);margin-block:14px 18px}
@@ -428,8 +431,7 @@ div.done .code{font-family:var(--latin);font-size:28px;letter-spacing:.12em;dire
   .actions .btn{flex:1 1 auto;justify-content:center}
   section.block{padding-block:clamp(44px,12vw,72px)}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .stat{--lw:66px}
-  .stat b{font-size:34px}
+  .stat .sm{--bs:min(58px,14.5vw)}
   .stat>span{font-size:13px}
   .world{max-width:100%}
   .order{padding:20px}
@@ -862,8 +864,8 @@ select{cursor:pointer}
   .hero .lead-sig p::before{content:"";position:absolute;inset-inline-start:0;top:.35em;bottom:.35em;width:1px;background:rgba(var(--k-horizon-rgb),.45);transform-origin:top}
   .hero .lead-sig.open p{animation:sigIn .7s var(--ease) both}.hero .lead-sig.open p::before{animation:sigLine 1s var(--ease) both}
   .hero .lead-sig.open .lead-more{margin-top:12px}}
-@media (prefers-reduced-motion:reduce){ .hero .lead-sig p,.hero .lead-sig p::before{animation:none!important} .stat.cu .lid path{stroke-dashoffset:0} .stat.cu .lid .gl{clip-path:none} }
-/* phones: 40px between the hero's two buttons and the eyelids over the numbers (the section's own inline padding-top is 0) */
+@media (prefers-reduced-motion:reduce){ .hero .lead-sig p,.hero .lead-sig p::before{animation:none!important} }
+/* phones: 40px between the hero's two buttons and the numbers (the section's own inline padding-top is 0) */
 @media (max-width:860px){ section[data-sec="stats"]{padding-top:22px!important} }
 .legal a{color:var(--horizon);text-decoration:underline;text-decoration-color:rgba(var(--k-horizon-rgb),.35);text-underline-offset:3px}.legal a:hover{text-decoration-color:currentColor}
 .legal ul{margin:0 0 10px;padding-inline-start:20px;display:grid;gap:6px;color:var(--mist);line-height:1.8}.legal li::marker{color:var(--horizon)}
@@ -980,10 +982,6 @@ footer .c a{color:inherit}
 .msg.k-receipt .b{box-shadow:inset 0 0 0 1px rgba(74,222,128,.5)}
 /* ===== cursor: the glass arrow (default), the soft pointer, or the system one — admin → التصميم ===== */
 :is(summary,label,[role="button"],.proj,.pkg){cursor:pointer}
-/* ===== stats: count-up lands with a small flash ===== */
-.stat b{font-variant-numeric:tabular-nums}
-.stat b.landed{animation:statLand .9s var(--ease)}
-@keyframes statLand{0%{filter:drop-shadow(0 0 0 rgba(var(--k-horizon-rgb),0))}35%{filter:drop-shadow(0 0 14px rgba(var(--k-horizon-rgb),.55))}100%{filter:drop-shadow(0 0 0 rgba(var(--k-horizon-rgb),0))}}
 /* ===== brand tiles (tools, payments, contact) ===== */
 .bt{width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;font-style:normal;background:rgba(var(--k-white-rgb),.07);box-shadow:inset 0 0 0 1px rgba(var(--k-white-rgb),.1)}
 .bt svg{width:62%;height:62%;display:block}
@@ -3253,22 +3251,45 @@ button.eb-metal{font-family:inherit}
 .hp-f:hover{color:var(--light)}
 .hp-f:focus-visible{outline:1px solid var(--horizon);outline-offset:-5px;border-radius:12px;color:var(--light)}
 @media (prefers-reduced-motion:reduce){ .hp-load i{animation:none} }
-/* ===================== 1 Dec · the app, advertised (Laith chose «A, the perfume»: https://claude.ai/artifact/JnCfkuTmUS9uHBUvqnUToQ) =====================
-   The home page's section between the numbers and the contact card: a dark stage where appad.js draws a phone in studio light (WebGL),
-   the words under it in the middle like a perfume's line, and two badges (black glass, a fine metal ring, Apple's and Android's icons)
-   that install.js answers. On a phone the picture sits on top and the words follow. The install sheet (.inst) and the workspace's small
-   bar (.inst-pill) wear the account menu's glass (.hm-glass). */
-.appad-stage{position:relative;height:clamp(660px,60vw,820px);border-radius:28px;overflow:hidden;background:var(--k-night);isolation:isolate;
-  box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.07),0 60px 120px -60px rgba(var(--k-black-rgb),.95)}
-.appad-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 46% at 50% 34%,rgba(var(--k-hour-rgb),.26),transparent 70%)}
-.appad-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
-.appad-stage.gl-on .appad-gl{opacity:1}
-.appad-copy{position:absolute;z-index:2;left:50%;bottom:44px;transform:translateX(-50%);width:min(680px,90%);display:grid;gap:16px;justify-items:center;text-align:center}
+/* ===================== 1 Dec · the app, advertised (v2: Laith chose «المنصة», https://claude.ai/artifact/XUnE5rxRM6DUqBp9joYchD) =====================
+   The home page's section between the numbers and the contact card: a photographed phone (Higgsfield) on a glossy floor under a beam,
+   whose screen appad.js draws on its glass: a plane the size of the glass (1000 × 2118 units of --u) set in the photo's perspective,
+   added onto it (screen) so the glass's own reflection stays over it. Its shots (the studio, your workspace, your task arrived, its
+   stages, approving a version) come in one after another under a glint of light crossing the glass (transform and opacity only). The
+   words sit at the photo's empty side on a computer and under the phone on a phone; the two badges are install.js's. The install sheet
+   (.inst) and the workspace's small bar (.inst-pill) wear the account menu's glass (.hm-glass). */
+.appad-stage{position:relative;border-radius:28px;overflow:hidden;background:var(--k-night);isolation:isolate;box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.07),0 60px 120px -60px rgba(var(--k-black-rgb),.95)}
+.appad-art{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:2688/1520}
+.appad-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 1s var(--ease)}
+.appad-shot.in{opacity:1}
+.appad-art img.ph{display:none}
+.appad-art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,var(--k-night),transparent 7%,transparent 93%,var(--k-night)),linear-gradient(180deg,var(--k-night),transparent 9%,transparent 88%,var(--k-night))}
+.appad-scr{--u:1px;position:absolute;left:0;top:0;width:calc(var(--u)*1000);height:calc(var(--u)*2118);transform-origin:0 0;mix-blend-mode:screen;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.3s var(--ease)}
+.appad-scr.on{opacity:1}
+.appad-dsp{position:absolute;left:calc(var(--u)*22);top:calc(var(--u)*22);width:calc(var(--u)*956);height:calc(var(--u)*2074);border-radius:calc(var(--u)*134);overflow:hidden;background:var(--k-black)}
+.appad-sc{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,var(--t,var(--k-night)) 0 50%,var(--b,var(--k-night)) 50%)}   /* --t, --b: each shot's own edge colours, into the status bar and the home bar */
+.appad-sc.on{opacity:1;z-index:1}
+.appad-sc.nx{z-index:2}
+.appad-sc img{position:absolute;left:0;top:calc(var(--u)*143.5);width:calc(var(--u)*956);height:calc(var(--u)*1846.5);display:block}
+.appad-brand{background:radial-gradient(ellipse 120% 30% at 50% -7%,rgba(var(--k-light-rgb),.55),rgba(var(--k-horizon-rgb),.15) 46%,rgba(var(--k-night-rgb),0) 74%),
+  radial-gradient(ellipse 88% 44% at 50% 45%,rgba(var(--k-hour-rgb),.5),rgba(var(--k-night-rgb),0) 72%),linear-gradient(180deg,var(--k-night),var(--k-card))}
+.appad-mk{position:absolute;left:50%;top:44%;width:50%;transform:translate(-50%,-50%);color:var(--k-light);filter:drop-shadow(0 0 calc(var(--u)*22) rgba(var(--k-horizon-rgb),.7))}
+.appad-mk svg{display:block;width:100%;height:auto}
+.appad-mk .eb-mark.shut .lid-top>path{transform:translateY(52px)}.appad-mk .eb-mark.shut .lid-bot>path{transform:translateY(-52px)}.appad-mk .eb-mark.shut .pupil{transform:scaleY(.06)}
+.appad-mk .eb-mark.open .lid-top>path{animation:oTop 1.1s var(--ease) backwards}.appad-mk .eb-mark.open .lid-bot>path{animation:oBot 1.1s var(--ease) backwards}.appad-mk .eb-mark.open .pupil{animation:oPup .9s .15s var(--ease) backwards}
+.appad-wm{position:absolute;left:0;right:0;top:calc(44% + var(--u)*182);text-align:center;font:600 calc(var(--u)*48)/1 "Manrope",system-ui,sans-serif;letter-spacing:.24em;color:var(--k-light);direction:ltr;white-space:nowrap}
+.appad-wm span{font-weight:300;color:var(--k-mist)}
+.appad-hm{position:absolute;left:50%;bottom:calc(var(--u)*22);width:33%;height:calc(var(--u)*12);border-radius:calc(var(--u)*9);background:rgba(var(--k-light-rgb),.55);transform:translateX(-50%);z-index:4}
+.appad-gw{position:absolute;top:-60%;left:0;width:60%;height:220%;z-index:3;pointer-events:none;opacity:0;transform:translateX(-170%) rotate(24deg);
+  background:linear-gradient(90deg,transparent,rgba(var(--k-light-rgb),.07) 32%,rgba(var(--k-white-rgb),.42) 48%,rgba(var(--k-white-rgb),.55) 50%,rgba(var(--k-white-rgb),.42) 52%,rgba(var(--k-light-rgb),.07) 68%,transparent)}
+.appad-pl{position:absolute;background:var(--k-black);border-radius:999px;filter:blur(calc(var(--u)*3));z-index:6}
+.appad-copy{position:absolute;z-index:3;top:0;bottom:0;right:7%;width:38%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;text-align:start}
 .appad-copy .eyebrow{letter-spacing:.38em}
-.appad-copy h2{margin:0;font-size:clamp(36px,4.4vw,58px);line-height:1.18;text-wrap:balance;
+.appad-copy h2{margin:0;font-size:clamp(32px,3.4vw,48px);line-height:1.2;text-wrap:balance;
   background:linear-gradient(180deg,var(--k-white) 30%,var(--k-haze));-webkit-background-clip:text;background-clip:text;color:transparent}
-.appad-copy p{margin:0;color:var(--k-mist);font-size:16px;line-height:1.95;max-width:52ch}
-.appad-badges{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
+.appad-copy p{margin:0;color:var(--k-mist);font-size:16px;line-height:1.95;max-width:40ch}
+.appad-badges{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
 .is-app .appad-badges{display:none}
 .appbadge{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 20px 0 22px;border-radius:16px;direction:ltr;
   --edge:#eef2f8,#7c8696,#fbfcfe 12%,#a9e6ff 18%,#566074 25%,#f1f4f8 33%,#a3adbd 40%,#ffdfe6 46%,#6a7586 52%,#f6f8fb 62%,#98dcff 70%,#525c6e 78%,#eef2f8 88%,#9aa6b8 94%,#eef2f8;
@@ -3285,13 +3306,16 @@ button.eb-metal{font-family:inherit}
 .appbadge b{font:600 19px/1.15 "Manrope",system-ui,sans-serif;letter-spacing:-.01em;color:var(--k-white)}
 :lang(ar) .appbadge{direction:rtl;padding:0 22px 0 20px}
 :lang(ar) .appbadge span,:lang(ar) .appbadge small{text-align:right}
-@media (max-width:760px){
-  .appad-stage{height:auto;border-radius:24px}
-  .appad-gl{position:relative;height:460px;-webkit-mask-image:linear-gradient(var(--k-black) 78%,transparent);mask-image:linear-gradient(var(--k-black) 78%,transparent)}
-  .appad-stage::before{bottom:auto;height:460px}
-  .appad-copy{position:relative;left:auto;bottom:auto;transform:none;width:auto;padding:0 22px 34px;margin-top:-24px}
-  .appad-copy h2{font-size:38px}
+@media (max-width:860px){
+  .appad-stage{border-radius:24px}
+  .appad-art{aspect-ratio:3/4}
+  .appad-art img.pc{display:none}.appad-art img.ph{display:block;object-position:50% 42%}
+  .appad-art::after{background:linear-gradient(90deg,var(--k-night),transparent 6%,transparent 94%,var(--k-night)),linear-gradient(180deg,var(--k-night),transparent 7%,transparent 78%,var(--k-night))}
+  .appad-copy{position:relative;inset:auto;width:auto;margin-top:-14%;padding:0 22px 40px;align-items:center;text-align:center}
+  .appad-copy h2{font-size:34px}
   .appad-copy p{font-size:15.5px;line-height:1.9}
+  .appad-badges{justify-content:center}
+}
 }
 /* the install sheet: the guide (iPhone, or Android without the browser's own window) or a QR code for the other phone */
 .inst{position:fixed;z-index:170;inset:auto;width:380px;border-radius:26px}
