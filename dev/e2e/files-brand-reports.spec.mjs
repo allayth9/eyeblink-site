@@ -2,7 +2,8 @@
 // one panel open; a wrong link refused, a right one a row with its host; an uploaded picture a row with its kind, its size and its own
 // picture; the kinds as words; the two-tap delete), the brand library (empty: no logo yet and what is missing; a colour in the card and
 // in its row; a transparent PNG sorted as the clear logo by itself and shown on the card, on light and dark), and the reports (none: one
-// calm panel; one sent: the latest in the panel, with Latin digits, opening in its window and closing with Escape).
+// calm panel; one sent: the latest in the panel, with Latin digits, opening in its window and closing with Escape); then the account
+// menu and the notifications panel (1 Dec).
 import { test, expect } from "@playwright/test";
 import { ADMIN_PASSWORD } from "../playwright.config.mjs";
 
@@ -91,6 +92,18 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
   const menu = page.locator("body > .hmenu"); await expect(menu).toBeVisible();
   await expect(menu.locator("[role=menuitem]:visible")).toHaveText(["الإعدادات", "الموقع الرئيسي", "حسابي", "تسجيل الخروج", "حذف الحساب"]);
   await page.keyboard.press("Escape"); await expect(page.locator(".hmenu")).toHaveCount(0);
+  // «back» closes it and stays on the page (back.js knows an open menu by its «show»)
+  await page.locator(".nav .bar .acct-link").click(); await expect(menu).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!(history.state && history.state.ebov)), { message: "back.js took its step" }).toBe(true);
+  const here = page.url(); await page.evaluate(() => history.back());
+  await expect(page.locator(".hmenu")).toHaveCount(0); expect(page.url()).toBe(here);
+  // the notifications panel (1 Dec), the account menu's way: on <body>, its rows in words (no raw kind such as «periodReport»), and
+  // Escape closes it on the bell
+  const bell = page.locator(".nav .bar .hbell:not(.ws-help)"); await bell.click();
+  const panel = page.locator("body > .hpanel"); await expect(panel.locator(".hp-i").first()).toBeVisible();
+  const words = await panel.locator(".hp-i .t").allTextContents();
+  expect(words.filter(t => /%|^[a-z][A-Za-z]+$/.test(t.trim())), "every row in words: " + words.join(" | ")).toEqual([]);
+  await page.keyboard.press("Escape"); await expect(page.locator(".hpanel")).toHaveCount(0); await expect(bell).toBeFocused();
 
   expect(errs, "no page errors").toEqual([]);
   await ctx.close();
