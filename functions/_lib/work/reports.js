@@ -31,7 +31,7 @@ function reportHTML(R, cl, lang){
   const dt = v => v ? new Date(String(v).length === 10 ? v + "T12:00:00Z" : v).toLocaleDateString(en ? "en-GB" : "ar-u-nu-latn", { day:"numeric", month:"short" }) : "—";
   const quota = R.project.quota ? `${R.created} / ${R.project.quota}` : String(R.created);
   const cells = [[L.created, R.project.quota ? quota : R.created], [L.completed, R.completed.length], [L.versions, R.versions], [L.rounds, R.rounds], [L.ontime, R.on_time === null ? "—" : R.on_time + "%"], [L.open, R.open]];
-  const paid = Object.keys(R.paid).map(c => fmt(R.paid[c], c)).join(" · ");
+  // its invoices by number and state: an amount is only ever inside the invoice itself (1 Dec)
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="max-width:600px;margin:0 auto;background:#fff;border:1px solid ${rule};border-radius:10px;text-align:${s};-webkit-print-color-adjust:exact;print-color-adjust:exact">
 <tr><td style="height:3px;line-height:3px;font-size:0;background:#2E62FF;background-image:linear-gradient(90deg,#3FE0E8,#2E62FF,#8B5CFF);border-radius:10px 10px 0 0">&nbsp;</td></tr>
 <tr><td style="padding:26px 30px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -46,9 +46,8 @@ function reportHTML(R, cl, lang){
 </table>${R.project.quota ? `<div style="${F}font-size:11px;color:${grey};padding:4px 6px 0">${L.quota}: ${R.project.quota}${R.over_quota ? " · " + R.over_quota + " " + L.over : ""}</div>` : ""}</td></tr>
 <tr><td style="padding:20px 30px 0"><div style="${lab};padding-bottom:6px;border-bottom:1px solid ${ink}">${L.list}</div>
  ${R.completed.length ? R.completed.map(t => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${rule}"><tr><td style="padding:9px 0;${F}font-size:12.5px;color:${ink};text-align:${s}"><span style="${nb};color:${grey};font-size:11px">${h(t.ref)}</span> ${h(t.title)}</td><td style="padding:9px 0;${F}font-size:11.5px;color:${t.on_time ? "#127a3a" : "#b42318"};text-align:${e};white-space:nowrap">${dt(t.completed_at)}${t.confirmed_date ? " / " + dt(t.confirmed_date) : ""}</td></tr></table>`).join("") : `<div style="${F}font-size:12px;color:${grey};padding:10px 0">${L.none}</div>`}</td></tr>
-${R.invoices.length || paid ? `<tr><td style="padding:20px 30px 0"><div style="${lab};padding-bottom:6px;border-bottom:1px solid ${ink}">${L.inv}</div>
- ${R.invoices.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${rule}"><tr><td style="padding:8px 0;${F}font-size:12px;color:${ink};text-align:${s}"><span style="${nb}">${h(x.no)}</span> ${h(x.title || "")}</td><td style="padding:8px 0;${F}font-size:12px;color:${ink};text-align:${e};${nb}">${fmt(x.total, x.currency)} · ${S[x.state] || x.state}</td></tr></table>`).join("")}
- ${paid ? `<div style="${F}font-size:12px;color:${ink};padding:8px 0">${L.paid}: <b style="${nb}">${paid}</b></div>` : ""}</td></tr>` : ""}
+${R.invoices.length ? `<tr><td style="padding:20px 30px 0"><div style="${lab};padding-bottom:6px;border-bottom:1px solid ${ink}">${L.inv}</div>
+ ${R.invoices.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid ${rule}"><tr><td style="padding:8px 0;${F}font-size:12px;color:${ink};text-align:${s}"><span style="${nb}">${h(x.no)}</span> ${h(x.title || "")}</td><td style="padding:8px 0;${F}font-size:12px;color:${ink};text-align:${e};white-space:nowrap">${S[x.state] || x.state}</td></tr></table>`).join("")}</td></tr>` : ""}
 <tr><td style="padding:18px 30px 24px;${F}font-size:10.5px;color:${grey};text-align:${s}">${L.foot}</td></tr></table>`;
 }
 // the monthly report inside an e-mail: a dark scoreboard in the invoice ticket's family (one frame, white logo, the numbers first);
