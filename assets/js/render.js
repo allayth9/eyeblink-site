@@ -240,19 +240,31 @@
     if(window.EB&&EB.refresh) EB.refresh();
   }
 
-  // numbers count up from zero the first time they come into view
+  // numbers count up from zero when they come into view, all of them together (1 Dec); when the visitor goes back up and they drop
+  // below the screen they go back to zero, so they count again the next time they come up
   function countUp(box){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
-    [].forEach.call(box.querySelectorAll('b[data-count]'),function(b){
-      var m=/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/.exec(b.dataset.count); if(!m) return;
-      var pre=m[1], num=parseFloat(m[2].replace(',','.')), dec=(m[2].split(/[.,]/)[1]||'').length, suf=m[3];
+    var N=[].map.call(box.querySelectorAll('b[data-count]'),function(b){
+      var m=/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/.exec(b.dataset.count); if(!m) return null;
       // the digits live in .v (the + beside them is styled apart); the stat's eyelid hides until the count starts, then draws with it
-      var vv=b.querySelector('.v'), st=b.closest('.stat'), put=function(x){ if(vv) vv.textContent=x; else b.textContent=pre+x+suf; };
-      put((0).toFixed(dec)); if(!vv) b.style.minWidth=(String(m[2]).length+pre.length+suf.length)*.62+'em'; if(st) st.classList.add('cu');   // with .v the digits set the width, so they stay centred and the + stays beside them
-      var io=new IntersectionObserver(function(es){ if(!es[0].isIntersecting) return; io.disconnect(); if(st) st.classList.add('go');
-        var t0=performance.now(), D=2800+Math.min(num,400)*2;   // slower (27 Nov): about 3 to 3.6 s
-        (function f(now){ var k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,4); put((num*e).toFixed(dec)); if(k<1) requestAnimationFrame(f); else { if(vv) vv.textContent=m[2]; else b.textContent=b.dataset.count; b.classList.add('landed'); } })(t0);
-      },{threshold:.6}); io.observe(b); });
+      var vv=b.querySelector('.v'), st=b.closest('.stat');
+      if(!vv) b.style.minWidth=(m[2].length+m[1].length+m[3].length)*.62+'em'; if(st) st.classList.add('cu');   // with .v the digits set the width, so they stay centred and the + stays beside them
+      return { b:b, st:st, all:m[2], num:parseFloat(m[2].replace(',','.')), dec:(m[2].split(/[.,]/)[1]||'').length, put:function(x){ if(vv) vv.textContent=x; else b.textContent=m[1]+x+m[3]; } };
+    }).filter(Boolean);
+    if(!N.length) return;
+    var on=false, raf=0, D=Math.max.apply(null,N.map(function(n){ return 2800+Math.min(n.num,400)*2; }));   // slower (27 Nov): about 3 to 3.6 s, landing together
+    function zero(){ on=false; cancelAnimationFrame(raf); N.forEach(function(n){ n.put((0).toFixed(n.dec)); n.b.classList.remove('landed'); if(n.st) n.st.classList.remove('go'); }); }
+    function play(){ on=true; N.forEach(function(n){ if(n.st) n.st.classList.add('go'); }); var t0=performance.now();
+      (function f(now){ var k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,4);
+        N.forEach(function(n){ if(k<1) n.put((n.num*e).toFixed(n.dec)); else { n.put(n.all); n.b.classList.add('landed'); } });
+        if(k<1) raf=requestAnimationFrame(f); })(t0); }
+    zero();
+    // on a phone the bar at the bottom covers the screen's last stretch: a number under it is not in view yet
+    var dk=document.querySelector('.dock'), cut=dk&&getComputedStyle(dk).display!=='none'? Math.max(0,Math.round(innerHeight-dk.getBoundingClientRect().top)) : 0;
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){
+      if(!on&&e.intersectionRatio>=.6) play();
+      else if(on&&!e.isIntersecting&&e.boundingClientRect.top>0) zero(); }); },{threshold:[0,.6],rootMargin:'0px 0px -'+cut+'px 0px'});
+    N.forEach(function(n){ io.observe(n.b); });
   }
   /* ---------------- layout + look (admin → التصميم والترتيب) ---------------- */
   var ACCENTS={cyan:['#3FE0E8','#8B5CFF','#E07BE0'],violet:['#A78BFA','#5B7CFF','#E07BE0'],gold:['#F5C66B','#E0833F','#E07BE0'],rose:['#FF7AB6','#8B5CFF','#3FE0E8'],mint:['#5EF0B0','#2E9BFF','#8B5CFF']};

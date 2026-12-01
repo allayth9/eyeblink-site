@@ -223,12 +223,14 @@
     if(gl&&!gone) light(t,sy);
     var np=playing? clamp((t-NAME_AT)/TRAVEL) : 1; if(name&&(np<1||drawn!==1)){ name(np); drawn=np; }
     if(!still){ nameCv.style.opacity=(1-smooth((sy-.15*D)/(.6*D))).toFixed(3);   // the name thins out as it rises under the menu
-      if(!shown&&sy>=.4*D) reveal(); }
+      // the headline comes in on the way down and leaves on the way back up to the light (1 Dec); the gap keeps it from flickering
+      if(!shown&&sy>=.4*D) reveal(); else if(shown&&sy<.25*D) conceal(); }
     if(playing&&!lifted&&t>=LIFT){ lifted=true; if(t<LIFT+1&&!handed&&sy<4) glideTo(D,1250); }
     if(playing){ if(t<SETTLED) raf=requestAnimationFrame(frame); else{ playing=false; HAND.forEach(function(n){ removeEventListener(n,hand,true); }); name=gather(); drawn=-1; kick(); } }
   }
   function kick(){ if(!raf) raf=requestAnimationFrame(frame); }
   function reveal(){ shown=true; hero.classList.add('in'); }
+  function conceal(){ shown=false; hero.classList.remove('in'); }
   if(hero) hero.addEventListener('focusin',function(){ if(!shown) reveal(); });
   addEventListener('scroll',kick,{passive:true});
   addEventListener('resize',function(){ var w=cv.clientWidth, h=cv.clientHeight; if(w===W&&Math.abs(h-H)<2) return; measure(); name=still? null : gather(); drawn=-1; kick(); });

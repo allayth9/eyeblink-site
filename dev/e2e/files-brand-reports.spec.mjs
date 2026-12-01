@@ -53,6 +53,8 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
 
   // ---- the brand library: empty → no logo yet, and what is missing
   await go("w/brand", ".xb-card");
+  // once the page has risen in, nothing holds it: a held animation would stop its glass blurring (1 Dec)
+  await page.waitForTimeout(700); expect(await page.evaluate(() => document.querySelector(".wview > .x").getAnimations().filter(a => a.playState === "finished").length)).toBe(0);
   await expect(page.locator(".xb-nol")).toBeVisible(); await expect(page.locator(".xb-miss")).toContainText("الشعار الشفاف");
   await expect(page.locator(".x-fold[data-fk]")).toHaveCount(4);
   // a colour: in the card and in its own row

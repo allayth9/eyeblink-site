@@ -26,6 +26,21 @@ test("the turning edges and the grain move by transform alone, and do not widen 
   expect(s.page).toBeLessThanOrEqual(s.viewport);
 });
 
+test("an entrance lets go when it ends: nothing finished still holds a glass element's parent", async ({ page }) => {
+  // held by fill «both», an animation keeps its element a backdrop root and the glass inside stops blurring (1 Dec: the menu on the
+  // first visit to the home page, and the workspace's panels)
+  for (const path of ["/", "/pricing"]) {
+    await page.goto(path, { waitUntil: "load" });
+    if (path === "/") expect(await page.evaluate(() => document.documentElement.classList.contains("op-play")), "the first visit plays the opening").toBe(true);
+    await page.waitForTimeout(2600);   // the menu comes in at .5 s for .9 s; a heading rises for 1 s
+    const held = await page.evaluate(() => { const out = new Set();
+      for (const g of document.querySelectorAll(".glass")) for (let e = g.parentElement; e; e = e.parentElement)
+        for (const a of e.getAnimations()) if (a.playState === "finished") out.add((e.className || e.tagName) + " " + a.animationName);
+      return [...out]; });
+    expect(held, path).toEqual([]);
+  }
+});
+
 test("the field of light runs on an inner page and sleeps on the home page until its end", async ({ page }) => {
   // bg.js asks for its frames through one function, «run»: counting those requests shows whether its loop is awake
   await page.addInitScript(() => { const R = window.requestAnimationFrame.bind(window); window.__field = 0;
