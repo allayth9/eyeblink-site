@@ -64,11 +64,12 @@
   /* ---------------- renderers ---------------- */
   var R={
     stats:function(el){ var s=C.stats||[]; el.style.setProperty('--n',Math.min(s.length,4)||1);
-      // the eyelid: an arc from the logo over each number; the + and any unit sit small beside the digits
-      el.innerHTML=s.map(function(x,i){ var v=String(x.value==null?'':x.value), m=/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/.exec(v),
-          n=m? (m[1]?'<i>'+esc(m[1])+'</i>':'')+'<span class="v">'+esc(m[2])+'</span>'+(m[3]?'<i>'+esc(m[3])+'</i>':'') : esc(v);
-        return '<div class="stat rv"><svg class="lid" viewBox="0 0 120 22" aria-hidden="true"><defs><linearGradient id="ebl'+i+'"><stop offset="0"/><stop class="m" offset=".5"/><stop offset="1"/></linearGradient><linearGradient id="ebg'+i+'" x1="0" y1="0" x2="0" y2="1"><stop class="g0" offset="0"/><stop class="g1" offset=".45"/><stop class="g2" offset="1"/></linearGradient></defs><path class="gl" d="M4 19Q60 -5 116 19Q60 28 4 19Z" fill="url(#ebg'+i+')"/><path pathLength="140" d="M4 19 Q60 -5 116 19" stroke="url(#ebl'+i+')"/></svg><b data-count="'+esc(v)+'">'+n+'</b><svg class="lid lo" viewBox="0 0 120 14" aria-hidden="true"><defs><linearGradient id="eblo'+i+'"><stop offset="0"/><stop class="m" offset=".5"/><stop offset="1"/></linearGradient><linearGradient id="ebgo'+i+'" x1="0" y1="0" x2="0" y2="1"><stop class="g0" offset="0"/><stop class="g1" offset=".55"/><stop class="g2" offset="1"/></linearGradient></defs><path class="gl" d="M4 3Q60 21 116 3Q60 -8 4 3Z" fill="url(#ebgo'+i+')"/><path pathLength="140" d="M4 3 Q60 21 116 3" stroke="url(#eblo'+i+')"/></svg><span>'+esc(String(L(x.label)||'').trim())+'</span></div>'}).join(''); el.hidden=!s.length;   // trimmed: a stray space would pull the centred label off the number
-      if((C.layout||{}).countUp!==false) countUp(el); },
+      // the figures (1 Dec, Laith: metal, through the blink's opening, counting; no drawn lids): statchrome.js draws each one in chrome
+      // into its canvas; the text under it is what readers and a browser without WebGL get; the + and any unit sit small after the digits
+      el.innerHTML=s.map(function(x){ var v=String(x.value==null?'':x.value), m=/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/.exec(v),
+          n=m? '<span class="v">'+esc(m[2])+'</span>'+(m[1]+m[3]?'<i>'+esc(m[1]+m[3])+'</i>':'') : esc(v);
+        return '<div class="stat"><div class="sm"><canvas aria-hidden="true"></canvas><b data-count="'+esc(v)+'">'+n+'</b><i class="hz" aria-hidden="true"></i></div><span>'+esc(String(L(x.label)||'').trim())+'</span></div>'}).join(''); el.hidden=!s.length;   // trimmed: a stray space would pull the centred label off the number
+      countUp(el,(C.layout||{}).countUp!==false); },
     'services-cards':function(el){ var mode=el.dataset.mode||'teaser';
       el.innerHTML=(C.services||[]).map(function(s){
         return '<a class="card glass rv" href="service-'+esc(s.id)+'"><div class="icon glass">'+(ICON[s.id]||ICON.editing)+'</div><span class="k">'+esc(s.label)+'</span><h3>'+esc(L(s.name))+'</h3><p>'+esc(L(mode==='full'?s.body:s.short))+'</p>'+
@@ -240,31 +241,49 @@
     if(window.EB&&EB.refresh) EB.refresh();
   }
 
-  // numbers count up from zero when they come into view, all of them together (1 Dec); when the visitor goes back up and they drop
-  // below the screen they go back to zero, so they count again the next time they come up
-  function countUp(box){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
-    var N=[].map.call(box.querySelectorAll('b[data-count]'),function(b){
-      var m=/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/.exec(b.dataset.count); if(!m) return null;
-      // the digits live in .v (the + beside them is styled apart); the stat's eyelid hides until the count starts, then draws with it
-      var vv=b.querySelector('.v'), st=b.closest('.stat');
-      if(!vv) b.style.minWidth=(m[2].length+m[1].length+m[3].length)*.62+'em'; if(st) st.classList.add('cu');   // with .v the digits set the width, so they stay centred and the + stays beside them
-      return { b:b, st:st, all:m[2], num:parseFloat(m[2].replace(',','.')), dec:(m[2].split(/[.,]/)[1]||'').length, put:function(x){ if(vv) vv.textContent=x; else b.textContent=m[1]+x+m[3]; } };
+  // the numbers (1 Dec): all together, each seen through an eye that opens on it (its horizon flashing) while it counts from zero, in
+  // chrome (statchrome.js) where WebGL is there; then a soft glint crosses the row now and then, while it is on the screen. When the
+  // visitor goes back up and they drop below the screen they close at once (nothing is seen closing) and go back to zero, so they open
+  // and count again the next time they come up. Without the count (the panel's switch, or «reduce motion») they simply stand there.
+  function countUp(box,animate){
+    var N=[].map.call(box.querySelectorAll('.stat'),function(st){
+      var b=st.querySelector('b[data-count]'), m=b&&/^(\D*)(\d+(?:[.,]\d+)?)(.*)$/.exec(b.dataset.count); if(!m) return null;
+      var vv=b.querySelector('.v');
+      return { st:st, sm:st.querySelector('.sm'), cv:st.querySelector('canvas'), all:m[2], plus:m[1]+m[3], num:parseFloat(m[2].replace(',','.')), dec:(m[2].split(/[.,]/)[1]||'').length, v:m[2],
+        put:function(x){ this.v=x; if(vv) vv.textContent=x; } };
     }).filter(Boolean);
     if(!N.length) return;
-    var on=false, raf=0, D=Math.max.apply(null,N.map(function(n){ return 2800+Math.min(n.num,400)*2; }));   // slower (27 Nov): about 3 to 3.6 s, landing together
-    function zero(){ on=false; cancelAnimationFrame(raf); N.forEach(function(n){ n.put((0).toFixed(n.dec)); n.b.classList.remove('landed'); if(n.st) n.st.classList.remove('go'); }); }
-    function play(){ on=true; N.forEach(function(n){ if(n.st) n.st.classList.add('go'); }); var t0=performance.now();
-      (function f(now){ var k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,4);
-        N.forEach(function(n){ if(k<1) n.put((n.num*e).toFixed(n.dec)); else { n.put(n.all); n.b.classList.add('landed'); } });
-        if(k<1) raf=requestAnimationFrame(f); })(t0); }
+    if(box._cuStop) box._cuStop();
+    var chrome=!!window.EBChrome&&N.every(function(n){ return (n.ch=window.EBChrome(n.cv)); }), ready=false, sw=2, si=0, raf=0, tm=[], on=false, vis=false, resting=false;
+    var EN=document.documentElement.lang==='en', still=!animate||matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window);
+    box.classList.toggle('chrome',chrome); box.classList.toggle('cu',!still);
+    function size(){ if(chrome) N.forEach(function(n){ n.ch.size(n.sm.clientHeight/1.16); }); }
+    function draw(){ if(!chrome||!ready) return; var rr=box.getBoundingClientRect();
+      N.forEach(function(n){ var b=n.sm.getBoundingClientRect(); n.ch.draw(n.v,n.plus,sw,si,[b.left-rr.left,b.width,rr.width]); }); }
+    function land(){ N.forEach(function(n){ n.put(n.all); n.st.classList.add('open'); }); box.classList.add('counted'); draw(); }
+    function zero(){ on=false; resting=false; cancelAnimationFrame(raf); tm.forEach(clearTimeout); tm=[]; si=0;
+      box.classList.add('snap'); box.classList.remove('counted'); N.forEach(function(n){ n.st.classList.remove('open'); n.put((0).toFixed(n.dec)); }); void box.offsetWidth; box.classList.remove('snap'); draw(); }
+    // the glint: across the row in the reading order
+    function glint(){ resting=false; if(!chrome||!vis||!on) return; var s0=performance.now(); cancelAnimationFrame(raf);
+      (function f(now){ var q=(now-s0)/1900; if(q>=1){ si=0; draw(); resting=true; tm.push(setTimeout(glint,6500)); return; }
+        var e=q*q*(3-2*q); sw=EN? -.12+1.24*e : 1.12-1.24*e; si=Math.sin(Math.PI*q); draw(); raf=requestAnimationFrame(f); })(s0); }
+    function play(){ on=true; var t0=performance.now()+60, D=2600;
+      N.forEach(function(n,i){ tm.push(setTimeout(function(){ n.st.classList.add('open'); },120+i*170)); });
+      cancelAnimationFrame(raf);
+      (function f(now){ var k=Math.max(0,Math.min(1,(now-t0)/D)), e=1-Math.pow(1-k,3);
+        N.forEach(function(n){ n.put(k<1?(n.num*e).toFixed(n.dec):n.all); }); draw();
+        if(k<1) raf=requestAnimationFrame(f); else { box.classList.add('counted'); tm.push(setTimeout(glint,350)); } })(performance.now()); }
+    (document.fonts&&document.fonts.load? document.fonts.load('200 80px Oswald') : Promise.resolve()).catch(function(){}).then(function(){ ready=true; size(); if(still) land(); else draw(); });
+    var ro=window.ResizeObserver? new ResizeObserver(function(){ size(); draw(); }) : null, io=null; if(ro) ro.observe(box);
+    box._cuStop=function(){ if(ro) ro.disconnect(); if(io) io.disconnect(); cancelAnimationFrame(raf); tm.forEach(clearTimeout); tm=[]; };
+    if(still) return land();
     zero();
     // on a phone the bar at the bottom covers the screen's last stretch: a number under it is not in view yet
     var dk=document.querySelector('.dock'), cut=dk&&getComputedStyle(dk).display!=='none'? Math.max(0,Math.round(innerHeight-dk.getBoundingClientRect().top)) : 0;
-    var io=new IntersectionObserver(function(es){ es.forEach(function(e){
+    io=new IntersectionObserver(function(es){ var e=es[0]; vis=e.isIntersecting;
       if(!on&&e.intersectionRatio>=.6) play();
-      else if(on&&!e.isIntersecting&&e.boundingClientRect.top>0) zero(); }); },{threshold:[0,.6],rootMargin:'0px 0px -'+cut+'px 0px'});
-    N.forEach(function(n){ io.observe(n.b); });
+      else if(on&&!e.isIntersecting&&e.boundingClientRect.top>0) zero();
+      else if(on&&vis&&resting){ tm.forEach(clearTimeout); tm=[]; glint(); } },{threshold:[0,.6],rootMargin:'0px 0px -'+cut+'px 0px'}).observe(box);
   }
   /* ---------------- layout + look (admin → التصميم والترتيب) ---------------- */
   var ACCENTS={cyan:['#3FE0E8','#8B5CFF','#E07BE0'],violet:['#A78BFA','#5B7CFF','#E07BE0'],gold:['#F5C66B','#E0833F','#E07BE0'],rose:['#FF7AB6','#8B5CFF','#3FE0E8'],mint:['#5EF0B0','#2E9BFF','#8B5CFF']};
