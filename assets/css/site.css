@@ -3283,6 +3283,8 @@ button.eb-metal{font-family:inherit}
 .appbadge span{display:grid;text-align:left;line-height:1.15}
 .appbadge small{font:400 11px/1.2 var(--body);color:var(--k-mist);direction:rtl;text-align:left}
 .appbadge b{font:600 19px/1.15 "Manrope",system-ui,sans-serif;letter-spacing:-.01em;color:var(--k-white)}
+:lang(ar) .appbadge{direction:rtl;padding:0 22px 0 20px}
+:lang(ar) .appbadge span,:lang(ar) .appbadge small{text-align:right}
 @media (max-width:760px){
   .appad-stage{height:auto;border-radius:24px}
   .appad-gl{position:relative;height:460px;-webkit-mask-image:linear-gradient(var(--k-black) 78%,transparent);mask-image:linear-gradient(var(--k-black) 78%,transparent)}
