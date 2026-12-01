@@ -36,8 +36,9 @@
   ];
   function top(){ for(var i=0;i<OV.length;i++){ var el=OV[i][0](); if(el) return [el,OV[i][1]]; } return null; }
   var pushed=null, skip=0, tick=0, leaving=0;
-  // a link to another page, tapped from inside a menu: its closing must not step back over the navigation
-  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href]'); if(!a||a.target==='_blank') return;
+  // a link to another page, tapped from inside a menu: its closing must not step back over the navigation (a link that opens a menu,
+  // such as the account picture, goes nowhere)
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href]'); if(!a||a.target==='_blank'||a.hasAttribute('aria-haspopup')) return;
     try{ var u=new URL(a.href,location.href); if(u.origin!==location.origin||u.pathname!==location.pathname||u.search!==location.search) leaving=Date.now(); }catch(_){} },true);
   addEventListener('pagehide',function(){ leaving=Date.now(); });
   function check(){ tick=0; var t=top();

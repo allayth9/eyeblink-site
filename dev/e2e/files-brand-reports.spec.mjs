@@ -93,8 +93,10 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
   await expect(menu.locator("[role=menuitem]:visible")).toHaveText(["الإعدادات", "الموقع الرئيسي", "حسابي", "تسجيل الخروج", "حذف الحساب"]);
   await page.keyboard.press("Escape"); await expect(page.locator(".hmenu")).toHaveCount(0);
   // «back» closes it and stays on the page (back.js knows an open menu by its «show»)
+  // (its step for this opening: a step left from an earlier one would let «back» run before it)
+  const s0 = await page.evaluate(() => history.state && history.state.ebov);
   await page.locator(".nav .bar .acct-link").click(); await expect(menu).toBeVisible();
-  await expect.poll(() => page.evaluate(() => !!(history.state && history.state.ebov)), { message: "back.js took its step" }).toBe(true);
+  await expect.poll(() => page.evaluate(s0 => !!(history.state && history.state.ebov) && history.state.ebov !== s0, s0), { message: "back.js took its step" }).toBe(true);
   const here = page.url(); await page.evaluate(() => history.back());
   await expect(page.locator(".hmenu")).toHaveCount(0); expect(page.url()).toBe(here);
   // the notifications panel (1 Dec), the account menu's way: on <body>, its rows in words (no raw kind such as «periodReport»), and
