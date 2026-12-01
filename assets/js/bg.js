@@ -94,17 +94,33 @@
   var mat2=mat.clone(); mat2.uniforms=THREE.UniformsUtils.clone(uniforms); mat2.uniforms.uMouse.value=uniforms.uMouse.value;
   var pts2=new THREE.Points(geo,mat2); scene.add(pts2); pts2.visible=false;
   var endAnchor=document.querySelector('[data-field-end]');
+  // the field's shaders are built, and its points sent to the GPU, the first time it is drawn. On the home page (no field at the top)
+  // that was the moment the field by the footer came up: a frame of 80-170 ms on a computer (2 Dec). So it is drawn once ahead,
+  // unseen (its light at 0, a speck), in a still moment after the opening (no scroll for half a second), or at once when the end
+  // comes within a screen and a half. That frame still waits for the GPU's first build of the shader (~30-50 ms): a moment when
+  // nothing moves is the one to spend it in
+  var warm=false;
+  function warmup(){ if(warm) return; warm=true; var u=mat2.uniforms.uAlpha, a=u.value, v=pts2.visible, sc=pts2.scale.x, fc=pts2.frustumCulled;
+    pts2.visible=true; u.value=0; pts2.scale.setScalar(1e-4); pts2.frustumCulled=false; renderer.render(scene,camera);
+    pts2.visible=v; u.value=a; pts2.scale.setScalar(sc); pts2.frustumCulled=fc; }
 
   // where the sphere lives on this page
   var anchor=document.querySelector('[data-field-anchor]');
   var mode=document.body.getAttribute('data-field')||'side';
   if(mode==='none') pts.visible=false;   // the home page has its own sphere now (the opening); only the field by the footer stays
+  if(!pts.visible&&endAnchor){ var idle=window.requestIdleCallback||function(f){ return setTimeout(f,1); }, scrolled=0;
+    addEventListener('scroll',function(){ scrolled=performance.now(); },{passive:true});
+    setTimeout(function calm(){ if(warm) return; if(performance.now()-scrolled<500) return setTimeout(calm,500); idle(warmup,{timeout:1000}); },6000);
+    if('IntersectionObserver' in window) new IntersectionObserver(function(e){ if(e[0].isIntersecting) idle(warmup,{timeout:200}); },{rootMargin:'0px 0px 150% 0px'}).observe(endAnchor); }
   var W=0,H=0,halfH=Math.tan(THREE.MathUtils.degToRad(35/2))*camera.position.z;
-  function size(){
-    W=innerWidth; H=innerHeight; renderer.setSize(W,H,false);
-    camera.aspect=W/H; camera.updateProjectionMatrix(); uniforms.uAspect.value=W/H;
+  // the canvas is 100lvh tall (site.css): a phone's browser bars coming and going at the page's end change the window's height but
+  // not the canvas's, so the field is not re-made then (2 Dec: on a phone that blanked it for a moment and caught the scroll)
+  function size(force){
+    var w=innerWidth, h=canvas.clientHeight||innerHeight; if(!force&&w===W&&h===H) return;
+    W=w; H=h; renderer.setSize(W,H,false);
+    camera.aspect=W/H; camera.updateProjectionMatrix(); uniforms.uAspect.value=mat2.uniforms.uAspect.value=W/H;
   }
-  size(); addEventListener('resize',size);
+  size(true); addEventListener('resize',function(){ size(); });
   function screenToWorld(x,y){ return {x:((x/W)*2-1)*halfH*(W/H), y:-((y/H)*2-1)*halfH}; }
 
   var mouse={x:9,y:9,tx:9,ty:9}, rot={x:0,y:0,tx:0,ty:0}, press=0, tpress=0, last=0;
@@ -169,13 +185,14 @@
       var er=RE||endAnchor.getBoundingClientRect(), vis=er.top<H && er.bottom>0;
       pts2.visible=vis;
       if(vis){
-        // the second field sits on the opposite side of the first, and fades while they would meet (short pages)
+        // the second field sits on the opposite side of the first, and fades while they would meet (short pages); only while the first
+        // is drawn: on the home page there is none, and that fade dimmed the field to half at the very end on a phone (2 Dec)
         var ex=W<760? W*0.5 : W-p.sx, ey=er.top+er.height*0.56;
         var w3=screenToWorld(ex, ey), gap=Math.hypot((ex-p.sx)/W, (ey-p.sy)/H);
         pts2.position.set(w3.x,w3.y,0); pts2.scale.setScalar(halfH*(W<760?0.62:0.86));
         pts2.rotation.y=-t*0.05-rot.y; pts2.rotation.x=-0.35+rot.x*0.6;
         var u2=mat2.uniforms; u2.uTime.value=(reduce?8:t)+40; u2.uMouse.value.set(mouse.x,mouse.y); u2.uPress.value=reduce?0:press;
-        u2.uAlpha.value=Math.min(1,Math.max(0,(H-er.top)/(H*0.6)))*Math.min(1,Math.max(0,(gap-0.28)/0.32));
+        u2.uAlpha.value=Math.min(1,Math.max(0,(H-er.top)/(H*0.6)))*(pts.visible?Math.min(1,Math.max(0,(gap-0.28)/0.32)):1);
       }
     }
     // nothing of the field on screen (the home page until its end: the sphere there is the opening's own): one empty frame, then the loop
@@ -188,7 +205,7 @@
   // after the first 90 drawn frames: too slow for this device → a lighter density, once (the points keep their size)
   var pf=0, p0=0, pl=0, paced=false;
   function pace(now){ if(paced||reduce) return; if(!p0||now-pl>500){ p0=pl=now; pf=0; return; } pl=now; if(++pf<90) return; paced=true;   // a pause (hidden tab, open window) restarts the count
-    var avg=(now-p0)/pf; if(avg>(MINF?52:30)&&DPR>1){ DPR=Math.max(1,DPR*0.7); renderer.setPixelRatio(DPR); size(); uniforms.uSize.value=mat2.uniforms.uSize.value=2.7*DPR; } }
+    var avg=(now-p0)/pf; if(avg>(MINF?52:30)&&DPR>1){ DPR=Math.max(1,DPR*0.7); renderer.setPixelRatio(DPR); size(true); uniforms.uSize.value=mat2.uniforms.uSize.value=2.7*DPR; } }
   pend=1; requestAnimationFrame(function(n){ run(n); canvas.classList.add('on'); });
   if(reduce){ addEventListener('scroll',function(){ ask(0); },{passive:true}); addEventListener('resize',function(){ ask(0); }); }
   // the field by the footer can come into view without a scroll (the page above it changes height): wake for that too

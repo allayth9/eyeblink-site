@@ -10,10 +10,10 @@
   var HERE=IOS?'ios':AND?'android':'desk', still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function standalone(){ return (matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }
   if(standalone()) root.classList.add('is-app');
-  var T=AR?{ios:'أضف تطبيق آيبلينك إلى شاشتك',iosS:['اضغط زر المشاركة في المتصفح، أو ⋯ ثم «مشاركة»','اختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»، وستجده بين تطبيقاتك'],
-      and:'ثبّت تطبيق آيبلينك',andS:['افتح قائمة المتصفح ⋮','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','اضغط «تثبيت»، وستجده بين تطبيقاتك'],
+  var T=AR?{ios:'أضف تطبيق Eyeblink إلى شاشتك',iosS:['اضغط زر المشاركة في المتصفح، أو ⋯ ثم «مشاركة»','اختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»، وستجده بين تطبيقاتك'],
+      and:'ثبّت تطبيق Eyeblink',andS:['افتح قائمة المتصفح ⋮','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','اضغط «تثبيت»، وستجده بين تطبيقاتك'],
       qr:'افتحه على هاتفك',qrS:{ios:'وجّه كاميرا الآيفون إلى الرمز، ثم اضغط «ثبّته على iPhone»',android:'وجّه كاميرا هاتفك إلى الرمز، ثم اضغط «ثبّته على Android»',desk:'وجّه كاميرا هاتفك إلى الرمز، ثم اضغط «ثبّته»'},
-      here:'أو ثبّته على هذا الجهاز',done:'التطبيق مثبّت، وأنت داخله الآن',x:'إغلاق',app:'تطبيق آيبلينك',go:'تثبيت'}
+      here:'أو ثبّته على هذا الجهاز',done:'التطبيق مثبّت، وأنت داخله الآن',x:'إغلاق',app:'تطبيق Eyeblink',go:'تثبيت'}
     :{ios:'Add the Eyeblink app to your Home Screen',iosS:['Tap Share in the browser, or ⋯ then Share','Choose “Add to Home Screen”','Tap “Add”, and find it with your apps'],
       and:'Install the Eyeblink app',andS:['Open the browser menu ⋮','Choose “Install app” or “Add to Home screen”','Tap “Install”, and find it with your apps'],
       qr:'Open it on your phone',qrS:{ios:'Point your iPhone camera at the code, then tap “Install on iPhone”',android:'Point your phone camera at the code, then tap “Install on Android”',desk:'Point your phone camera at the code, then tap “Install”'},
