@@ -294,6 +294,9 @@
         el.dataset.off= s.show===false? '1':'';
         if(s.show===false) el.hidden=true;
         anchor.parentNode.insertBefore(el, anchor.nextSibling); anchor=el; });
+      // a section the saved order does not know yet (the app, 1 Dec) keeps its place after the one it names
+      [].forEach.call(main.querySelectorAll('[data-sec][data-after]'),function(el){ var a=main.querySelector('[data-sec="'+el.dataset.after+'"]');
+        if(a&&!Ly.home.some(function(s){ return s.id===el.dataset.sec; })) a.parentNode.insertBefore(el,a.nextSibling); });
     }
   }
 

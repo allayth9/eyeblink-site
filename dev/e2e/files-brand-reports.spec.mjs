@@ -106,6 +106,11 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
   const words = await panel.locator(".hp-i .t").allTextContents();
   expect(words.filter(t => /%|^[a-z][A-Za-z]+$/.test(t.trim())), "every row in words: " + words.join(" | ")).toEqual([]);
   await page.keyboard.press("Escape"); await expect(page.locator(".hpanel")).toHaveCount(0); await expect(bell).toBeFocused();
+  // the app (1 Dec): on a client's second day the workspace offers it once with a small glass bar; × sends it away for good
+  await page.evaluate(() => { localStorage.removeItem("eb-app-x"); localStorage.setItem("eb-app-d", JSON.stringify({ last: "2000-01-01", n: 1 })); });
+  await page.reload(); await expect(page.locator("body > .inst-pill")).toBeVisible({ timeout: 8000 });
+  await page.locator(".inst-pill .x").click(); await expect(page.locator(".inst-pill")).toHaveCount(0);
+  await page.reload(); await page.waitForTimeout(3500); await expect(page.locator(".inst-pill")).toHaveCount(0);
 
   expect(errs, "no page errors").toEqual([]);
   await ctx.close();

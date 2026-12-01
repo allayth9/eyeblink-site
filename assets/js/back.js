@@ -31,7 +31,7 @@
     [function(){ var m=document.querySelectorAll('.acct-modal.show'); return m[m.length-1]; }, click('.x')],
     [function(){ return document.querySelector('.sup:not([hidden])'); }, click('.sup-x')],
     [function(){ return document.querySelector('.wsheet-ov.show'); }, click('.wsheet-x')],
-    [function(){ return document.querySelector('.hmenu.show,.hpanel.show,.wnav-x.open'); }, esc],
+    [function(){ return document.querySelector('.inst.show,.hmenu.show,.hpanel.show,.wnav-x.open'); }, esc],
     [function(){ return document.querySelector('header.nav.open'); }, click('#menuBtn')]
   ];
   function top(){ for(var i=0;i<OV.length;i++){ var el=OV[i][0](); if(el) return [el,OV[i][1]]; } return null; }
