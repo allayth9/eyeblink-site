@@ -61,6 +61,7 @@ a{color:inherit;text-decoration:none}
   radial-gradient(120% 90% at 92% -18%,rgba(var(--k-hour-rgb),.26) 0%,rgba(var(--k-hour-rgb),.17) 16%,rgba(var(--k-hour-rgb),.09) 34%,rgba(var(--k-hour-rgb),.04) 52%,rgba(var(--k-hour-rgb),.014) 70%,transparent 88%),   /* top light: softer, fading out over a long distance (27 Nov) */
   radial-gradient(120% 80% at 50% 120%,var(--deep) 0%,var(--night) 62%)}
 #field{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:0;transition:opacity 1.6s var(--ease)}
+@supports (height:100lvh){ #field{bottom:auto;height:100lvh} }   /* the large viewport: a phone's bars do not resize it (bg.js) */
 #field.on{opacity:var(--field-op,1)}
 /* the grain is a still picture a little larger than the screen, and its jitter moves the picture (a transform: the graphics card does it).
    Moving the pattern inside it instead made the browser paint the whole screen again at every jump. The pattern starts where it did. */
