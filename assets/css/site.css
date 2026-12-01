@@ -3267,7 +3267,7 @@ button.eb-metal{font-family:inherit}
   background:linear-gradient(90deg,var(--k-night),transparent 7%,transparent 93%,var(--k-night)),linear-gradient(180deg,var(--k-night),transparent 9%,transparent 88%,var(--k-night))}
 .appad-scr{--u:1px;position:absolute;left:0;top:0;width:calc(var(--u)*1000);height:calc(var(--u)*2118);transform-origin:0 0;mix-blend-mode:screen;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.3s var(--ease)}
 .appad-scr.on{opacity:1}
-.appad-dsp{position:absolute;left:calc(var(--u)*22);top:calc(var(--u)*22);width:calc(var(--u)*956);height:calc(var(--u)*2074);border-radius:calc(var(--u)*134);overflow:hidden;background:var(--k-black)}
+.appad-dsp{position:absolute;left:calc(var(--u)*22);top:calc(var(--u)*22);width:calc(var(--u)*956);height:calc(var(--u)*2074);overflow:hidden;-webkit-mask:url(../img/app/glass-pc.svg?v=1) 0 0/100% 100% no-repeat;mask:url(../img/app/glass-pc.svg?v=1) 0 0/100% 100% no-repeat;background:var(--k-black)}
 .appad-sc{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,var(--t,var(--k-night)) 0 50%,var(--b,var(--k-night)) 50%)}   /* --t, --b: each shot's own edge colours, into the status bar and the home bar */
 .appad-sc.on{opacity:1;z-index:1}
 .appad-sc.nx{z-index:2}
@@ -3284,6 +3284,13 @@ button.eb-metal{font-family:inherit}
 .appad-gw{position:absolute;top:-60%;left:0;width:60%;height:220%;z-index:3;pointer-events:none;opacity:0;transform:translateX(-170%) rotate(24deg);
   background:linear-gradient(90deg,transparent,rgba(var(--k-light-rgb),.07) 32%,rgba(var(--k-white-rgb),.42) 48%,rgba(var(--k-white-rgb),.55) 50%,rgba(var(--k-white-rgb),.42) 52%,rgba(var(--k-light-rgb),.07) 68%,transparent)}
 .appad-pl{position:absolute;background:var(--k-black);border-radius:999px;filter:blur(calc(var(--u)*3));z-index:6}
+/* the drizzle: fine light falling through the beam on either side of the phone (appad.js gives each drop its lane, its pace and its
+   fall: a Web Animation of transform and opacity), paused while the section is off the screen, none with «reduce motion» */
+.appad-rain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.6s var(--ease)}
+.appad-rain.run{opacity:1}
+.appad-rain i{position:absolute;top:0;left:0;border-radius:2px;opacity:0;background:linear-gradient(180deg,rgba(var(--k-light-rgb),0),rgba(var(--k-light-rgb),.95))}
+.appad-rain i.m{border-radius:50%;background:radial-gradient(circle,rgba(var(--k-light-rgb),.95),rgba(var(--k-light-rgb),0) 70%)}
+@media (prefers-reduced-motion:reduce){ .appad-rain{display:none} }
 .appad-copy{position:absolute;z-index:3;top:0;bottom:0;right:7%;width:38%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;text-align:start}
 .appad-copy .eyebrow{letter-spacing:.38em}
 .appad-copy h2{margin:0;font-size:clamp(32px,3.4vw,48px);line-height:1.2;text-wrap:balance;
@@ -3310,17 +3317,20 @@ button.eb-metal{font-family:inherit}
   .appad-stage{border-radius:24px}
   .appad-art{aspect-ratio:3/4}
   .appad-art img.pc{display:none}.appad-art img.ph{display:block;object-position:50% 42%}
+  .appad-dsp{-webkit-mask-image:url(../img/app/glass-ph.svg?v=1);mask-image:url(../img/app/glass-ph.svg?v=1)}   /* the phone photo's own glass */
   .appad-art::after{background:linear-gradient(90deg,var(--k-night),transparent 6%,transparent 94%,var(--k-night)),linear-gradient(180deg,var(--k-night),transparent 7%,transparent 78%,var(--k-night))}
   .appad-copy{position:relative;inset:auto;width:auto;margin-top:-14%;padding:0 22px 40px;align-items:center;text-align:center}
   .appad-copy h2{font-size:34px}
   .appad-copy p{font-size:15.5px;line-height:1.9}
   .appad-badges{justify-content:center}
 }
-}
 /* the install sheet: the guide (iPhone, or Android without the browser's own window) or a QR code for the other phone */
 .inst{position:fixed;z-index:170;inset:auto;width:380px;border-radius:26px}
 .inst.ph{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto}
 .inst .hm-glass,.inst-pill .hm-glass{border-radius:inherit}
+.inst-gl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}   /* the glint that crosses the glass once as it settles (install.js) */
+.inst-gl i{position:absolute;top:-40%;left:0;width:42%;height:180%;opacity:0;transform:translateX(-140%) rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(var(--k-light-rgb),.04) 30%,rgba(var(--k-white-rgb),.13) 47%,rgba(var(--k-white-rgb),.2) 50%,rgba(var(--k-white-rgb),.13) 53%,rgba(var(--k-light-rgb),.04) 70%,transparent)}
 .inst-in{position:relative;padding:18px 18px 16px;display:grid;gap:14px}
 .inst-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .inst-h img{width:44px;height:44px;border-radius:12px}

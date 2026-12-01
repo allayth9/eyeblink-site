@@ -28,11 +28,19 @@
   addEventListener('appinstalled',function(){ bip=null; root.classList.remove('can-install'); try{ localStorage.setItem('eb-app-x','1'); }catch(_){} hidePill(); });
   function native(){ var p=bip; bip=null; root.classList.remove('can-install'); p.prompt(); return p.userChoice.catch(function(){}); }
 
-  /* ---- the sheet: the site's glass, growing out of what was tapped (the account menu's drop), a bottom sheet on a phone ---- */
+  /* ---- the sheet: the site's glass. On a phone it rises from the bottom over a dimmed page. On a computer its glass grows out of the
+     badge itself: it starts as the badge's own shape and opens into the sheet (its edges and corner move, nothing is scaled, so the
+     corners stay round all the way), and goes back into it on closing. The glass never fades in: glass at any opacity under 1 shows the
+     page behind it sharp (measured: frost-probe.cjs), so only the words fade. As it settles, a glint of light crosses the glass once, the
+     app advert's way, in the reading direction. ---- */
   var sheet=null, dim=null, last=null;
-  var SPR=(function(z){ var w=6.2/z, wd=w*Math.sqrt(1-z*z), p=[]; for(var i=0;i<=48;i++){ var t=i/48; p.push(+(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w/wd)*Math.sin(wd*t))).toFixed(4)); } p[48]=1;
-    var s='linear('+p.join(',')+')'; try{ document.createElement('i').animate([{opacity:0},{opacity:1}],{duration:1,easing:s}).cancel(); return s; }catch(_){ return 'cubic-bezier(.2,1.25,.35,1)'; } })(.66);
-  function fromBox(m,A){ var M=m.getBoundingClientRect(); return 'translate('+(A.left-M.left)+'px,'+(A.top-M.top)+'px) scale('+(A.width/M.width)+','+(A.height/M.height)+')'; }
+  function spring(z){ var w=6.2/z, wd=w*Math.sqrt(1-z*z), p=[]; for(var i=0;i<=48;i++){ var t=i/48; p.push(+(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w/wd)*Math.sin(wd*t))).toFixed(4)); } p[48]=1;
+    var s='linear('+p.join(',')+')'; try{ document.createElement('i').animate([{opacity:0},{opacity:1}],{duration:1,easing:s}).cancel(); return s; }catch(_){ return z>.75?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.2,1.25,.35,1)'; } }
+  var SPR=spring(.66), RISE=spring(.86), POP=spring(.8), OUT='cubic-bezier(.16,1,.3,1)', IN='cubic-bezier(.4,0,.85,.35)';
+  function onto(m,el){ var M=m.getBoundingClientRect(), A=el.getBoundingClientRect(), r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,A.height/2);
+    return {top:(A.top-M.top)+'px',right:(M.right-A.right)+'px',bottom:(M.bottom-A.bottom)+'px',left:(A.left-M.left)+'px',borderRadius:r+'px'}; }   // el's box, in the sheet's glass
+  function seen(el){ var A=el&&el.isConnected&&el.getBoundingClientRect(); return !!A&&A.width>0&&A.bottom>0&&A.top<innerHeight; }
+  function below(m){ return 'translateY(calc(100% + '+(parseFloat(getComputedStyle(m).bottom)+8)+'px))'; }   // just under the screen's bottom edge
   function steps(L,icons){ return '<ol class="inst-st">'+L.map(function(s,i){ return '<li><span>'+icons[i]+'</span><span>'+s+'</span></li>'; }).join('')+'</ol>'; }
   function open(kind,target,from){ close(true); last=from||document.activeElement;
     var ph=matchMedia('(max-width:860px)').matches, icon=BASE+(IOS?'assets/img/apple-touch-icon.png':'assets/img/icon-192.png'), h, inner;
@@ -41,26 +49,38 @@
     else if(kind==='done'){ h=T.done; inner=''; }
     else { h=T.qr; inner='<div class="inst-qr"><canvas width="196" height="196" aria-hidden="true"></canvas><p>'+T.qrS[target||'desk']+'</p></div>'+(bip?'<button type="button" class="inst-here">'+T.here+'</button>':''); }
     sheet=document.createElement('div'); sheet.className='inst'+(ph?' ph':''); sheet.setAttribute('role','dialog'); sheet.setAttribute('aria-modal',ph?'true':'false'); sheet.setAttribute('aria-label',h);
-    sheet.innerHTML='<div class="hm-glass"></div><div class="inst-in"><div class="inst-h"><img src="'+icon+'" alt=""><b>'+h+'</b><button type="button" class="inst-x" aria-label="'+T.x+'">×</button></div>'+inner+'</div>';
+    sheet.innerHTML='<div class="hm-glass"></div><i class="inst-gl" aria-hidden="true"><i></i></i><div class="inst-in"><div class="inst-h"><img src="'+icon+'" alt=""><b>'+h+'</b><button type="button" class="inst-x" aria-label="'+T.x+'">×</button></div>'+inner+'</div>';
     if(ph){ dim=document.createElement('div'); dim.className='hm-dim inst-dim'; body.appendChild(dim); dim.addEventListener('click',function(){ close(); }); }
     body.appendChild(sheet); sheet.classList.add('show');   // «show»: the phone's back button closes it (back.js)
-    if(!ph&&from){ var A=from.getBoundingClientRect(), W=sheet.offsetWidth, H=sheet.offsetHeight, x=Math.min(innerWidth-16-W,Math.max(16,A.left+A.width/2-W/2)), y=A.top-H-14;
-      if(y<16) y=Math.min(innerHeight-16-H,A.bottom+14); sheet.style.left=x+'px'; sheet.style.top=y+'px'; }
+    if(!ph&&from){ var A=from.getBoundingClientRect(), W=sheet.offsetWidth, H=sheet.offsetHeight, cx=A.left+A.width/2, x=Math.min(innerWidth-16-W,Math.max(16,cx-W/2)), y=A.top-H-14, up=y>=16;
+      if(!up) y=Math.min(innerHeight-16-H,A.bottom+14); sheet.style.left=x+'px'; sheet.style.top=y+'px'; }
     if(kind==='qr') qr(sheet.querySelector('canvas'),'https://eyeblinkstudio.com/'+(AR?'':'en/')+'#app');
     var here=sheet.querySelector('.inst-here'); if(here) here.onclick=function(){ close(); native(); };
     sheet.querySelector('.inst-x').onclick=function(){ close(); };
-    var g=sheet.querySelector('.hm-glass'), rows=[].slice.call(sheet.querySelector('.inst-in').children);
-    if(dim) dim.animate([{opacity:0},{opacity:1}],{duration:still?0:300,fill:'forwards'});
-    if(still) sheet.animate([{opacity:0},{opacity:1}],{duration:160});
-    else { var src=from&&from.getBoundingClientRect(); if(src&&src.width) g.animate([{transform:fromBox(sheet,src),borderRadius:'999px',opacity:.55},{transform:'none',borderRadius:'26px',opacity:1}],{duration:620,easing:SPR});
-      else g.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
-      rows.forEach(function(r,i){ r.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340,delay:200+i*40,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}); }); }
+    var g=sheet.querySelector('.hm-glass'), inn=sheet.querySelector('.inst-in'), band=sheet.querySelector('.inst-gl i');
+    if(dim) dim.animate([{opacity:0},{opacity:1}],{duration:still?0:380,easing:'ease-out',fill:'forwards'});
+    if(still) inn.animate([{opacity:0},{opacity:1}],{duration:160});
+    else { var grow=!ph&&seen(from);
+      if(ph) sheet.animate([{transform:below(sheet)},{transform:'none'}],{duration:640,easing:RISE});
+      else if(grow) g.animate([onto(sheet,from),{top:'0px',right:'0px',bottom:'0px',left:'0px',borderRadius:'26px'}],{duration:620,easing:POP});
+      [].forEach.call(inn.children,function(r,i){ r.animate([{opacity:0,transform:'translateY('+(ph?16:8)+'px)'},{opacity:1,transform:'none'}],{duration:480,delay:(ph?150:grow?220:60)+i*45,easing:OUT,fill:'backwards'}); });
+      var a=AR?330:-140, z=AR?-140:330;
+      band.animate([{opacity:0,transform:'translateX('+a+'%) rotate(20deg)'},{opacity:1,offset:.25},{opacity:1,offset:.7},{opacity:0,transform:'translateX('+z+'%) rotate(20deg)'}],{duration:1150,delay:ph?380:grow?360:200,easing:'cubic-bezier(.45,.05,.3,1)'}); }
     setTimeout(function(){ if(sheet) sheet.querySelector('.inst-x').focus({preventScroll:true}); },still?0:260);
   }
   function close(quick){ if(!sheet) return; var m=sheet, d=dim, from=last; sheet=null; dim=null; m.classList.remove('show'); m.style.pointerEvents='none';
     var end=function(){ m.remove(); if(d) d.remove(); };
-    if(quick||still){ end(); } else { if(d) d.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});
-      m.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px) scale(.98)'}],{duration:220,easing:'cubic-bezier(.55,0,.7,.2)',fill:'forwards'}).onfinish=end; }
+    if(quick||still){ end(); }
+    else { if(d){ d.getAnimations().forEach(function(x){ x.cancel(); }); d.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}); }
+      var a, g=m.querySelector('.hm-glass');
+      if(m.classList.contains('ph')){ var now=getComputedStyle(m).transform;   // from wherever it is, even mid-opening
+        m.getAnimations().forEach(function(x){ x.cancel(); }); a=m.animate([{transform:now==='none'?'none':now},{transform:below(m)}],{duration:320,easing:IN,fill:'forwards'}); }
+      else { var c=getComputedStyle(g), at={top:c.top,right:c.right,bottom:c.bottom,left:c.left,borderRadius:c.borderTopLeftRadius,opacity:1},
+          to=seen(from)?onto(m,from):{top:'18px',right:'18px',bottom:'18px',left:'18px',borderRadius:'22px'};
+        to.opacity=0; g.getAnimations().forEach(function(x){ x.cancel(); });
+        a=g.animate([at,{opacity:1,offset:.55},to],{duration:360,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});   // back into the badge, and gone into it
+        [].forEach.call(m.children,function(e){ if(e!==g) e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'}); }); }
+      a.onfinish=end; }
     if(!quick&&from&&from.isConnected) try{ from.focus({preventScroll:true}); }catch(_){} }
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&sheet) close(); });
   document.addEventListener('click',function(e){ if(sheet&&!sheet.classList.contains('ph')&&!e.target.closest('.inst,[data-install],.inst-pill')) close(); });
