@@ -182,6 +182,21 @@
           {p:'poster', t:'media', l:'صورة الغلاف', accept:'image/*'},
           {row:[{p:'full.type', t:'select', l:'الفيديو الكامل', opts:function(){return [['vimeo','Vimeo'],['youtube','YouTube'],['mp4','ملف على تخزيننا (الأسرع)'],['none','المعاينة فقط']]}},{p:'full.id', t:'text', l:'رابط الفيديو على Vimeo أو YouTube (الصق الرابط كاملاً)', ltr:1}]},
           {p:'full.src', t:'media', l:'الفيلم الكامل على تخزيننا (إذا اخترت «ملف على تخزيننا»)', accept:'video/mp4', vault:1, hint:'يعمل فوراً بمشغّل الموقع دون Vimeo. صدّره MP4 (H.264) مع «Fast Start / Optimize for web». الحجم المناسب: 1080p، 20–80MB.'} ]}} ]},
+    {id:'digital', title:'Eyeblink Digital', secs:[
+      {h:'دراسة الحالة', hint:'صفحة «منصة Eyeblink»: eyeblinkstudio.com/work/eyeblink-platform. الصور ثابتة في الصفحة، وكل كلمة فيها من هنا.', fields:[
+        {p:'digital.case.onWork', t:'check', l:'بطاقتها أول الأعمال في صفحة الأعمال'},
+        {p:'digital.case.eyebrow', t:'text', l:'السطر الصغير فوق العنوان', ltr:1},
+        {p:'digital.case.h1', t:'bi', l:'العنوان'},
+        {p:'digital.case.lead', t:'bita', l:'الفقرة تحت العنوان'},
+        {p:'digital.case.card', t:'bi', l:'سطر البطاقة في صفحة الأعمال'} ]},
+      {h:'بطاقة المشروع', rep:{p:'digital.case.facts', fixed:1, name:function(x){ return (x.k&&x.k.ar)||''; }, fields:[{p:'k', t:'bi', l:'التسمية'},{p:'v', t:'bi', l:'القيمة'}]}},
+      {h:'التحدي', fields:[{p:'digital.case.challenge.h', t:'bi', l:'العنوان'},{p:'digital.case.challenge.p', t:'bita', l:'الفقرة'}]},
+      {h:'المنتجات الثلاثة', fields:[{p:'digital.case.products.h', t:'bi', l:'العنوان'}], rep:{p:'digital.case.products.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'الوصف'}]}},
+      {h:'البنية', fields:[{p:'digital.case.arch.h', t:'bi', l:'العنوان'}], rep:{p:'digital.case.arch.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'الوصف'}]}},
+      {h:'الأمان', fields:[{p:'digital.case.security.h', t:'bi', l:'العنوان'}], rep:{p:'digital.case.security.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'الوصف'}]}},
+      {h:'الأرقام', hint:'أرقام حقيقية فقط.', rep:{p:'digital.case.numbers', fixed:1, name:function(x){ return (x.value||'')+' '+((x.label&&x.label.ar)||''); }, fields:[{p:'value', t:'text', l:'الرقم', ltr:1},{p:'label', t:'bi', l:'الوصف'}]}},
+      {h:'المراحل', fields:[{p:'digital.case.time.h', t:'bi', l:'العنوان'}], rep:{p:'digital.case.time.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'الوصف'}]}},
+      {h:'الدعوة', fields:[{p:'digital.case.cta.h', t:'bi', l:'العنوان'},{p:'digital.case.cta.p', t:'bi', l:'السطر'},{p:'digital.case.cta.btn', t:'bi', l:'الزر'}]} ]},
     {id:'about', title:'من نحن', secs:[
       {h:'المقدمة', fields:[{p:'about.h1', t:'bi', l:'العنوان'},{p:'about.lead', t:'bita', l:'الوصف'}]},
       {h:'نبذة عنّا', fields:[{p:'about.bioH', t:'bi', l:'العنوان'},{p:'about.bio', t:'bilist', l:'الفقرات', hint:'كل فقرة بسطر'},{p:'about.values', t:'bilist', l:'القيم', hint:'كل قيمة بسطر'}]} ]},
@@ -376,7 +391,7 @@
   document.addEventListener('touchmove',function(e){ if(DRAG) e.preventDefault(); },{passive:false});   // no page scroll while carrying a row
   document.addEventListener('contextmenu',function(e){ if(e.target.closest('.rsplit .rrow')) e.preventDefault(); });
   // where each content section lives on the site
-  var SITEPG={home:'/',services:'/services.html',packages:'/pricing.html',work:'/work.html',about:'/about.html',contact:'/contact.html',payments:'/pricing.html'};
+  var SITEPG={home:'/',services:'/services.html',packages:'/pricing.html',work:'/work.html',digital:'/work/eyeblink-platform',about:'/about.html',contact:'/contact.html',payments:'/pricing.html'};
   function secNav(tab){ var pg=SITEPG[tab.id];
     return '<nav class="secnav" aria-label="أقسام الصفحة">'+(tab.secs.length>1?tab.secs.map(function(s,i){ var n=s.rep?(get(C,s.rep.p)||[]).length:0;
       return '<button type="button" data-secgo="'+i+'"'+(i===Math.min(SECT[tab.id]||0,tab.secs.length-1)?' class="on" aria-current="true"':'')+'>'+esc(s.h)+(n?' <small>'+n+'</small>':'')+'</button>'; }).join(''):'')+
