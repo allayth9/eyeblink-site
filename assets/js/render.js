@@ -25,6 +25,7 @@
   var ARW=AR?'←':'→';
 
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function DC(){ return (C.digital&&C.digital.case)||{}; }
   function L(v){ return v==null? '' : (typeof v==='object'&&!Array.isArray(v)&&('ar' in v||'en' in v))? (v[lang]!=null&&v[lang]!==''? v[lang] : (v.ar||v.en||'')) : v; }
   function get(o,path){ return path.split('.').reduce(function(a,k){return a==null?a:a[k]},o); }
   function url(p){ return !p? '' : /^(https?:|data:|blob:|\/)/.test(p)? p : BASE+p; }
@@ -101,8 +102,15 @@
           return '<article class="dc-mod '+esc(m.shape||'wide')+(img?'':' noimg')+'" id="dc-'+esc(m.key||i)+'"><div class="dc-mod-tx"><span class="dc-mod-n">'+nn(i)+'</span><span class="eyebrow">'+esc(m.eyebrow||'')+'</span><h3>'+esc(L(m.name))+'</h3><p>'+esc(L(m.p))+'</p><ul>'+li+'</ul></div>'+
             (img?'<figure class="dc-mod-img"><img src="'+esc(url(img))+'" alt="" loading="lazy" decoding="async"></figure>':'')+'</article>'; }).join('');
       el.onclick=function(e){ var b=e.target.closest('[data-go]'), t=b&&document.getElementById(b.dataset.go); if(t) t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }; },
-    dcLevels:function(el){ var it=(C.digital&&C.digital.case&&C.digital.case.security&&C.digital.case.security.items)||[];
-      el.innerHTML=it.map(function(x,i){ return '<li><i>L'+(i+1)+'</i><b>'+esc(L(x.name))+'</b><span>'+esc(L(x.p))+'</span></li>'; }).join(''); },
+    dcApproach:function(el){ el.innerHTML=((DC().approach||{}).items||[]).map(function(x,i){ return '<li><span class="n">'+(i<9?'0':'')+(i+1)+'</span><span class="eyebrow">'+esc(x.eyebrow||'')+'</span><b>'+esc(L(x.name))+'</b><span>'+esc(L(x.p))+'</span></li>'; }).join(''); },
+    dcDesign:function(el){ el.innerHTML=(L((DC().design||{}).points)||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join(''); },
+    dcDevices:function(el){ var g=((DC().design||{}).img)||{}, f=function(c,p){ return '<figure class="'+c+'"><img src="'+esc(url(L(p)))+'" alt="" loading="lazy" decoding="async"></figure>'; };
+      el.innerHTML=f('dc-dev-pc',g.pc)+f('dc-dev-ph',g.ph); },
+    dcTech:function(el){ el.innerHTML=((DC().tech||{}).items||[]).map(function(x){ return '<li><i>'+esc(x.eyebrow||'')+'</i><b>'+esc(L(x.name))+'</b><span>'+esc(L(x.p))+'</span></li>'; }).join(''); },
+    // the gallery: real screens; phones side by side in a row of their own
+    dcGallery:function(el){ var out='', ph='', shot=function(x){ return '<figure class="dc-shot '+esc(x.size||'half')+'"><img src="'+esc(url(L(x.img)))+'" alt="'+esc(L(x.cap))+'" loading="lazy" decoding="async"><figcaption>'+esc(L(x.cap))+'</figcaption></figure>'; };
+      ((DC().gallery||{}).items||[]).forEach(function(x){ if(x.size==='phone'){ ph+=shot(x); return; } if(ph){ out+='<div class="dc-gal-phones">'+ph+'</div>'; ph=''; } out+=shot(x); });
+      el.innerHTML=out+(ph?'<div class="dc-gal-phones">'+ph+'</div>':''); },
     reviews:function(el){ var s=el.closest('section'); if(s&&!REV) s.hidden=true;
       var draw=function(){ var list=(REV||[]).slice(0,9); if(s) s.hidden=!list.length||s.dataset.off==='1';
         el.innerHTML=list.map(function(r){ return '<figure class="rev glass rv"><div class="stars" aria-label="'+r.stars+'/5">'+'★★★★★'.slice(0,r.stars)+'<span>'+'★★★★★'.slice(r.stars)+'</span></div>'+
@@ -1000,6 +1008,7 @@
     fetch(BASE+'api/content',{cache:'no-store'}).then(function(r){ return r.ok? r.json():null; }).then(function(j){
       if(j && j.services){ var sd={}; try{ sd=JSON.parse(document.getElementById('eb-seed').textContent); }catch(_){}
         for(var k in sd) if(!(k in j)) j[k]=sd[k];                 // sections added after the last publish keep their defaults
+        if(j.digital&&sd.digital&&sd.digital.case&&(!j.digital.case||(j.digital.case.v||1)<(sd.digital.case.v||1))) j.digital.case=sd.digital.case;   // a case study published in an older shape
         if(JSON.stringify(j)!==JSON.stringify(C)){ C=j; renderAll(); } }
       window.EBLive=true; document.dispatchEvent(new Event('eb:content'));
     }).catch(function(){});

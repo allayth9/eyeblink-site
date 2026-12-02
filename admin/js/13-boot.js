@@ -9,6 +9,7 @@
     var p= LIVE? fetch(API+'/content',{cache:'no-store'}).then(function(r){ return r.ok? r.json() : fromFile(); }).catch(fromFile) : fromFile();
     return p.then(function(j){
       if(window.EB_SEED) for(var sk in EB_SEED) if(!(sk in j)) j[sk]=JSON.parse(JSON.stringify(EB_SEED[sk]));   // sections added since the last publish
+      if(window.EB_SEED&&EB_SEED.digital&&EB_SEED.digital.case&&j.digital&&(!j.digital.case||(j.digital.case.v||1)<(EB_SEED.digital.case.v||1))) j.digital.case=JSON.parse(JSON.stringify(EB_SEED.digital.case));   // a case study published in an older shape
       SAVED=JSON.stringify(j);
       var draft=null; try{ draft=JSON.parse(localStorage.getItem('eb-draft')||'null'); }catch(_){}
       C= (draft && JSON.stringify(draft)!==SAVED && !LIVE)? draft : j;

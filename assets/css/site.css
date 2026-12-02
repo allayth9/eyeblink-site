@@ -3363,28 +3363,44 @@ button.eb-metal{font-family:inherit}
 .inst-pill.ph span{flex:1}
 /* ===== case study: the Eyeblink platform (Eyeblink Digital, 2 Dec) — work/eyeblink-platform, en/work/eyeblink-platform =====
    One column of calm sections under the opening scene (a photographed laptop and phone with the real screens set in their glass,
-   assets/img/digital, made in notes/case-2026-12-02). «ما بنيناه» is the heart (Laith, 2 Dec): its parts one after another, text and
-   picture alternating sides, an index to jump to each. Words from the panel (digital.case); colours from the --k- palette. */
+   assets/img/digital, made in notes/case-2026-12-02), kept as approved. Under it the structure of Laith's guidelines (2 Dec): the
+   overview, the challenge, our approach, the solution (four connected systems: text and picture alternating, an index to each),
+   design and experience, technology and engineering, a gallery of real screens, the outcome. Words from the panel (digital.case);
+   colours from the --k- palette. Source: notes/case-refine-2026-12-02/case.css (css-case.cjs puts it here). */
 .dc-hero{padding-block:clamp(40px,8vw,104px) 0;text-align:center}
 .dc-hero .wrap{display:grid;justify-items:center}
 main.dc h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,5vw,72px);line-height:1.25;margin:14px auto}
-main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,52px);line-height:1.35;margin:12px 0 0}
-.dc-hero .lead{margin:0 auto;max-width:52ch}
+main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,52px);line-height:1.35;margin:12px 0 0;text-wrap:balance}
+.dc-hero .lead{margin:0 auto;max-width:56ch}
 .dc-stage{display:block;max-width:1320px;margin:clamp(4px,1.6vw,20px) auto 0;
   -webkit-mask:radial-gradient(ellipse closest-side at 50% 52%,#000 58%,rgba(0,0,0,.55) 74%,rgba(0,0,0,.16) 88%,transparent 100%);mask:radial-gradient(ellipse closest-side at 50% 52%,#000 58%,rgba(0,0,0,.55) 74%,rgba(0,0,0,.16) 88%,transparent 100%)}
 .dc-stage img{display:block;width:100%;height:auto}
+/* A. the overview: seven lines in two rows, the scope as wide as two */
 .dc-facts dl,.dc-nums dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .dc-facts dl{border-block:1px solid var(--line)}
 .dc-facts dl>div{padding:18px 16px;display:grid;gap:6px;align-content:start;border-inline-start:1px solid var(--line)}
-.dc-facts dl>div:first-child,.dc-nums dl>div:first-child{border-inline-start:0}
+.dc-facts dl>div:nth-child(1),.dc-facts dl>div:nth-child(5),.dc-nums dl>div:first-child{border-inline-start:0}
+.dc-facts dl>div:nth-child(n+5){border-top:1px solid var(--line)}
+.dc-facts dl>div:nth-child(5){grid-column:span 2}
 .dc-facts dt{font-size:13px;color:var(--dim)}
 .dc-facts dd{margin:0;font-size:15.5px;line-height:1.65;color:var(--light)}
+/* B. the challenge */
 .dc-two .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,5vw,72px);align-items:start}
 .dc-two h2{margin-bottom:0}
 .dc-two p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:2;color:var(--mist)}
-/* what we built: the header, the index, then the parts */
-.dc-built-h,.dc-sec-h{display:grid;gap:10px;max-width:780px}
+/* the heads of the sections: eyebrow, title, a line */
+.dc-built-h,.dc-sec-h{display:grid;gap:10px;justify-items:start;max-width:780px}
 .dc-built-h p,.dc-sec-h p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:2;color:var(--mist)}
+/* C. our approach: five steps in a row */
+.dc-steps{list-style:none;margin:clamp(22px,3vw,36px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dc-steps li{display:grid;align-content:start;justify-items:start;gap:8px;padding:20px 18px 22px;border-radius:20px;border:1px solid var(--line);background:rgba(var(--k-card-rgb),.35)}
+.dc-steps .n{font:200 30px/1 var(--latin);color:transparent;-webkit-text-stroke:1px rgba(var(--k-horizon-rgb),.6);direction:ltr}
+.dc-steps .eyebrow{font-size:10.5px;letter-spacing:.2em;line-height:1.5}
+:lang(en) .dc-steps .eyebrow{display:none}
+.dc-steps b{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.45;color:var(--light)}
+.dc-steps span:last-child{font-size:14.5px;line-height:1.85;color:var(--mist)}
+/* D. the solution: its head beside the four layers, the index, then the four systems */
+.dc-sol-h{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,5vw,64px);align-items:center}
 .dc-index{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(22px,3vw,36px) 0 clamp(8px,1.6vw,16px)}
 .dc-index button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;line-height:1.2;color:var(--mist);background:rgba(var(--k-card-rgb),.45);box-shadow:inset 0 0 0 1px var(--line);transition:color .2s,box-shadow .2s}
 .dc-index button:hover,.dc-index button:focus-visible{color:var(--light);box-shadow:inset 0 0 0 1px rgba(var(--k-horizon-rgb),.5)}
@@ -3393,26 +3409,20 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 .dc-mod:nth-of-type(even) .dc-mod-tx{order:2}
 .dc-mod.tall{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
 .dc-mod.noimg{grid-template-columns:minmax(0,1fr)}
-.dc-mod-tx{display:grid;gap:10px;align-content:start}
-.dc-mod-n{font:200 clamp(42px,5vw,66px)/1 var(--latin);color:transparent;-webkit-text-stroke:1px rgba(var(--k-horizon-rgb),.6);direction:ltr;text-align:start}
+.dc-mod-tx{display:grid;gap:10px;align-content:start;justify-items:start}
+.dc-mod-n{font:200 clamp(42px,5vw,66px)/1 var(--latin);color:transparent;-webkit-text-stroke:1px rgba(var(--k-horizon-rgb),.6);direction:ltr}
 .dc-mod h3{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:clamp(24px,2.8vw,36px);line-height:1.3;color:var(--light)}
 .dc-mod-tx>p{margin:0;font-size:clamp(16px,1.5vw,18.5px);line-height:1.9;color:var(--light)}
-.dc-mod ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
-.dc-mod li{position:relative;padding-inline-start:22px;font-size:15px;line-height:1.85;color:var(--mist)}
-.dc-mod li::before{content:"";position:absolute;inset-inline-start:2px;top:.8em;width:7px;height:7px;border-radius:50%;background:var(--k-horizon);box-shadow:0 0 10px rgba(var(--k-horizon-rgb),.6)}
+.dc-mod ul,.dc-design ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;justify-self:stretch}
+.dc-mod li,.dc-design li{position:relative;padding-inline-start:22px;font-size:15px;line-height:1.85;color:var(--mist)}
+.dc-mod li::before,.dc-design li::before{content:"";position:absolute;inset-inline-start:2px;top:.8em;width:7px;height:7px;border-radius:50%;background:var(--k-horizon);box-shadow:0 0 10px rgba(var(--k-horizon-rgb),.6)}
 .dc-mod.noimg .dc-mod-tx{padding:clamp(22px,3.4vw,42px);border-radius:26px;background:linear-gradient(160deg,rgba(var(--k-deep-rgb),.55),rgba(var(--k-card-rgb),.35));box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.1),inset 0 0 0 1px var(--line)}
 .dc-mod.noimg ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
 .dc-mod-img{margin:0;border-radius:20px;overflow:hidden;background:var(--k-card);box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.12),0 40px 80px -40px rgba(var(--k-black-rgb),.9)}
 .dc-mod-img img{display:block;width:100%;height:auto}
 .dc-mod.tall .dc-mod-img{justify-self:center;width:min(300px,100%);border-radius:38px;padding:9px;background:linear-gradient(145deg,rgba(var(--k-mist-rgb),.4),var(--k-card) 42%,rgba(var(--k-dim-rgb),.45))}
 .dc-mod.tall .dc-mod-img img{border-radius:30px}
-/* the architecture: four layers in glass, drifting apart and back (transform only: each its own keyframes, no var() in them) */
-.dc-arch .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,5vw,64px);align-items:center}
-.dc-arch ol{list-style:none;margin:clamp(16px,2.4vw,28px) 0 0;padding:0}
-.dc-arch ol{display:grid;gap:10px}
-.dc-arch li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(var(--k-card-rgb),.35)}
-.dc-arch b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--light)}
-.dc-arch li span{font-size:15px;line-height:1.85;color:var(--mist)}
+/* the four layers of one platform, drifting apart and back (transform only: each its own keyframes, no var() in them) */
 .dc-stack{position:relative;height:clamp(260px,30vw,360px);perspective:900px;display:grid;place-items:center}
 .dc-stack i{position:absolute;width:min(56%,250px);aspect-ratio:1;border-radius:22px;
   background:linear-gradient(135deg,rgba(var(--k-white-rgb),.16),rgba(var(--k-white-rgb),.03));box-shadow:inset 0 0 0 1px rgba(var(--k-light-rgb),.32),0 0 34px rgba(var(--k-hour-rgb),.2)}
@@ -3423,7 +3433,17 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 @keyframes dcL1{50%{transform:translateY(44px) rotateX(58deg) rotateZ(-36deg) translateZ(150px)}}
 @keyframes dcL2{50%{transform:translateY(44px) rotateX(58deg) rotateZ(-36deg) translateZ(100px)}}
 @keyframes dcL3{50%{transform:translateY(44px) rotateX(58deg) rotateZ(-36deg) translateZ(50px)}}
-/* the security levels: nested frames around the data, and the levels beside them */
+/* E. design and experience: the words, and the same space on a computer with the phone over its corner */
+.dc-design .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:center}
+.dc-design-tx{display:grid;gap:10px;justify-items:start}
+.dc-design-tx p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:2;color:var(--mist)}
+.dc-devices{position:relative;padding-bottom:7%}
+.dc-devices figure{margin:0}
+.dc-dev-pc{border-radius:18px;overflow:hidden;background:var(--k-card);box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.12),0 40px 80px -40px rgba(var(--k-black-rgb),.9)}
+.dc-dev-ph{position:absolute;inset-inline-end:-3%;bottom:0;width:25%;border-radius:30px;padding:6px;background:linear-gradient(145deg,rgba(var(--k-mist-rgb),.4),var(--k-card) 42%,rgba(var(--k-dim-rgb),.45));box-shadow:0 30px 60px -20px rgba(var(--k-black-rgb),.85)}
+.dc-devices img{display:block;width:100%;height:auto}
+.dc-dev-ph img{border-radius:24px}
+/* F. technology and engineering: the frames around the data, and the six parts beside them */
 .dc-sec-body{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:clamp(22px,3vw,36px)}
 .dc-rings{position:relative;aspect-ratio:1;width:100%;max-width:420px;justify-self:center}
 .dc-rings i{position:absolute;display:flex;justify-content:center;border-radius:28px;box-shadow:inset 0 0 0 1px rgba(var(--k-light-rgb),.16);background:rgba(var(--k-hour-rgb),.06)}
@@ -3431,13 +3451,25 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 .dc-rings i:nth-child(6){inset:40%;align-items:center;background:linear-gradient(180deg,rgba(var(--k-horizon-rgb),.28),rgba(var(--k-hour-rgb),.22));box-shadow:inset 0 0 0 1px rgba(var(--k-horizon-rgb),.6),0 0 50px rgba(var(--k-horizon-rgb),.25)}
 .dc-rings b{position:absolute;top:8px;font:400 10.5px/1 var(--latin);letter-spacing:.2em;color:var(--mist);direction:ltr}
 .dc-rings i:nth-child(6) b{position:static;color:var(--light)}
-.dc-levels{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.dc-levels li{display:grid;grid-template-columns:40px 110px minmax(0,1fr);gap:14px;align-items:baseline;padding:15px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(var(--k-card-rgb),.32)}
-.dc-levels i{font-style:normal;font:300 13px/1 var(--latin);letter-spacing:.08em;color:var(--horizon);direction:ltr}
-.dc-levels b{font-family:var(--display);font-size:16.5px;color:var(--light)}
-.dc-levels span{font-size:15px;line-height:1.85;color:var(--mist)}
+.dc-tech{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dc-tech li{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:16px;row-gap:2px;align-items:baseline;padding:15px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(var(--k-card-rgb),.32)}
+.dc-tech i{grid-row:span 2;font-style:normal;font:300 12px/1.7 var(--latin);letter-spacing:.1em;color:var(--horizon);unicode-bidi:isolate}
+.dc-tech b{font-family:var(--display);font-size:16.5px;color:var(--light)}
+.dc-tech span{font-size:15px;line-height:1.85;color:var(--mist)}
+/* G. the gallery: real screens in varied sizes, the phones in a row of their own */
+.dc-gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:clamp(22px,3vw,36px)}
+.dc-shot{margin:0;display:grid;gap:10px;align-content:start;grid-column:span 3}
+.dc-shot.wide{grid-column:1/-1}
+.dc-shot img{display:block;width:100%;height:auto;border-radius:18px;background:var(--k-card);box-shadow:0 0 0 1px rgba(var(--k-light-rgb),.12),0 40px 80px -40px rgba(var(--k-black-rgb),.9)}
+.dc-shot figcaption{font-size:14px;line-height:1.6;color:var(--mist);padding-inline:4px}
+.dc-gal-phones{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,5vw,64px);padding-block:clamp(6px,2vw,22px)}
+.dc-gal-phones .dc-shot{width:min(280px,42%)}
+.dc-gal-phones img{border-radius:30px;padding:6px;background:linear-gradient(145deg,rgba(var(--k-mist-rgb),.4),var(--k-card) 42%,rgba(var(--k-dim-rgb),.45))}
+.dc-gal-phones figcaption{text-align:center}
+/* H. the outcome: its head, then the numbers */
+.dc-out{padding-bottom:clamp(20px,3vw,32px)!important}
 .dc-nums dl{border-radius:28px;overflow:hidden;background:linear-gradient(160deg,var(--k-deep),var(--k-card) 60%,rgba(var(--k-night-rgb),.9));box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.14)}
-.dc-nums dl>div{padding:clamp(22px,3.4vw,40px) 18px;display:grid;gap:8px;border-inline-start:1px solid rgba(var(--k-light-rgb),.08)}
+.dc-nums dl>div{padding:clamp(22px,3.4vw,40px) 18px;display:grid;gap:8px;align-content:start;border-inline-start:1px solid rgba(var(--k-light-rgb),.08)}
 .dc-nums dt{font-family:var(--latin);font-weight:200;font-size:clamp(44px,5.6vw,72px);line-height:1.1;unicode-bidi:isolate;
   background:linear-gradient(180deg,var(--k-white),rgba(var(--k-ice-rgb),.85));-webkit-background-clip:text;background-clip:text;color:transparent}
 .dc-nums dd{margin:0;font-size:14.5px;line-height:1.7;color:var(--mist)}
@@ -3446,24 +3478,31 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 .dc-cta-in h2{margin:0;max-width:16em}
 .dc-cta-in p{margin:0 0 10px;font-size:16.5px;color:var(--mist)}
 .dc-cta-in .eb-metal{font-size:16px;padding:13px 30px}
+@media (max-width:1100px){ .dc-steps{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:860px){
-  .dc-two .wrap,.dc-arch .wrap,.dc-sec-body,.dc-mod,.dc-mod.tall{grid-template-columns:minmax(0,1fr)}
+  .dc-two .wrap,.dc-sol-h,.dc-design .wrap,.dc-sec-body,.dc-mod,.dc-mod.tall{grid-template-columns:minmax(0,1fr)}
   .dc-mod:nth-of-type(even) .dc-mod-tx{order:0}
   .dc-mod.noimg ul{grid-template-columns:minmax(0,1fr)}
   .dc-index{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
   .dc-index button{flex:none}
   .dc-stack{height:280px}
   .dc-rings{max-width:300px}
-  .dc-levels li{grid-template-columns:34px minmax(0,1fr)}
-  .dc-levels span{grid-column:2}
+  .dc-tech li{grid-template-columns:minmax(0,1fr)}
+  .dc-tech i{grid-row:auto}
 }
 @media (max-width:760px){
   .dc-facts dl,.dc-nums dl{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dc-facts dl>div:nth-child(3),.dc-nums dl>div:nth-child(3){border-inline-start:0}
-  .dc-facts dl>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .dc-facts dl>div{border-top:1px solid var(--line)}
+  .dc-facts dl>div:nth-child(-n+2){border-top:0}
+  .dc-facts dl>div:nth-child(3),.dc-facts dl>div:nth-child(6),.dc-nums dl>div:nth-child(3){border-inline-start:0}
   .dc-nums dl>div:nth-child(n+3){border-top:1px solid rgba(var(--k-light-rgb),.08)}
   .dc-stage{-webkit-mask:radial-gradient(ellipse closest-side at 50% 56%,#000 66%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.14) 92%,transparent 100%);mask:radial-gradient(ellipse closest-side at 50% 56%,#000 66%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.14) 92%,transparent 100%)}
-  .dc-arch li{grid-template-columns:84px minmax(0,1fr)}
+  .dc-steps{grid-template-columns:minmax(0,1fr)}
+  .dc-dev-ph{width:30%;inset-inline-end:-1%}
+  .dc-gal{gap:14px}
+  .dc-shot{grid-column:1/-1}
+  .dc-gal-phones{gap:14px}
+  .dc-gal-phones .dc-shot{width:calc(50% - 7px)}
 }
 @media (prefers-reduced-motion:reduce){ .dc-stack i{animation:none} }
 /* the works page: the case study's card (render.js, renderWork) and its prop, a small browser window with code */
