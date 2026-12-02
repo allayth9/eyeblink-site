@@ -831,21 +831,21 @@
      "en": "Company website"
     },
     "desc": {
-     "ar": "موقع يقدّمك كما أنت، بالعربية والإنجليزية، وتديره من لوحتك",
-     "en": "A site that presents you as you are, in Arabic and English, run from your console"
+     "ar": "موقع مؤسسي بالعربية والإنجليزية، مبني على بنية حديثة، وتديره بالكامل من لوحتك",
+     "en": "A bilingual corporate site on a modern architecture, run entirely from your console"
     },
     "features": {
      "ar": [
-      "حتى 8 صفحات بلغتين",
-      "لوحة تحكم بكل النصوص والصور",
-      "سرعة وتهيئة لمحركات البحث",
-      "نموذج تواصل أو طلب"
+      "هندسة محتوى وتجربة على قياس عملك",
+      "نظام إدارة محتوى بأدوار وصلاحيات",
+      "أداء عالٍ وتهيئة متقدمة لمحركات البحث",
+      "تكامل مع أنظمتك: حجوزات ونماذج وCRM"
      ],
      "en": [
-      "Up to 8 pages in two languages",
-      "A console for every word and image",
-      "Speed and search optimisation",
-      "A contact or order form"
+      "Content and experience architecture fitted to your business",
+      "A content management system with roles and permissions",
+      "High performance and advanced search optimisation",
+      "Integrated with your systems: bookings, forms and CRM"
      ]
     }
    },
@@ -869,21 +869,21 @@
      "en": "Online store"
     },
     "desc": {
-     "ar": "متجر لسوق الخليج بدفع محلي وشحن وفواتير",
-     "en": "A store for the Gulf market with local payments, shipping and invoices"
+     "ar": "تجارة إلكترونية متكاملة لسوق الخليج، من الدفع المحلي إلى الشحن والفواتير والتقارير",
+     "en": "Complete e-commerce for the Gulf market, from local payments to shipping, invoicing and reporting"
     },
     "features": {
      "ar": [
-      "Salla أو Zid أو Shopify، أو متجر خاص",
-      "دفع محلي: مدى وApple Pay",
-      "واجهة بهوية علامتك",
-      "تقارير الطلبات والمبيعات"
+      "منصة جاهزة أو متجر مبني خصيصاً لك",
+      "مدى وApple Pay وبوابات الدفع المحلية",
+      "ربط بالمخزون والشحن والفواتير",
+      "لوحة مبيعات وتقارير لحظية"
      ],
      "en": [
-      "Salla, Zid or Shopify, or a custom store",
-      "Local payments: mada and Apple Pay",
-      "A front in your brand's identity",
-      "Order and sales reports"
+      "A ready platform or a store built for you",
+      "mada, Apple Pay and local payment gateways",
+      "Connected to inventory, shipping and invoicing",
+      "A sales console with live reporting"
      ]
     }
    },
@@ -907,21 +907,21 @@
      "en": "Platform or client portal"
     },
     "desc": {
-     "ar": "حسابات وحجوزات وأنظمة داخلية يُدار بها العمل كل يوم",
-     "en": "Accounts, bookings and internal systems a business runs on every day"
+     "ar": "أنظمة أعمال مخصصة تُدار بها عملياتك كل يوم، على بنية آمنة قابلة للتوسع",
+     "en": "Custom business systems your operations run on every day, on a secure architecture built to scale"
     },
     "features": {
      "ar": [
-      "حسابات للعملاء والفريق",
-      "قاعدة بيانات وتخزين خاص",
-      "لوحة إدارة وصلاحيات",
-      "إشعارات وأتمتة"
+      "بوابات عملاء وأنظمة داخلية مخصصة",
+      "قواعد بيانات وتخزين آمن قابل للتوسع",
+      "أدوار وصلاحيات وسجل لكل عملية",
+      "أتمتة وتكامل عبر واجهات برمجية (API)"
      ],
      "en": [
-      "Accounts for clients and the team",
-      "A database and private storage",
-      "An admin console and permissions",
-      "Notifications and automation"
+      "Custom client portals and internal systems",
+      "Secure, scalable databases and storage",
+      "Roles, permissions and a log of every action",
+      "Automation and integrations through APIs"
      ]
     }
    },
@@ -945,21 +945,21 @@
      "en": "Mobile app"
     },
     "desc": {
-     "ar": "تطبيق لـ iPhone وAndroid يُنشر باسمك على App Store وGoogle Play",
-     "en": "An app for iPhone and Android, published in your name on the App Store and Google Play"
+     "ar": "تطبيقات أعمال متكاملة لـ iPhone وAndroid، من الفكرة إلى النشر باسمك على App Store وGoogle Play",
+     "en": "Complete business apps for iPhone and Android, from the idea to publication in your name on the App Store and Google Play"
     },
     "features": {
      "ar": [
-      "يُنشر على App Store وGoogle Play",
-      "لـ iPhone وAndroid من أساس واحد",
-      "إشعارات فورية وحسابات للمستخدمين",
-      "لوحة تحكم وخادم خاص بالتطبيق"
+      "هندسة كاملة: واجهة وخادم وقاعدة بيانات",
+      "تجربة أصلية على iPhone وAndroid",
+      "حسابات ومدفوعات وإشعارات فورية",
+      "لوحة تحكم وتكامل مع أنظمتك"
      ],
      "en": [
-      "Published on the App Store and Google Play",
-      "iPhone and Android from one codebase",
-      "Push notifications and user accounts",
-      "An admin console and its own backend"
+      "Full architecture: interface, backend and database",
+      "A native experience on iPhone and Android",
+      "Accounts, payments and push notifications",
+      "An admin console, integrated with your systems"
      ]
     },
     "needs": {
@@ -2220,8 +2220,8 @@
        "en": "Websites"
       },
       "p": {
-       "ar": "موقع شركة أو صفحة إطلاق، يقدّمك كما أنت ويعمل بسرعة من أي مكان",
-       "en": "A company site or a launch page that presents you as you are, fast from anywhere"
+       "ar": "مواقع مؤسسية بالعربية والإنجليزية على بنية حديثة، سريعة من أي مكان، وتُدار بالكامل من لوحتك",
+       "en": "Bilingual corporate sites on a modern architecture, fast from anywhere and run entirely from your console"
       },
       "tech": "Cloudflare Pages · CMS",
       "why": {
