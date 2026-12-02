@@ -94,6 +94,15 @@
     'svc-nav':function(el,s){ el.innerHTML=(C.services||[]).map(function(x){return '<a class="glass" href="service-'+esc(x.id)+'"'+(x.id===s.id?' aria-current="page"':'')+'>'+esc(L(x.name))+'</a>'}).join(''); },
     faq:function(el){ var it=(C.faq&&C.faq.items)||[]; el.innerHTML=it.map(function(f,i){ return '<details class="qa glass rv"'+(i===0?' open':'')+'><summary><span>'+esc(L(f.q))+'</span><i aria-hidden="true"></i></summary><div class="a">'+esc(L(f.a)).replace(/\n/g,'<br>')+'</div></details>'; }).join('');
       var s=el.closest('section'); if(s) s.hidden=!it.length; },
+    // the case study (Eyeblink Digital): «what we built», an index to each part, then the parts (promise, list, picture); page.cjs writes the same
+    dcBuilt:function(el){ var B=(C.digital&&C.digital.case&&C.digital.case.built)||{}, it=B.items||[], nn=function(i){ return (i<9?'0':'')+(i+1); };
+      el.innerHTML='<nav class="dc-index" aria-label="'+esc(L(B.h))+'">'+it.map(function(m,i){ return '<button type="button" data-go="dc-'+esc(m.key||i)+'"><i>'+nn(i)+'</i>'+esc(L(m.name))+'</button>'; }).join('')+'</nav>'+
+        it.map(function(m,i){ var img=L(m.img), li=(L(m.list)||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('');
+          return '<article class="dc-mod '+esc(m.shape||'wide')+(img?'':' noimg')+'" id="dc-'+esc(m.key||i)+'"><div class="dc-mod-tx"><span class="dc-mod-n">'+nn(i)+'</span><span class="eyebrow">'+esc(m.eyebrow||'')+'</span><h3>'+esc(L(m.name))+'</h3><p>'+esc(L(m.p))+'</p><ul>'+li+'</ul></div>'+
+            (img?'<figure class="dc-mod-img"><img src="'+esc(url(img))+'" alt="" loading="lazy" decoding="async"></figure>':'')+'</article>'; }).join('');
+      el.onclick=function(e){ var b=e.target.closest('[data-go]'), t=b&&document.getElementById(b.dataset.go); if(t) t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }; },
+    dcLevels:function(el){ var it=(C.digital&&C.digital.case&&C.digital.case.security&&C.digital.case.security.items)||[];
+      el.innerHTML=it.map(function(x,i){ return '<li><i>L'+(i+1)+'</i><b>'+esc(L(x.name))+'</b><span>'+esc(L(x.p))+'</span></li>'; }).join(''); },
     reviews:function(el){ var s=el.closest('section'); if(s&&!REV) s.hidden=true;
       var draw=function(){ var list=(REV||[]).slice(0,9); if(s) s.hidden=!list.length||s.dataset.off==='1';
         el.innerHTML=list.map(function(r){ return '<figure class="rev glass rv"><div class="stars" aria-label="'+r.stars+'/5">'+'★★★★★'.slice(0,r.stars)+'<span>'+'★★★★★'.slice(r.stars)+'</span></div>'+
