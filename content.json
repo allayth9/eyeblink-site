@@ -941,25 +941,43 @@
      "en": ""
     },
     "name": {
-     "ar": "تطبيق ويب",
-     "en": "Web app"
+     "ar": "تطبيق هاتف متكامل",
+     "en": "Mobile app"
     },
     "desc": {
-     "ar": "تطبيق يُثبَّت على الهاتف من المتصفح، بإشعارات",
-     "en": "An app that installs on the phone from the browser, with notifications"
+     "ar": "تطبيق لـ iPhone وAndroid يُنشر باسمك على App Store وGoogle Play",
+     "en": "An app for iPhone and Android, published in your name on the App Store and Google Play"
     },
     "features": {
      "ar": [
-      "يُثبَّت على iPhone وAndroid",
-      "إشعارات فورية",
-      "يفتح بملء الشاشة كتطبيق",
-      "تحديثات دون متجر تطبيقات"
+      "يُنشر على App Store وGoogle Play",
+      "لـ iPhone وAndroid من أساس واحد",
+      "إشعارات فورية وحسابات للمستخدمين",
+      "لوحة تحكم وخادم خاص بالتطبيق"
      ],
      "en": [
-      "Installs on iPhone and Android",
-      "Instant notifications",
-      "Opens full screen, like an app",
-      "Updates without an app store"
+      "Published on the App Store and Google Play",
+      "iPhone and Android from one codebase",
+      "Push notifications and user accounts",
+      "An admin console and its own backend"
+     ]
+    },
+    "needs": {
+     "ar": [
+      "لوحة تحكم وإدارة",
+      "حسابات وتسجيل دخول",
+      "دفع إلكتروني",
+      "حجز أو طلب",
+      "إشعارات فورية",
+      "ربط واتساب"
+     ],
+     "en": [
+      "An admin console",
+      "Accounts and sign-in",
+      "Online payments",
+      "Bookings or orders",
+      "Push notifications",
+      "WhatsApp"
      ]
     }
    }
@@ -2265,13 +2283,13 @@
        "en": "Apps"
       },
       "p": {
-       "ar": "تطبيق يُثبَّت على الهاتف، بإشعارات وتجربة تطبيق حقيقية",
-       "en": "An app that installs on the phone, with notifications and a true app feel"
+       "ar": "تطبيقات متكاملة لـ iPhone وAndroid، تُنشر باسمك على App Store وGoogle Play",
+       "en": "Complete apps for iPhone and Android, published in your name on the App Store and Google Play"
       },
-      "tech": "PWA → Flutter / React Native",
+      "tech": "Flutter · React Native",
       "why": {
-       "ar": "نبدأ بتطبيق ويب يُثبَّت (أسرع وأوفر)، وننتقل إلى التطبيق الأصلي حين يحتاجه المشروع",
-       "en": "We start with an installable web app (faster and leaner), and move to native when the project needs it"
+       "ar": "نبنيها للنظامين من أساس واحد، ونتابع مراجعة المتجرين حتى النشر",
+       "en": "We build for both systems from one codebase, and see both stores' reviews through to publication"
       },
       "price": {
        "ar": "",
@@ -2300,16 +2318,16 @@
     "items": [
      {
       "name": {
-       "ar": "التعارف",
-       "en": "First conversation"
+       "ar": "الاجتماع الأولي",
+       "en": "Initial meeting"
       },
       "do": {
-       "ar": "جلسة قصيرة نفهم فيها الهدف والجمهور والميزانية والموعد، ونقول بصراحة إن كان المشروع مناسباً لنا",
-       "en": "A short session to understand the goal, the audience, the budget and the date, and to say plainly whether the project is right for us"
+       "ar": "اجتماع نفهم فيه الهدف والجمهور والميزانية والموعد، ونقول بصراحة إن كان المشروع مناسباً لنا",
+       "en": "A meeting to understand the goal, the audience, the budget and the date, and to say plainly whether the project is right for us"
       },
       "get": {
-       "ar": "ملخصاً مكتوباً لما فهمناه",
-       "en": "A written summary of what we understood"
+       "ar": "مسودة أولى للمشروع",
+       "en": "A first draft of the project"
       },
       "ok": {
        "ar": "أننا فهمناك كما تريد",
@@ -2506,8 +2524,8 @@
      "en": "Tell us what you are building"
     },
     "p": {
-     "ar": "نبدأ بجلسة تعارف قصيرة، ثم ملخص مكتوب لما فهمناه قبل أي التزام",
-     "en": "We start with a short conversation, then a written summary of what we understood, before any commitment"
+     "ar": "نبدأ باجتماع أولي، ثم مسودة للمشروع قبل أي التزام",
+     "en": "We start with an initial meeting, then a draft of the project, before any commitment"
     },
     "btn": {
      "ar": "ابدأ مشروعك",
@@ -2559,7 +2577,7 @@
      "دفع إلكتروني",
      "حسابات للعملاء",
      "ربط واتساب",
-     "تطبيق يُثبَّت على الهاتف"
+     "تطبيق ويب يُثبَّت على الهاتف"
     ],
     "en": [
      "A content console",
@@ -2567,7 +2585,7 @@
      "Online payments",
      "Client accounts",
      "WhatsApp",
-     "Installable on the phone"
+     "An installable web app"
     ]
    },
    "langs": {
@@ -2578,12 +2596,14 @@
     "ar": [
      "العربية",
      "الإنجليزية",
-     "العربية والإنجليزية"
+     "العربية والإنجليزية",
+     "متعدد اللغات"
     ],
     "en": [
      "Arabic",
      "English",
-     "Arabic and English"
+     "Arabic and English",
+     "Multilingual"
     ]
    },
    "ideaH": {
@@ -2619,8 +2639,8 @@
     ]
    },
    "link": {
-    "ar": "موقعك أو هويتك الحالية",
-    "en": "Your current site or brand"
+    "ar": "موقعك أو هويتك أو مراجعك",
+    "en": "Your site, brand or references"
    },
    "priceL": {
     "ar": "السعر",
@@ -2643,26 +2663,31 @@
     "en": "Budget"
    },
    "fine": {
-    "ar": "لا دفع الآن. بعد جلسة التعارف نرسل لك ملخصاً مكتوباً لما فهمناه، ثم عرض السعر",
-    "en": "No payment now. After a short first conversation we send a written summary of what we understood, then the quote"
+    "ar": "لا دفع الآن. بعد الاجتماع الأولي نبني مسودة المشروع وعرض السعر، ثم نبدأ بالخطة والهيكلة التنفيذية",
+    "en": "No payment now. After an initial meeting we build the project draft and the quote, then begin the execution plan and architecture"
    },
    "next": {
     "ar": [
-     "جلسة تعارف قصيرة",
-     "ملخص مكتوب لما فهمناه",
-     "عرض السعر والاتفاقية"
+     "اجتماع أولي",
+     "مسودة المشروع وعرض السعر",
+     "الخطة والهيكلة التنفيذية"
     ],
     "en": [
-     "A short first conversation",
-     "A written summary of what we understood",
-     "The quote and the agreement"
+     "An initial meeting",
+     "The project draft and the quote",
+     "The execution plan and architecture"
     ]
-   }
+   },
+   "linkPh": {
+    "ar": "الصق رابطاً",
+    "en": "Paste a link"
+   },
+   "v": 2
   },
   "home": {
    "by": {
-    "ar": "صُمّم وبُني في",
-    "en": "Designed and built at"
+    "ar": "صُمّم وطُوِّر في",
+    "en": "Designed and developed at"
    }
   }
  }

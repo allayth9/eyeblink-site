@@ -15,8 +15,9 @@ const kv = new Map([
   ["delq:wait@x.co", future],
   ["user:back@x.co", JSON.stringify({ email: "back@x.co", name: "Back" })],   // restored: no «del» any more
   ["delq:back@x.co", future],
-  ["order:2026:EB-1", JSON.stringify({ email: "gone@x.co", code: "EB-1", paid: true })],
-  ["order:2026:EB-2", JSON.stringify({ email: "gone@x.co", code: "EB-2" })],
+  ["order:2026:EB-1", JSON.stringify({ email: "gone@x.co", code: "EB-1", paid: true, messages: [{ from: "client", files: [{ url: "/api/files/fedcba654321-brief.pdf" }] }] })],
+  ["order:2026:EB-2", JSON.stringify({ email: "gone@x.co", code: "EB-2", messages: [{ from: "client", files: [{ url: "/api/files/abcdef123456-logo.png" }] }] })],
+  ["file:fedcba654321-brief.pdf", "%PDF"], ["file:abcdef123456-logo.png", "PNG"],   // files sent in each request's conversation
   ["code:EB-2", "order:2026:EB-2"],
 ]);
 const EB = {
@@ -40,6 +41,8 @@ assert.ok(ran.some(s => /DELETE FROM clients WHERE email=\? ← gone@x.co/.test(
 assert.ok(!ran.some(s => /DELETE FROM invoices/.test(s)), "its invoices stay, for the accounts");
 assert.ok(kv.has("order:2026:EB-1"), "a paid site order stays");
 assert.ok(!kv.has("order:2026:EB-2") && !kv.has("code:EB-2"), "an unpaid site order goes, with its code");
+assert.ok(!kv.has("file:abcdef123456-logo.png"), "and with the files sent in its conversation");
+assert.ok(kv.has("file:fedcba654321-brief.pdf"), "a paid order keeps its files");
 // still within its days: untouched; restored: only the stale queue entry goes
 assert.ok(kv.has("user:wait@x.co") && kv.has("delq:wait@x.co"), "an account still within its 14 days stays");
 assert.ok(!ran.some(s => /wait@x\.co/.test(s)), "nothing of it is deleted");

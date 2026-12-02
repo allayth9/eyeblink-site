@@ -17,7 +17,7 @@
   // a hair) is the mask .appad-dsp wears (glass-pc.svg / glass-ph.svg, from screen.py)
   var GLASS={pc:{w:2688,h:1520,q:[[.18617,.092429],[.306676,.162319],[.372925,.801928],[.261643,.83595]],p:{cx:.5595,cy:.0412,w:.276,h:.0359}},
              ph:{w:1520,h:2688,q:[[.342788,.190111],[.622236,.248972],[.695528,.661668],[.413881,.683275]],p:{cx:.5334,cy:.0459,w:.236,h:.0378}}};
-  var HOLD={brand:4000,home:3600,done:3300,track:3600,review:3400};
+  var HOLD={brand:1300,home:3600,done:3300,track:3600,review:3400};   // the studio's shot: the eye shut a quarter of a second, open, and on (Laith, 2 Dec)
   var shots=[].slice.call(dsp.querySelectorAll('.appad-sc')), order=shots.map(function(s){ return s.dataset.k; });
   var pos=0, tm=[], vis=false, loaded=false, started=false, mark=null, rain=null, drops=[];
   function homog(src,dst){ var A=[],b=[],i,c,r,k;
@@ -70,10 +70,15 @@
     a.onfinish=function(){ show(k); if(then) then(); }; }
   function step(){ tm.push(setTimeout(function(){ if(!vis||document.hidden) return; pos=(pos+1)%order.length; glint(order[pos],step); },HOLD[order[pos]]||3600)); }
   function stop(){ tm.forEach(clearTimeout); tm=[]; }
-  function run(){ stop(); if(!still) step(); }
-  function start(){ started=true; makeRain(); place(); show(order[pos]); setTimeout(function(){ scr.classList.add('on'); falling(vis&&!document.hidden); },still?0:250); tm.push(setTimeout(eyeOpen,1100)); run(); }
+  // the studio's shot showing its eye shut opens it a quarter of a second later (stop() had cancelled start's own timer, so on the
+  // first pass the eye stayed shut for the whole shot)
+  function run(){ stop(); if(still) return; step(); if(order[pos]==='brand'&&mark&&!mark.classList.contains('open')) tm.push(setTimeout(eyeOpen,250)); }
+  function start(){ started=true; makeRain(); place(); show(order[pos]); setTimeout(function(){ scr.classList.add('on'); falling(vis&&!document.hidden); },0); tm.push(setTimeout(eyeOpen,250)); run(); }
+  // the shots start once the visitor stops at the section (no scroll for a moment), not while passing by
+  var idle=0; function settle(){ clearTimeout(idle); idle=setTimeout(function(){ if(vis&&!started&&!document.hidden) start(); },160); }
+  addEventListener('scroll',function(){ if(vis&&!started) settle(); },{passive:true});
   new IntersectionObserver(function(e){ if(e[0].isIntersecting){ load(); } },{rootMargin:'800px 0px'}).observe(stage);
-  new IntersectionObserver(function(e){ vis=e[0].isIntersecting; falling(vis&&started); if(!vis) return stop(); if(!started) start(); else run(); },{threshold:.35}).observe(art);
-  document.addEventListener('visibilitychange',function(){ falling(!document.hidden&&vis&&started); if(document.hidden) stop(); else if(vis&&started) run(); });
+  new IntersectionObserver(function(e){ vis=e[0].isIntersecting; falling(vis&&started); if(!vis) return stop(); if(!started) settle(); else run(); },{threshold:.35}).observe(art);
+  document.addEventListener('visibilitychange',function(){ falling(!document.hidden&&vis&&started); if(document.hidden) stop(); else if(vis&&started) run(); else if(vis) settle(); });
   if(window.ResizeObserver) new ResizeObserver(place).observe(art); else addEventListener('resize',place);
 })();
