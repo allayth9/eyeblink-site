@@ -7,12 +7,12 @@
   var SVC_ID=document.body.getAttribute('data-service')||'';
   var UI={
     ar:{cMail:'للمشاريع والاستفسارات',cIg:'للرسائل السريعة',cWhere:'نعمل عن بُعد',cWhereS:'مع عملاء الخليج والمنطقة العربية',cReply:'خلال 24 ساعة',cReplyS:'في أيام العمل',feeClient:'رسوم التحويل لدى جهة الدفع على العميل، ونوضّح قيمتها قبل الدفع',feeStudio:'نتحمّل رسوم التحويل عنك، فتدفع مبلغ الفاتورة فقط',refund:'سياسة الاسترجاع',details:'التفاصيل',choose:'اطلب',choosePkg:'اطلب الباقة',chosen:'✓ تم الاختيار',save:'وفّر',month:'PACKAGE',signedAs:'سيصل الطلب إلى حسابك: ',needAcct:'عند الإرسال تسجّل دخولك لتتابع طلبك من حسابك',goAcct:'افتح حسابي',ask:'السعر حسب الطلب',chooseQuote:'اطلب عرض سعر',from:'يبدأ من',featured:'الأكثر طلباً',watch:'شاهد: ',all:'الكل',
-        svc:{editing:'مونتاج',motion:'موشن غرافيك',social:'سوشال ميديا',films:'أفلام'},total:'المجموع التقديري',quote:'حسب المتطلبات',
+        svc:{editing:'مونتاج',motion:'موشن غرافيك',social:'سوشال ميديا',films:'أفلام',digital:'المواقع والتطبيقات'},total:'المجموع التقديري',quote:'حسب المتطلبات',
         sending:'جارٍ الإرسال…',sent:'وصلنا طلبك',gotStep:'استلمنا طلبك',now:'الآن',stepOf:'الخطوة {n} من 3',notSet:'لم تُحدَّد',later:'يُحدَّد لاحقاً',copiedNo:'نُسخ رقم الطلب',
         offline:'جهّزنا طلبك',offlineP:'نسخنا تفاصيل الطلب. أرسلها لنا على إنستغرام وسنرد عليك بخطة واضحة.',copy:'نسخ التفاصيل',copied:'تم النسخ',openIG:'افتح إنستغرام',
         pickFirst:'اختر خدمة أولاً',reel:'الشوريل',watchReel:'شاهد الشوريل',brief:'البريف',challenge:'التحدي',idea:'الفكرة',execution:'التنفيذ',result:'النتيجة',wa:'راسلنا على واتساب',draft:'أنت تشاهد مسودة من لوحة التحكم.',exit:'إلغاء المعاينة',pkg:'الباقة',addons:'الإضافات',none:'بدون',qty:'عدد الفيديوهات',platform:'المنصة',payPref:'طريقة الدفع المفضّلة',any:'نحدّدها لاحقاً',next:'ماذا يحدث بعد الإرسال؟',email:'البريد',ig:'إنستغرام',orderT:'طلبك'},
     en:{cMail:'For projects and questions',cIg:'For quick messages',cWhere:'Working remotely',cWhereS:'With clients across the Gulf and the Arab region',cReply:'Within 24 hours',cReplyS:'On working days',feeClient:'Transfer fees charged by the payment provider are paid by the client, and we state them before you pay',feeStudio:'We cover the transfer fees, so you pay only the invoice amount',refund:'Refund policy',details:'Details',choose:'Order',choosePkg:'Order the package',chosen:'✓ Selected',save:'Save',month:'PACKAGE',signedAs:'This request goes to your account: ',needAcct:'When you send, you sign in to track the request from your account',goAcct:'Open my account',ask:'Priced on request',chooseQuote:'Request a quote',from:'From',featured:'Most requested',watch:'Watch: ',all:'All',
-        svc:{editing:'Editing',motion:'Motion',social:'Social',films:'Films'},total:'Estimated total',quote:'Based on brief',
+        svc:{editing:'Editing',motion:'Motion',social:'Social',films:'Films',digital:'Web & apps'},total:'Estimated total',quote:'Based on brief',
         sending:'Sending…',sent:'We have your request',gotStep:'Request received',now:'Now',stepOf:'Step {n} of 3',notSet:'Not set',later:'To be agreed',copiedNo:'Request number copied',
         offline:'Your request is ready',offlineP:'We copied your request details. Send them to us on Instagram and we will reply with a clear plan.',copy:'Copy details',copied:'Copied',openIG:'Open Instagram',
         pickFirst:'Choose a service first',reel:'Showreel',watchReel:'Watch the showreel',brief:'Brief',challenge:'Challenge',idea:'Idea',execution:'Execution',result:'Result',wa:'Message us on WhatsApp',draft:'You are viewing a draft from the admin panel.',exit:'Exit preview',pkg:'Package',addons:'Add-ons',none:'None',qty:'Number of videos',platform:'Platform',payPref:'Preferred payment',any:'Decide later',next:'What happens after you send?',email:'Email',ig:'Instagram',orderT:'Your request'}
@@ -358,6 +358,11 @@
       '<path class="trace" pathLength="1" d="M16 76C56 76 64 16 112 16" fill="none" stroke="#3FE0E8" stroke-width="2.4" stroke-linecap="round"/>'+
       '<path d="M16 76H52M112 16H74" stroke="#AEBBD2" stroke-opacity=".6"/><circle cx="52" cy="76" r="2.6" fill="#AEBBD2"/><circle cx="74" cy="16" r="2.6" fill="#AEBBD2"/>'+
       '<rect class="kf" x="11" y="71" width="10" height="10" fill="#E07BE0" transform="rotate(45 16 76)"/><rect class="kf k2" x="107" y="11" width="10" height="10" fill="#E07BE0" transform="rotate(45 112 16)"/></svg>',
+    web:'<svg class="prop web" viewBox="0 0 150 104" aria-hidden="true"><rect x="1" y="1" width="148" height="102" rx="9" fill="#0b0f26" stroke="#2a3366"/>'+
+      '<path d="M1 20h148" stroke="#2a3366"/><circle cx="13" cy="10.5" r="3" fill="#2a3366"/><circle cx="23" cy="10.5" r="3" fill="#2a3366"/><circle cx="33" cy="10.5" r="3" fill="#2a3366"/>'+
+      '<rect x="46" y="6" width="90" height="9" rx="4.5" fill="#141a3c"/><path d="M14 36h34M54 36h22" stroke="#2E62FF" stroke-width="4" stroke-linecap="round"/>'+
+      '<path d="M24 50h44M74 50h30" stroke="#AEBBD2" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><path d="M24 64h26M56 64h46" stroke="#3FE0E8" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>'+
+      '<path d="M14 78h30" stroke="#8B5CFF" stroke-width="4" stroke-linecap="round"/><path class="caret" d="M50 72v12" stroke="#3FE0E8" stroke-width="2.4" stroke-linecap="round"/></svg>',
     social:'<svg class="prop phone" viewBox="0 0 70 124" aria-hidden="true"><defs><linearGradient id="ebph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E62FF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient></defs>'+
       '<rect x="2" y="2" width="66" height="120" rx="12" fill="#0b0f26" stroke="#3a4278" stroke-width="2"/><rect x="7" y="8" width="56" height="108" rx="8" fill="url(#ebph)"/><rect x="26" y="11" width="18" height="4" rx="2" fill="#0b0f26"/>'+
       '<path d="M14 98h26M14 104h18" stroke="#EEF2F6" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/><path d="M28 50l14 9-14 9z" fill="#EEF2F6" fill-opacity=".85"/>'+
@@ -371,11 +376,18 @@
     var sim=grid.dataset.similar; if(sim){ var me=(C.projects||[]).filter(function(x){ return x&&x.slug===sim; })[0]||{};
       list=list.filter(function(x){ return x.slug!==sim; }); list=list.filter(function(x){ return x.service===me.service; }).concat(list.filter(function(x){ return x.service!==me.service; })); }
     var limit=+grid.dataset.limit||0, head=document.getElementById('workHead'), filters=document.getElementById('filters');
-    if(!list.length) return;
+    // the case study (Eyeblink Digital, 2 Dec): its card comes first on the works page and opens its own page
+    var DC=C.digital&&C.digital.case, dcard=!grid.dataset.limit&&!sim&&DC&&DC.onWork!==false&&L(DC.h1)?
+      '<div class="pw glass dcard" data-service="digital"><a class="proj slot" href="work/eyeblink-platform" data-service="digital">'+
+        '<div class="rec"><span>EYEBLINK DIGITAL</span><b>● CASE 01</b></div>'+
+        '<div class="desk wide"><span class="sheet"></span><div class="pol"><i class="tape"></i><div class="ph"><img alt="" loading="lazy" src="'+esc(url('assets/img/digital/case-card-'+lang+'.jpg'))+'"></div>'+
+        '<span class="cap">DIGITAL · 2026</span></div>'+PROPS.web+'</div>'+
+        '<div><h3>'+esc(L(DC.h1))+'</h3>'+(L(DC.card)?'<span class="soon">'+esc(L(DC.card))+'</span>':'')+'</div></a></div>' : '';
+    if(!list.length&&!dcard) return;
     if(limit) list=list.slice(0,limit);
     if(head){ var e=head.querySelector('.eyebrow'); if(e) e.textContent='SELECTED WORK'; var h=head.querySelector('h1,h2'); if(h) h.textContent=L(C.work.filledH); var p=head.querySelector('p'); if(p) p.textContent=L(C.work.filledP); }
     grid.classList.add('has-projects');
-    grid.innerHTML=list.map(function(p,i){
+    grid.innerHTML=dcard+list.map(function(p,i){
       var lab=((C.services||[]).filter(function(x){return x.id===p.service})[0]||{}).label||'WORK';
       // the cover is always what shows; the short preview sits on top, invisible, and plays only while the pointer is over the work
       var media='<img alt="" loading="lazy"'+(p.poster?' src="'+esc(url(p.poster))+'"':' data-auto="1"')+'>'+
@@ -394,7 +406,7 @@
     loadViews();
     [].forEach.call(grid.querySelectorAll('.pshare'),function(b){ b.addEventListener('click',function(){ shareWork(list[+b.dataset.share],b); }); });
     [].forEach.call(grid.querySelectorAll('.plike'),function(b){ b.addEventListener('click',function(){ likeWork(b); }); });
-    [].forEach.call(grid.querySelectorAll('.proj'),function(b){ b.addEventListener('click',function(){ openLB(list[+b.dataset.i]); }); b._p=list[+b.dataset.i];
+    [].forEach.call(grid.querySelectorAll('.proj[data-i]'),function(b){ b.addEventListener('click',function(){ openLB(list[+b.dataset.i]); }); b._p=list[+b.dataset.i];
       b.addEventListener('pointerenter',function(e){ if(e.pointerType!=='mouse') return; clearTimeout(b._wt); b._wt=setTimeout(function(){ warmLB(b._p); },180); });
       b.addEventListener('pointerleave',function(){ clearTimeout(b._wt); });
       var im=b.querySelector('img[data-auto]'); if(im) thumbFor(list[+b.dataset.i],im); });
@@ -419,6 +431,7 @@
       centerPreview(); rowPreview();
     }
     var used=(C.services||[]).map(function(s){return s.id}).filter(function(k){return list.some(function(p){return p.service===k})});
+    if(dcard) used.push('digital');
     if(filters && !limit && list.length>=4 && used.length>1){
       filters.hidden=false;
       filters.innerHTML=[['all',UI.all]].concat(used.map(function(k){return [k,UI.svc[k]||k]})).map(function(o,i){return '<button type="button" data-f="'+o[0]+'" aria-pressed="'+(i===0)+'">'+o[1]+'</button>'}).join('');

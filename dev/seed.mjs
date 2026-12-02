@@ -8,11 +8,14 @@ const arg = process.argv[2];
 const C = arg ? JSON.parse(readFileSync(arg, "utf8")) : await (await fetch("https://eyeblinkstudio.com/api/content")).json();
 if (!C || !C.services || !C.hero) throw new Error("that is not the site's content");
 const at = C.updatedAt; delete C.updatedAt;
+// sections the panel has not published yet (added in the code since) keep their built-in words
+try { const old = JSON.parse(readFileSync("content.json", "utf8")); for (const k in old) if (!(k in C)) C[k] = old[k]; } catch {}
 const inline = JSON.stringify(C).replace(/<\//g, "<\\/");   // safe inside <script>
 
 writeFileSync("content.json", JSON.stringify(C, null, 1) + "\n");
 writeFileSync("content.js", "window.EB_SEED=" + inline + ";\n");
-const pages = [...readdirSync(".").filter(f => f.endsWith(".html")), ...readdirSync("en").filter(f => f.endsWith(".html")).map(f => "en/" + f)];
+const html = d => readdirSync(d).filter(f => f.endsWith(".html")).map(f => (d === "." ? "" : d + "/") + f);
+const pages = [...html("."), ...html("en"), ...html("work"), ...html("en/work")];   // work/: the case studies
 let n = 0;
 for (const f of pages) {
   const t = readFileSync(f, "utf8");

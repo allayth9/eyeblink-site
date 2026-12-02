@@ -1299,5 +1299,321 @@
   "pjsoec:13uaqw3": 1,
   "8v5u3p:1pzvdwg": 1,
   "nneynn:t7ppd5": 1
+ },
+ "digital": {
+  "case": {
+   "onWork": true,
+   "eyebrow": "EYEBLINK DIGITAL · CASE 01",
+   "h1": {
+    "ar": "منصة Eyeblink",
+    "en": "The Eyeblink Platform"
+   },
+   "lead": {
+    "ar": "ثلاثة منتجات في منظومة واحدة: موقع يبيع، ومساحة يتابع منها العملاء مشاريعهم، ولوحة يُدار بها الاستوديو كل يوم",
+    "en": "Three products in one system: a site that sells, a space where clients follow their projects, and a console the studio runs on every day"
+   },
+   "card": {
+    "ar": "موقع، ومساحة عملاء، ولوحة استوديو في منظومة واحدة",
+    "en": "A site, a client space and a studio console in one system"
+   },
+   "facts": [
+    {
+     "k": {
+      "ar": "العميل",
+      "en": "Client"
+     },
+     "v": {
+      "ar": "Eyeblink Studio",
+      "en": "Eyeblink Studio"
+     }
+    },
+    {
+     "k": {
+      "ar": "النطاق",
+      "en": "Scope"
+     },
+     "v": {
+      "ar": "الاستراتيجية، والتجربة والواجهة، والهندسة، والأمان",
+      "en": "Strategy, UX and UI, engineering, security"
+     }
+    },
+    {
+     "k": {
+      "ar": "المدة",
+      "en": "Time"
+     },
+     "v": {
+      "ar": "31 يوماً",
+      "en": "31 days"
+     }
+    },
+    {
+     "k": {
+      "ar": "المنصات",
+      "en": "Platforms"
+     },
+     "v": {
+      "ar": "الويب، وiPhone وAndroid كتطبيق قابل للتثبيت",
+      "en": "The web, and iPhone and Android as an installable app"
+     }
+    }
+   ],
+   "challenge": {
+    "h": {
+     "ar": "مكان واحد بدل خمس أدوات",
+     "en": "One place instead of five tools"
+    },
+    "p": {
+     "ar": "استوديو يعمل عن بُعد مع عملاء في ثماني دول، يحتاج مكاناً واحداً يبيع فيه، ويسلّم، ويراجع مع عملائه، ويحصّل، دون أن يتنقّل أحد بين المحادثات والملفات والفواتير. ومعيار لا يتنازل عنه: عربي أولاً، وسريع على أي هاتف، وآمن كمنصة مالية",
+     "en": "A studio working remotely with clients in eight countries needed one place to sell, deliver, review with its clients and get paid, without anyone moving between chats, files and invoices. And a standard it would not lower: Arabic first, fast on any phone, and secure like a financial platform"
+    }
+   },
+   "products": {
+    "h": {
+     "ar": "ثلاثة منتجات، لغة واحدة",
+     "en": "Three products in one language"
+    },
+    "items": [
+     {
+      "name": {
+       "ar": "الموقع",
+       "en": "The site"
+      },
+      "p": {
+       "ar": "بلغتين وترجمة تلقائية، ولوحة تتحكم بكل نص وصورة وسعر، وافتتاحية بضوء حقيقي",
+       "en": "Two languages with automatic translation, a console that controls every word, image and price, and an opening in real light"
+      }
+     },
+     {
+      "name": {
+       "ar": "مساحة العميل",
+       "en": "The client space"
+      },
+      "p": {
+       "ar": "مهام ونسخ، ومراجعة الفيديو على اللحظة نفسها، وموافقات وفواتير وإشعارات، وتُثبَّت كتطبيق",
+       "en": "Tasks and versions, video review on the exact moment, approvals, invoices and notifications, installable as an app"
+      }
+     },
+     {
+      "name": {
+       "ar": "لوحة الاستوديو",
+       "en": "The studio console"
+      },
+      "p": {
+       "ar": "طلبات وعملاء، وعروض أسعار وعقود بتوقيع إلكتروني، وفريق بصلاحيات، وتنبيهات فورية",
+       "en": "Requests and clients, quotes and contracts signed online, a team with permissions, and instant alerts"
+      }
+     }
+    ]
+   },
+   "arch": {
+    "h": {
+     "ar": "أربع طبقات، لكل واحدة مسؤولية واضحة",
+     "en": "Four layers with one clear job each"
+    },
+    "items": [
+     {
+      "name": {
+       "ar": "الواجهة",
+       "en": "Interface"
+      },
+      "p": {
+       "ar": "عربي وإنجليزي، للهاتف أولاً، 60 إطاراً في الثانية",
+       "en": "Arabic and English, phone first, 60 frames a second"
+      }
+     },
+     {
+      "name": {
+       "ar": "الخدمات",
+       "en": "Services"
+      },
+      "p": {
+       "ar": "27 خدمة خلفية: الطلبات، والمهام، والفواتير، والإشعارات",
+       "en": "27 back-end services: requests, tasks, invoices, notifications"
+      }
+     },
+     {
+      "name": {
+       "ar": "البيانات",
+       "en": "Data"
+      },
+      "p": {
+       "ar": "41 جدولاً، وتخزين خاص للملفات، ونسخ احتياطية مشفّرة",
+       "en": "41 tables, private file storage, encrypted backups"
+      }
+     },
+     {
+      "name": {
+       "ar": "الحافة",
+       "en": "Edge"
+      },
+      "p": {
+       "ar": "تعمل من أقرب نقطة للزائر حول العالم، ومراقبة كل خمس دقائق",
+       "en": "Served from the point nearest each visitor, watched every five minutes"
+      }
+     }
+    ]
+   },
+   "security": {
+    "h": {
+     "ar": "آمنة كمنصة مالية",
+     "en": "Secure like a financial platform"
+    },
+    "items": [
+     {
+      "name": {
+       "ar": "تحقق بخطوتين",
+       "en": "Two-step sign-in"
+      },
+      "p": {
+       "ar": "بصمة الوجه أو الإصبع، أو تطبيق المصادقة، أو رموز احتياطية",
+       "en": "Face or fingerprint, an authenticator app, or backup codes"
+      }
+     },
+     {
+      "name": {
+       "ar": "نسخ احتياطية مشفّرة",
+       "en": "Encrypted backups"
+      },
+      "p": {
+       "ar": "بمفتاح لا يملكه الخادم، ولا تُفتح إلا في المتصفح",
+       "en": "With a key the server never holds, opened only in the browser"
+      }
+     },
+     {
+      "name": {
+       "ar": "حارس الموقع",
+       "en": "A guard on the site"
+      },
+      "p": {
+       "ar": "فحص كل خمس دقائق، وتنبيه فوري عند أي خطأ",
+       "en": "A check every five minutes, and an alert the moment anything fails"
+      }
+     },
+     {
+      "name": {
+       "ar": "جلسات محكومة",
+       "en": "Controlled sessions"
+      },
+      "p": {
+       "ar": "تغيير كلمة المرور يُخرج كل الأجهزة الأخرى",
+       "en": "Changing the password signs every other device out"
+      }
+     },
+     {
+      "name": {
+       "ar": "سياسة محتوى صارمة",
+       "en": "A strict content policy"
+      },
+      "p": {
+       "ar": "لا يعمل في الصفحة إلا ما نسمح به",
+       "en": "Nothing runs on a page unless we allow it"
+      }
+     },
+     {
+      "name": {
+       "ar": "الخصوصية",
+       "en": "Privacy"
+      },
+      "p": {
+       "ar": "يحذف العميل حسابه بنفسه، مع مهلة استعادة 14 يوماً",
+       "en": "Clients delete their own account, with 14 days to change their mind"
+      }
+     }
+    ]
+   },
+   "numbers": [
+    {
+     "value": "31",
+     "label": {
+      "ar": "يوماً من الفكرة إلى منصة متكاملة",
+      "en": "days from the idea to a complete platform"
+     }
+    },
+    {
+     "value": "41",
+     "label": {
+      "ar": "جدول بيانات",
+      "en": "data tables"
+     }
+    },
+    {
+     "value": "36",
+     "label": {
+      "ar": "صفحة بلغتين",
+      "en": "pages in two languages"
+     }
+    },
+    {
+     "value": "59",
+     "label": {
+      "ar": "اختباراً آلياً في المتصفح مع كل تحديث",
+      "en": "automated browser tests on every update"
+     }
+    }
+   ],
+   "time": {
+    "h": {
+     "ar": "أربعة أسابيع",
+     "en": "Four weeks"
+    },
+    "items": [
+     {
+      "name": {
+       "ar": "الأسبوع الأول",
+       "en": "Week one"
+      },
+      "p": {
+       "ar": "الهوية، والموقع، ولوحة الاستوديو، ومساحة العميل",
+       "en": "The identity, the site, the studio console and the client space"
+      }
+     },
+     {
+      "name": {
+       "ar": "الأسبوع الثاني",
+       "en": "Week two"
+      },
+      "p": {
+       "ar": "الفريق والعقود، ومراجعة الفيديو، والتخزين الخاص",
+       "en": "The team and contracts, video review, private storage"
+      }
+     },
+     {
+      "name": {
+       "ar": "الأسبوع الثالث",
+       "en": "Week three"
+      },
+      "p": {
+       "ar": "التحقق بخطوتين وطبقات الأمان",
+       "en": "Two-step sign-in and the security layers"
+      }
+     },
+     {
+      "name": {
+       "ar": "الأسبوع الرابع",
+       "en": "Week four"
+      },
+      "p": {
+       "ar": "الامتثال، وإعادة تصميم المساحة، والحارس، والنسخ المشفّرة",
+       "en": "Compliance, the client space redesigned, the guard, encrypted backups"
+      }
+     }
+    ]
+   },
+   "cta": {
+    "h": {
+     "ar": "حضور رقمي يليق بما تبنيه",
+     "en": "A digital presence worthy of what you build"
+    },
+    "p": {
+     "ar": "نصمّم ونبني المواقع والمتاجر والتطبيقات والمنصات بالمعيار نفسه",
+     "en": "We design and build websites, stores, apps and platforms to the same standard"
+    },
+    "btn": {
+     "ar": "ابدأ مع Eyeblink Digital",
+     "en": "Start with Eyeblink Digital"
+    }
+   }
+  }
  }
 }
