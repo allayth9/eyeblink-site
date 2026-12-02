@@ -199,6 +199,19 @@
       {h:'المخرجات', fields:[{p:'digital.case.outcome.h', t:'bi', l:'العنوان'},{p:'digital.case.outcome.p', t:'bita', l:'ما سُلّم فعلاً'}]},
       {h:'الأرقام', hint:'أرقام حقيقية ومقاسة فقط.', rep:{p:'digital.case.numbers', fixed:1, name:function(x){ return (x.value||'')+' '+((x.label&&x.label.ar)||''); }, fields:[{p:'value', t:'text', l:'الرقم', ltr:1},{p:'label', t:'bi', l:'الوصف'}]}},
       {h:'الدعوة', fields:[{p:'digital.case.cta.h', t:'bi', l:'العنوان'},{p:'digital.case.cta.p', t:'bi', l:'السطر'},{p:'digital.case.cta.btn', t:'bi', l:'الزر'}]} ]},
+    {id:'wing', title:'صفحة Eyeblink Digital', secs:[
+      {h:'أول شاشة', hint:'صفحة الجناح: eyeblinkstudio.com/digital. الجزء الملوّن من العنوان بين <span class="grad"> و</span>.', fields:[
+        {p:'digital.wing.sub', t:'bi', l:'الوصف تحت الاسم'},
+        {p:'digital.wing.h1', t:'bi', l:'العنوان'},
+        {p:'digital.wing.lead', t:'bita', l:'الفقرة'},
+        {p:'digital.wing.btn', t:'bi', l:'الزر الأول (للتواصل)'},
+        {p:'digital.wing.caseBtn', t:'bi', l:'الزر الثاني (لدراسة الحالة)'} ]},
+      {h:'الطبقات', hint:'خمس طبقات بالضبط، بترتيب الرسم: من الأعلى (الواجهة) إلى الأسفل (البنية).', fields:[{p:'digital.wing.layers.h', t:'bi', l:'العنوان'},{p:'digital.wing.layers.p', t:'bita', l:'الفقرة'}], rep:{p:'digital.wing.layers.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'eyebrow', t:'text', l:'السطر اللاتيني الصغير', ltr:1},{p:'p', t:'bita', l:'الوعد: سطر واحد'},{p:'list', t:'bilist', l:'التفاصيل', hint:'كل تفصيل بسطر'}]}},
+      {h:'ما نبنيه', hint:'إذا تُرك سعر النوع فارغاً يظهر «السعر عند التواصل».', fields:[{p:'digital.wing.types.h', t:'bi', l:'العنوان'},{p:'digital.wing.types.p', t:'bita', l:'السطر تحت العنوان'},{p:'digital.wing.types.price', t:'bi', l:'النص حين لا يوجد سعر'}], rep:{p:'digital.wing.types.items', split:{all:'كل الأنواع', addL:'+ نوع'}, name:function(x){ return (x.name&&x.name.ar)||'نوع'; }, add:function(){ return {key:'t'+Date.now().toString(36),eyebrow:'',name:bi('نوع جديد',''),p:bi(),tech:'',why:bi(),price:bi()}; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'eyebrow', t:'text', l:'السطر اللاتيني الصغير', ltr:1},{p:'p', t:'bita', l:'الوعد'},{p:'tech', t:'text', l:'التقنيات', ltr:1},{p:'why', t:'bita', l:'لماذا هذه التقنيات'},{p:'price', t:'bi', l:'السعر', hint:'مثلاً: يبدأ من 1,500$'}]}},
+      {h:'المراحل', fields:[{p:'digital.wing.journey.h', t:'bi', l:'العنوان'},{p:'digital.wing.journey.p', t:'bita', l:'السطر تحت العنوان'},{p:'digital.wing.journey.get', t:'bi', l:'تسمية «ما تستلمه»'},{p:'digital.wing.journey.ok', t:'bi', l:'تسمية «ما توافق عليه»'}], rep:{p:'digital.wing.journey.items', split:{all:'كل المراحل', addL:'+ مرحلة'}, name:function(x,i){ return (i+1)+'. '+((x.name&&x.name.ar)||''); }, add:function(){ return {name:bi('مرحلة جديدة',''),do:bi(),get:bi(),ok:bi()}; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'do', t:'bita', l:'ما نعمله'},{p:'get', t:'bita', l:'ما يستلمه العميل'},{p:'ok', t:'bita', l:'ما يوافق عليه'}]}},
+      {h:'الوعود', rep:{p:'digital.wing.journey.promises', fixed:1, name:function(x){ return (x.h&&x.h.ar)||''; }, fields:[{p:'h', t:'bi', l:'العنوان'},{p:'p', t:'bita', l:'السطر'}]}},
+      {h:'الدعوة', fields:[{p:'digital.wing.caseCard.btn', t:'bi', l:'رابط دراسة الحالة'},{p:'digital.wing.cta.h', t:'bi', l:'العنوان'},{p:'digital.wing.cta.p', t:'bi', l:'السطر'},{p:'digital.wing.cta.btn', t:'bi', l:'الزر'}]},
+      {h:'بطاقة الخدمات', hint:'البطاقة الخامسة العريضة في صفحة الخدمات، وعنوانها عنوان «أول شاشة».', fields:[{p:'digital.wing.card.p', t:'bita', l:'السطر'},{p:'digital.wing.card.tags', t:'bilist', l:'الكلمات', hint:'كل كلمة بسطر'},{p:'digital.wing.card.more', t:'bi', l:'الرابط'}]} ]},
     {id:'about', title:'من نحن', secs:[
       {h:'المقدمة', fields:[{p:'about.h1', t:'bi', l:'العنوان'},{p:'about.lead', t:'bita', l:'الوصف'}]},
       {h:'نبذة عنّا', fields:[{p:'about.bioH', t:'bi', l:'العنوان'},{p:'about.bio', t:'bilist', l:'الفقرات', hint:'كل فقرة بسطر'},{p:'about.values', t:'bilist', l:'القيم', hint:'كل قيمة بسطر'}]} ]},
@@ -393,7 +406,7 @@
   document.addEventListener('touchmove',function(e){ if(DRAG) e.preventDefault(); },{passive:false});   // no page scroll while carrying a row
   document.addEventListener('contextmenu',function(e){ if(e.target.closest('.rsplit .rrow')) e.preventDefault(); });
   // where each content section lives on the site
-  var SITEPG={home:'/',services:'/services.html',packages:'/pricing.html',work:'/work.html',digital:'/work/eyeblink-platform',about:'/about.html',contact:'/contact.html',payments:'/pricing.html'};
+  var SITEPG={home:'/',services:'/services.html',packages:'/pricing.html',work:'/work.html',digital:'/work/eyeblink-platform',wing:'/digital',about:'/about.html',contact:'/contact.html',payments:'/pricing.html'};
   function secNav(tab){ var pg=SITEPG[tab.id];
     return '<nav class="secnav" aria-label="أقسام الصفحة">'+(tab.secs.length>1?tab.secs.map(function(s,i){ var n=s.rep?(get(C,s.rep.p)||[]).length:0;
       return '<button type="button" data-secgo="'+i+'"'+(i===Math.min(SECT[tab.id]||0,tab.secs.length-1)?' class="on" aria-current="true"':'')+'>'+esc(s.h)+(n?' <small>'+n+'</small>':'')+'</button>'; }).join(''):'')+
