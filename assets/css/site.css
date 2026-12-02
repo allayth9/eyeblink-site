@@ -3408,11 +3408,11 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 .dc-mod.tall .dc-mod-img img{border-radius:30px}
 /* the architecture: four layers in glass, drifting apart and back (transform only: each its own keyframes, no var() in them) */
 .dc-arch .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,5vw,64px);align-items:center}
-.dc-arch ol,.dc-time ol{list-style:none;margin:clamp(16px,2.4vw,28px) 0 0;padding:0}
+.dc-arch ol{list-style:none;margin:clamp(16px,2.4vw,28px) 0 0;padding:0}
 .dc-arch ol{display:grid;gap:10px}
 .dc-arch li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(var(--k-card-rgb),.35)}
-.dc-arch b,.dc-time b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--light)}
-.dc-arch li span,.dc-time li span{font-size:15px;line-height:1.85;color:var(--mist)}
+.dc-arch b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--light)}
+.dc-arch li span{font-size:15px;line-height:1.85;color:var(--mist)}
 .dc-stack{position:relative;height:clamp(260px,30vw,360px);perspective:900px;display:grid;place-items:center}
 .dc-stack i{position:absolute;width:min(56%,250px);aspect-ratio:1;border-radius:22px;
   background:linear-gradient(135deg,rgba(var(--k-white-rgb),.16),rgba(var(--k-white-rgb),.03));box-shadow:inset 0 0 0 1px rgba(var(--k-light-rgb),.32),0 0 34px rgba(var(--k-hour-rgb),.2)}
@@ -3441,11 +3441,6 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 .dc-nums dt{font-family:var(--latin);font-weight:200;font-size:clamp(44px,5.6vw,72px);line-height:1.1;unicode-bidi:isolate;
   background:linear-gradient(180deg,var(--k-white),rgba(var(--k-ice-rgb),.85));-webkit-background-clip:text;background-clip:text;color:transparent}
 .dc-nums dd{margin:0;font-size:14.5px;line-height:1.7;color:var(--mist)}
-.dc-time ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
-.dc-time ol::before{content:"";position:absolute;top:7px;inset-inline:6%;height:1px;background:linear-gradient(to right,rgba(var(--k-horizon-rgb),.15),var(--k-horizon))}
-html[dir="rtl"] .dc-time ol::before{background:linear-gradient(to left,rgba(var(--k-horizon-rgb),.15),var(--k-horizon))}
-.dc-time li{position:relative;padding:30px 12px 0;display:grid;gap:6px;align-content:start}
-.dc-time li::before{content:"";position:absolute;top:0;inset-inline-start:12px;width:15px;height:15px;border-radius:50%;background:var(--k-night);box-shadow:inset 0 0 0 2px var(--k-horizon),0 0 12px rgba(var(--k-horizon-rgb),.5)}
 .dc-cta-in{text-align:center;display:grid;justify-items:center;gap:12px;padding:clamp(34px,6vw,72px) 16px;border-radius:34px;
   background:radial-gradient(60% 100% at 50% 0%,rgba(var(--k-hour-rgb),.35),transparent 70%);box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.12)}
 .dc-cta-in h2{margin:0;max-width:16em}
@@ -3468,11 +3463,6 @@ html[dir="rtl"] .dc-time ol::before{background:linear-gradient(to left,rgba(var(
   .dc-facts dl>div:nth-child(n+3){border-top:1px solid var(--line)}
   .dc-nums dl>div:nth-child(n+3){border-top:1px solid rgba(var(--k-light-rgb),.08)}
   .dc-stage{-webkit-mask:radial-gradient(ellipse closest-side at 50% 56%,#000 66%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.14) 92%,transparent 100%);mask:radial-gradient(ellipse closest-side at 50% 56%,#000 66%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.14) 92%,transparent 100%)}
-  .dc-time ol{grid-template-columns:minmax(0,1fr);gap:18px}
-  .dc-time ol::before{inset-inline:auto;inset-inline-start:19px;top:8px;bottom:8px;width:1px;height:auto;background:linear-gradient(180deg,rgba(var(--k-horizon-rgb),.15),var(--k-horizon))}
-  html[dir="rtl"] .dc-time ol::before{background:linear-gradient(180deg,rgba(var(--k-horizon-rgb),.15),var(--k-horizon))}
-  .dc-time li{padding:0;padding-inline-start:42px}
-  .dc-time li::before{top:6px}
   .dc-arch li{grid-template-columns:84px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){ .dc-stack i{animation:none} }
