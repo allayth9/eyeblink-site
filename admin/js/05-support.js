@@ -36,11 +36,11 @@
   });
   function renderOrders(){
     renderTabs();
-    var list=ORDERS.filter(function(o){ return OFILTER==='all'||(OFILTER==='follow'?dueFollow(o):o.status===OFILTER); });
-    var count=function(st){ return ORDERS.filter(function(o){return o.status===st}).length; }, due=ORDERS.filter(dueFollow).length;
+    var list=ORDERS.filter(function(o){ return OFILTER==='all'||(OFILTER==='follow'?dueFollow(o):OFILTER==='digital'?isDigital(o):o.status===OFILTER); });
+    var count=function(st){ return ORDERS.filter(function(o){return o.status===st}).length; }, due=ORDERS.filter(dueFollow).length, dg=ORDERS.filter(isDigital).length;
     var methods=((C.payments&&C.payments.methods)||[]);
     var head='<section class="sec"><div class="crm-top"><h3>الطلبات والفرص</h3><button class="btn sm'+(NEWOPP?'':' primary')+'" type="button" data-oppnew>'+(NEWOPP?'إغلاق':'+ فرصة جديدة')+'</button></div>'+(NEWOPP?oppForm():'')+funnel()+
-      '<div class="chips">'+[['all','الكل',ORDERS.length]].concat(due?[['follow','بحاجة إلى متابعة',due]]:[]).concat(Object.keys(ST).map(function(k){return [k,ST[k],count(k)]})).map(function(x){return '<button type="button" class="btn sm'+(OFILTER===x[0]?' primary':'')+(x[0]==='follow'?' due':'')+'" data-ofilter="'+x[0]+'">'+x[1]+(x[2]?' <small>'+x[2]+'</small>':'')+'</button>'}).join('')+'</div>'+
+      '<div class="chips">'+[['all','الكل',ORDERS.length]].concat(due?[['follow','بحاجة إلى متابعة',due]]:[]).concat(dg?[['digital','EYEBLINK DIGITAL',dg]]:[]).concat(Object.keys(ST).map(function(k){return [k,ST[k],count(k)]})).map(function(x){return '<button type="button" class="btn sm'+(OFILTER===x[0]?' primary':'')+(x[0]==='follow'?' due':'')+(x[0]==='digital'?' lat':'')+'" data-ofilter="'+x[0]+'">'+x[1]+(x[2]?' <small>'+x[2]+'</small>':'')+'</button>'}).join('')+'</div>'+
       '<details class="crmset"><summary class="small muted">أسباب الخسارة (عند إلغاء طلب)</summary><textarea id="lostList" dir="auto" rows="6">'+esc(lostReasons().join('\n'))+'</textarea><div class="actions"><span class="small muted">كل سبب بسطر</span><button class="btn sm" type="button" data-lostsave>حفظ</button></div></details>'+
       (!LIVE?'<p class="hint">هذا طلب تجريبي ليظهر لك طريقة العمل. الطلبات الحقيقية تصل هنا بعد نشر الموقع على Cloudflare.</p>':'')+'</section>';
     if(!list.length){ $('#panel').innerHTML=head+'<div class="sec"><div class="empty">لا توجد طلبات هنا.</div></div>'; return; }
@@ -53,11 +53,11 @@
       return '<div class="order item odetail" data-okey="'+k+'"><div class="odh"><button class="btn sm oback" type="button" data-oback>‹ كل الطلبات</button><span class="chev">‹</span><span class="code">'+esc(o.code)+'</span><span class="pill '+esc(o.status)+'">'+esc(ST[o.status]||o.status)+(o.status==='cancelled'&&o.lostReason?' · '+esc(o.lostReason):'')+'</span>'+(o.manual?'<span class="pill src">'+esc(SRC[srcOf(o)]||'')+'</span>':'')+(dueFollow(o)?'<span class="pill due">متابعة'+(o.followUp<todayISO()?' متأخرة':' اليوم')+'</span>':o.followUp&&o.status!=='cancelled'&&o.status!=='delivered'?'<span class="pill">متابعة '+esc(fdate(o.followUp))+'</span>':'')+(o.paid?'<span class="pill paid">مدفوع</span>':'')+(o.unread?'<span class="pill unread">'+o.unread+' رسالة جديدة</span>':'')+
         '<b>'+esc(o.name)+' · '+esc(o.packageName||o.package)+'</b><span class="muted small">'+esc(new Date(o.createdAt).toLocaleDateString('ar'))+'</span></div><div class="body">'+
         '<div class="grid2"><div>'+
-          '<div class="small muted">الطلب</div><div><b>'+esc(o.packageName||o.package)+'</b>'+(o.total?' · التقدير: <span dir="ltr">'+esc(o.total)+'</span>':'')+(o.qty>1?' · <b>×'+o.qty+'</b>':'')+(o.addons&&o.addons.length?'<br>إضافات: '+esc(o.addons.join('، ')):'')+((o.platforms||[]).length?'<br>المنصات: <span dir="ltr">'+esc(o.platforms.join(', '))+'</span>':'')+(o.payPref?'<br>الدفع المفضّل: '+esc(o.payPref):'')+'</div>'+
+          '<div class="small muted">الطلب</div><div><b>'+esc(o.packageName||o.package)+'</b>'+(o.total&&!isDigital(o)?' · التقدير: <span dir="ltr">'+esc(o.total)+'</span>':'')+(o.qty>1?' · <b>×'+o.qty+'</b>':'')+(o.addons&&o.addons.length&&!isDigital(o)?'<br>إضافات: '+esc(o.addons.join('، ')):'')+((o.platforms||[]).length?'<br>المنصات: <span dir="ltr">'+esc(o.platforms.join(', '))+'</span>':'')+(o.payPref?'<br>الدفع المفضّل: '+esc(o.payPref):'')+'</div>'+
           '<div class="small muted" style="margin-top:8px">العميل</div><div>'+esc(o.name)+(o.email?' — <span dir="ltr" style="user-select:all">'+esc(o.email)+'</span>':'')+(o.contact?'<br><span class="muted small">تواصل خارجي:</span> <span dir="ltr" style="user-select:all">'+esc(o.contact)+'</span>':'')+'</div>'+
           (o.visit&&!o.visit.manual?'<div class="small muted" style="margin-top:8px">مصدر الزيارة</div><div class="small visit">'+[o.visit.source&&('المصدر: <b dir="ltr">'+esc(o.visit.source)+'</b>'),o.visit.utm&&('حملة: <span dir="ltr">'+esc(o.visit.utm)+'</span>'),o.visit.landing&&('أول صفحة: <span dir="ltr">'+esc(o.visit.landing)+'</span>'),o.visit.visits&&('عدد الزيارات قبل الطلب: '+esc(o.visit.visits)),o.visit.first&&('أول زيارة: '+esc(new Date(o.visit.first).toLocaleDateString('ar'))),(o.visit.country||o.visit.city)&&('الموقع: '+esc([o.visit.city,o.visit.country].filter(Boolean).join('، '))),o.visit.device&&('الجهاز: '+esc(DEV[o.visit.device]||o.visit.device)+' · '+esc(o.visit.os||''))].filter(Boolean).join(' · ')+'</div>':'')+
-          '<div class="small muted" style="margin-top:8px">التفاصيل</div><pre>'+esc(o.details)+'</pre>'+
-          (o.link?'<div dir="ltr" class="small"><a href="'+esc(/^https?:\/\//i.test(o.link)?o.link:'#')+'" target="_blank" rel="noopener">'+esc(o.link)+'</a></div>':'')+(o.deadline?'<div class="small muted">الموعد: '+esc(o.deadlineAt&&window.EBTime?EBTime.fmt(o.deadlineAt):o.deadline)+'</div>':'')+
+          (isDigital(o)?digCard(o,k):'<div class="small muted" style="margin-top:8px">التفاصيل</div><pre>'+esc(o.details)+'</pre>'+
+          (o.link?'<div dir="ltr" class="small"><a href="'+esc(/^https?:\/\//i.test(o.link)?o.link:'#')+'" target="_blank" rel="noopener">'+esc(o.link)+'</a></div>':'')+(o.deadline?'<div class="small muted">الموعد: '+esc(o.deadlineAt&&window.EBTime?EBTime.fmt(o.deadlineAt):o.deadline)+'</div>':''))+
           (o.email&&!hiddenOpp(o)?'<div class="small muted" style="margin-top:12px">المحادثة مع العميل (تظهر له في حسابه)</div><div class="athread">'+thread(o)+'</div>'+
             (o.review?'<div class="areview"><b>تقييم العميل: '+'★★★★★'.slice(0,o.review.stars)+'<span style="opacity:.3">'+'★★★★★'.slice(o.review.stars)+'</span></b>'+(o.review.text?'<p>'+esc(o.review.text)+'</p>':'')+
               (o.review.publish?'<label class="check"><input type="checkbox" data-rapprove="'+k+'"'+(o.review.approved?' checked':'')+'> اعرضه على الموقع</label>':'<span class="muted small">العميل لم يوافق على النشر.</span>')+'</div>':'')+
@@ -76,12 +76,55 @@
         '</div></div></div></div>';
     }).join(''):'<div class="odetail empty-sel">اختر طلباً من القائمة</div>')+'</div>';
   }
+  // Eyeblink Digital: a request for a site, a store, a platform or an app (its package is d-…, or it holds its answers as fields)
+  function isDigital(o){ return !!(o&&(o.digital||/^d-/.test(o.package||''))); }
+  // the file types the site's file route takes (the same list as the site's order window), and what the picker offers
+  var DFTYPES=/^(image\/(jpeg|png|webp|gif|avif|heic|heif)|video\/(mp4|quicktime|webm)|audio\/(mpeg|mp4|wav|x-wav|aac|ogg)|application\/(pdf|zip|x-zip-compressed)|text\/plain)$/,
+    DFACCEPT='image/*,video/mp4,video/quicktime,video/webm,audio/*,application/pdf,.pdf,application/zip,.zip,text/plain,.txt',
+    LNK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M7.3 4.5l1.1-1.1a2.6 2.6 0 0 1 3.7 3.7L11 8.2M8.7 11.5l-1.1 1.1a2.6 2.6 0 0 1-3.7-3.7L5 7.8"/></svg>';
+  function bareLink(l){ return String(l).replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''); }
+  // a digital request as a card: its package, the idea, what it needs, its languages, budget and date, its references, and its files:
+  // the client's (sent with the request or in its conversation) and the studio's own (internal: the client never sees them)
+  function digCard(o,k){ var d=o.digital||{}, idea=d.idea||o.details||'', needs=(d.needs||[]).length?d.needs:(o.addons||[]), links=(d.links||[]).length?d.links:(o.link?[o.link]:[]);
+    var row=function(l,v){ return '<div class="dgx-r"><span class="small muted">'+l+'</span>'+v+'</div>'; }, b=function(v){ return '<b>'+esc(v)+'</b>'; };
+    var cells=[(d.langs||[]).length?row('اللغات',b(d.langs.join('، '))):'', d.budget?row('الميزانية التقريبية',b(d.budget)):'', o.deadline?row('الموعد المستهدف',b(fdate(o.deadline))):''].join('');
+    var theirs=[].concat.apply([],(o.messages||[]).filter(function(m){ return m.from==='client'; }).map(function(m){ return m.files||[]; }));
+    return '<div class="small muted" style="margin-top:8px">تفاصيل الطلب</div><div class="dgx">'+
+      '<div class="dgx-h"><span class="dgk">EYEBLINK DIGITAL</span><b>'+esc(o.packageName||o.package||'')+'</b><span class="small muted">· '+(pnum(o.price)?'<span dir="ltr">'+esc(pfmt(pnum(o.price),(C.packages&&C.packages.currency)||'$'))+'</span>':'السعر عند التواصل')+'</span></div>'+
+      (idea&&idea!=='—'?row('الفكرة','<div class="dgx-p">'+esc(idea)+'</div>'):'')+
+      (needs.length?row('ماذا يحتاج المشروع','<div class="chips">'+needs.map(function(n){ return '<span class="dgc">'+esc(n)+'</span>'; }).join('')+'</div>'):'')+
+      (cells?'<div class="dgx-3">'+cells+'</div>':'')+
+      (links.length?row('المراجع','<div class="chips">'+links.map(function(l){ return /^https?:\/\//i.test(l)?'<a class="dgc" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">'+LNK+'<bdi>'+esc(bareLink(l))+'</bdi></a>':'<span class="dgc"><bdi>'+esc(l)+'</bdi></span>'; }).join('')+'</div>'):'')+
+      row('الملفات والهوية','<div class="dgx-files">'+theirs.map(function(f){ return fileTile(f); }).join('')+(o.studioFiles||[]).map(function(f){ return fileTile(f,1); }).join('')+
+        '<label class="btn sm" data-pick tabindex="0" role="button" title="ملفاتك على هذا الطلب: للاستوديو فقط، ولا يراها العميل">📎 أرفق ملفات<input type="file" multiple hidden accept="'+DFACCEPT+'" data-ofup="'+k+'"></label></div>')+
+    '</div>';
+  }
+  // one file: its kind, its name and size; the studio's own say so, and are removed after the panel's confirm window
+  function fileTile(f,own){ var u=esc(abs(String(f.url||''))), m=/\.([a-z0-9]{1,5})$/i.exec(f.name||''), ext=(m?m[1]:String(f.type||'').split('/')[1]||'file').slice(0,4).toUpperCase();
+    return '<span class="dgf'+(own?' own':'')+'"><a href="'+u+'" target="_blank" rel="noopener noreferrer"><i>'+esc(ext)+'</i><span><bdi>'+esc(f.name||'')+'</bdi><small>'+(f.size?'<bdi dir="ltr">'+fsize(f.size)+'</bdi>':'')+(own?(f.size?' · ':'')+'داخلي':'')+'</small></span></a>'+
+      (own?'<button type="button" class="dgf-x" data-ofrm="'+esc(f.url)+'" aria-label="احذف الملف">×</button>':'')+'</span>'; }
+  // files as the studio's own on a request: uploaded as internal (only the studio opens them), then kept on it in one save; resolves
+  // with how many were kept. The same limits as the server: the site's file types, 20 MB a file, 8 at a time, 40 on a request.
+  function studioUpload(o,files){ var bad=[], room=Math.max(0,40-(o.studioFiles||[]).length);
+    if(files.length>Math.min(8,room)){ toast(room<8?'الحد 40 ملفاً للطلب، وبقي '+room:'حتى 8 ملفات في المرة',true); files=files.slice(0,Math.min(8,room)); }
+    return Promise.all(files.map(function(file){
+      if(!DFTYPES.test(String(file.type||'').toLowerCase())){ bad.push(file.name+' (نوع غير مدعوم)'); return null; }
+      if(file.size>20*1048576){ bad.push(file.name+' (أكبر من 20MB)'); return null; }
+      return fetch(API+'/files',{method:'POST',headers:headers({'content-type':file.type,'x-code':o.code,'x-filename':encodeURIComponent(file.name),'x-internal':'1'}),body:file})
+        .then(function(r){ return r.json(); }).then(function(j){ if(!j.ok) throw new Error(j.error||'fail'); return j.file; })
+        .catch(function(err){ bad.push(file.name+(err.message==='type'||err.message==='content'?' (نوع غير مدعوم)':'')); return null; }); }))
+    .then(function(got){ got=got.filter(Boolean); if(bad.length) toast('تعذّر رفع: '+bad.join('، '),true); if(!got.length) return 0;
+      return fetch(API+'/orders',{method:'PATCH',headers:headers({'content-type':'application/json'}),body:JSON.stringify({key:o.key,addFiles:got})})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ o.studioFiles=(j.order&&j.order.studioFiles)||(o.studioFiles||[]).concat(got); return got.length; })
+        .catch(function(){ toast('رُفعت الملفات ولم تُحفظ على الطلب، حاول مرة أخرى',true); return 0; }); }); }
+  // a file picker in a label opens from the keyboard too
+  document.addEventListener('keydown',function(e){ var l=e.target; if((e.key!=='Enter'&&e.key!==' ')||!l.matches||!l.matches('label[data-pick]')) return; e.preventDefault(); var i=l.querySelector('input[type=file]'); if(i) i.click(); });
   // one line per request: who, which package, the stage, the value, and what is waiting (unread messages, a follow-up due)
   function orderRow(o){ var k=esc(o.key), v=pnum(o.price||o.total), due=dueFollow(o);
     return '<li><button type="button" class="orow st s-'+esc(o.status)+(o.key===OOPEN?' on':'')+(o.unread?' unread':'')+'" data-oselect="'+k+'">'+
       '<span class="orow-m"><b>'+esc(o.name)+'</b><small dir="ltr">'+esc(o.code)+'</small></span>'+
       '<span class="orow-v" dir="ltr">'+(v?esc(pfmt(v,(C.packages&&C.packages.currency)||'$')):'')+'</span>'+
-      '<span class="orow-p">'+esc(o.packageName||o.package||'')+(o.manual?' · '+esc(SRC[srcOf(o)]||''):'')+'</span>'+
+      '<span class="orow-p">'+(isDigital(o)?'<span class="dgt">EYEBLINK DIGITAL</span>':'')+esc(o.packageName||o.package||'')+(o.manual?' · '+esc(SRC[srcOf(o)]||''):'')+'</span>'+
       '<span class="tag s-'+esc(o.status)+'">'+esc(ST[o.status]||o.status)+'</span>'+
       '<span class="orow-x">'+(o.unread?'<i class="ounr">'+o.unread+'</i><span>'+(o.unread>1?'رسائل جديدة':'رسالة جديدة')+'</span>':'')+(due?'<em class="c-warn">متابعة'+(o.followUp<todayISO()?' متأخرة':' اليوم')+'</em>':'')+'</span></button></li>'; }
   // the chosen request (OPICK: chosen by you or by its address, not the first one shown by default)
@@ -96,7 +139,7 @@
   function thread(o){
     var m=o.messages||[]; if(!m.length) return '<div class="muted small">لا رسائل بعد. العميل يرى رسالة ترحيب تلقائية بأنكم سترسلون السعر خلال 24 ساعة.</div>';
     return m.map(function(x){ return '<div class="amsg '+(x.from==='client'?'c':'s')+(x.kind?' k-'+x.kind:'')+'">'+(x.text?'<div>'+esc(x.text).replace(/\n/g,'<br>').replace(/\[(\d{1,2}:\d{2})\]/g,'<b class="tcode">⏱ $1</b>')+'</div>':'')+
-      (x.files||[]).map(function(f){ var u=esc(abs(f.url.replace(/^\//,''))); return /^image\//.test(f.type)?'<a href="'+u+'" target="_blank" rel="noopener noreferrer"><img class="afile" src="'+u+'" alt=""></a>'
+      (x.files||[]).map(function(f){ var u=esc(abs(f.url)); return /^image\//.test(f.type)?'<a href="'+u+'" target="_blank" rel="noopener noreferrer"><img class="afile" src="'+u+'" alt=""></a>'
         : /^video\//.test(f.type)?'<video class="afile" src="'+u+'" controls preload="metadata"></video>' : '<a class="adoc" href="'+u+'" target="_blank" rel="noopener noreferrer">📎 '+esc(f.name)+'</a>'; }).join('')+
       '<small>'+(x.from==='client'?'العميل':'أنت')+' · '+esc(new Date(x.at).toLocaleString('ar'))+'</small></div>'; }).join('');
   }
@@ -109,6 +152,10 @@
       fetch(API+'/files',{method:'POST',headers:headers({'content-type':file.type||'application/octet-stream','x-code':o.code,'x-filename':encodeURIComponent(file.name)}),body:file})
         .then(function(r){ return r.json(); }).then(function(j){ if(!j.ok) throw new Error(j.error||'fail'); (PEND[key]=PEND[key]||[]).push(j.file); drawPend(key); toast('جاهز للإرسال: '+file.name); })
         .catch(function(err){ toast('تعذّر رفع '+file.name+(err.message==='type'?' (نوع غير مدعوم)':''),true); }); }); });
+  document.addEventListener('change',function(e){ var inp=e.target; if(!inp.dataset||!inp.dataset.ofup) return; var o=orderOf(inp.dataset.ofup), list=[].slice.call(inp.files); inp.value='';
+    if(!o||!list.length) return; if(!LIVE||o.demo){ toast('رفع الملفات يعمل على الموقع المنشور.',true); return; }
+    var lab=inp.closest('label'); if(lab) lab.classList.add('busy'); toast('جارٍ رفع '+(list.length>1?list.length+' ملفات':list[0].name)+'…');
+    studioUpload(o,list).then(function(n){ if(lab) lab.classList.remove('busy'); if(n){ renderOrders(); toast(n>1?'أُرفقت '+n+' ملفات بالطلب':'أُرفق الملف بالطلب'); } }); });
   document.addEventListener('change',function(e){ var c=e.target; if(!c.dataset||!c.dataset.rapprove) return; var o=orderOf(c.dataset.rapprove);
     if(!LIVE||o.demo){ o.review.approved=c.checked; return; }
     fetch(API+'/orders',{method:'PATCH',headers:headers({'content-type':'application/json'}),body:JSON.stringify({key:o.key,reviewApproved:c.checked})}).then(function(r){ if(!r.ok) throw 0; o.review.approved=c.checked; toast(c.checked?'التقييم ظاهر على الموقع':'أُخفي التقييم'); }).catch(function(){ c.checked=!c.checked; toast('تعذّر الحفظ',true); }); });
@@ -129,6 +176,12 @@
   document.addEventListener('click',function(e){
     var b=e.target.closest('button,a'); if(!b) return;
     if(b.dataset.ofilter){ OFILTER=b.dataset.ofilter; renderOrders(); return; }
+    if(b.dataset.ofrm){ var ko=b.closest('[data-okey]'), of=ko&&orderOf(ko.dataset.okey); if(!of) return;
+      if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='احذف؟'; b.classList.add('arm'); return; }
+      var drop=function(l){ of.studioFiles=l; renderOrders(); toast('حُذف الملف'); };
+      if(!LIVE||of.demo){ drop((of.studioFiles||[]).filter(function(f){ return f.url!==b.dataset.ofrm; })); return; }
+      b.disabled=true; fetch(API+'/orders',{method:'PATCH',headers:headers({'content-type':'application/json'}),body:JSON.stringify({key:of.key,removeFile:b.dataset.ofrm})}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(j){ drop((j.order&&j.order.studioFiles)||[]); }).catch(function(){ b.disabled=false; toast('تعذّر الحذف',true); }); return; }
     if(b.dataset.oinv){ var oi=orderOf(b.dataset.oinv); if(!LIVE||oi.demo){ toast('يعمل على الموقع المنشور',true); return; } b.disabled=true;
       fetch(API+'/orders',{method:'PATCH',headers:headers({'content-type':'application/json'}),body:JSON.stringify({key:oi.key,resendInvoice:b.dataset.kind||'final'})}).then(function(r){ if(!r.ok) throw 0; toast('أُرسلت الفاتورة إلى بريد العميل'); }).catch(function(){ toast('تعذّر الإرسال',true); }).then(function(){ b.disabled=false; }); return; }
     if(b.dataset.osend){ sendMsg(b.dataset.osend, b.closest('.asend').querySelector('textarea').value, b, PEND[b.dataset.osend]); return; }
@@ -154,4 +207,4 @@
   });
 
   // new requests and client messages arrive without reloading (skipped while you are typing in an order)
-  setInterval(function(){ if(!LIVE||document.hidden) return; var a=document.activeElement; if(TAB==='orders'&&a&&a.closest&&a.closest('.order')) return; loadOrders(); },30000);
+  setInterval(function(){ if(!LIVE||document.hidden) return; var a=document.activeElement; if(TAB==='orders'&&(NEWOPP||a&&a.closest&&a.closest('.order'))) return; loadOrders(); },30000);

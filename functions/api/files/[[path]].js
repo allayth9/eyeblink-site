@@ -26,6 +26,7 @@ export async function onRequestGet({ request, params, env }) {
 async function mayRead(request, env, meta){
   const a = cookie(request, "eb_a"); if (/^[a-f0-9]{48}$/.test(a) && await env.EB.get("asess:" + a)) return true;
   if (await isAdmin(request, env)) return true;
+  if (meta && meta.internal) return false;   // the studio's own file on a request: the studio only
   const u = await currentUser(request, env); if (!u || !meta || !meta.code) return false;
   const okey = await env.EB.get("code:" + meta.code); const ov = okey && await env.EB.get(okey);
   const o = ov && JSON.parse(ov); return !!o && o.email === u.email && !(o.manual && !o.clientVisible);
@@ -51,6 +52,6 @@ export async function onRequestPost({ request, env }) {
   let raw = request.headers.get("x-filename") || "file"; try { raw = decodeURIComponent(raw); } catch {}
   const safe = raw.toLowerCase().replace(/[^a-z0-9.\-_]/g, "-").replace(/-+/g, "-").slice(-50) || "file";
   const key = randHex(12) + "-" + safe.replace(/^[^a-z0-9]+/, "");
-  await env.EB.put("file:" + key, buf, { metadata: { type, size: buf.byteLength, name: raw.slice(0, 120), code } });
+  await env.EB.put("file:" + key, buf, { metadata: { type, size: buf.byteLength, name: raw.slice(0, 120), code, ...(admin && request.headers.get("x-internal") === "1" ? { internal: true } : {}) } });
   return json({ ok: true, file: { url: "/api/files/" + key, name: raw.slice(0, 120), type, size: buf.byteLength } });
 }

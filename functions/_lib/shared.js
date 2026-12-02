@@ -575,6 +575,9 @@ const PURGE = [["deliverables","client_email"],["comments","client_email"],["fil
   ["scheduled_sends","recipient"],["pending_sends","recipient"],["rule_log","recipient"],["push_subs","email"],["tg_links","email"],["client_tips","email"],
   ["brand_kits","email"],["brand_assets","email"],["report_cfg","email"],["client_reports","email"],["clients","email"]];
 export async function kvEach(env, prefix, fn){ let c; do { const r = await env.EB.list({ prefix, cursor: c }); for (const k of r.keys) { let v = null; try { v = JSON.parse(await env.EB.get(k.name)); } catch {} if (v) await fn(k.name, v); } c = r.list_complete ? null : r.cursor; } while (c); }
+// the KV keys of every file a request holds: sent in its conversation, or the studio's own on it
+export function orderFileKeys(o){ return [].concat(...(o.messages || []).map(m => m.files || []), o.studioFiles || []).map(f => String((f && f.url) || ""))
+  .filter(u => /^\/api\/files\/[a-z0-9][a-z0-9.\-_]{10,120}$/.test(u)).map(u => "file:" + u.slice(11)); }
 export async function purgeClient(env, D, email, keepMoney){
   const snap = { email, at: new Date().toISOString(), rows: {}, kv: {} }, P = keepMoney ? PURGE.filter(([t]) => t !== "invoices") : PURGE;
   for (const [t, c] of P) snap.rows[t] = (await D.prepare(`SELECT * FROM ${t} WHERE ${c}=?`).bind(email).all()).results;
@@ -588,7 +591,7 @@ export async function purgeClient(env, D, email, keepMoney){
   await env.EB.delete("user:" + email); await env.EB.delete("accreq:" + email);
   // a site order that carries a payment is a money record too: it stays when the money is kept
   await kvEach(env, "order:", async (k, o) => { if (String(o.email || "").toLowerCase() === email && !(keepMoney && (o.paid || (o.deposit && o.deposit.paid) || o.invoice))) { await env.EB.delete(k); if (o.code) await env.EB.delete("code:" + o.code);
-    for (const msg of o.messages || []) for (const f of msg.files || []) if (/^\/api\/files\/[a-z0-9][a-z0-9.\-_]{10,120}$/.test(f.url || "")) await env.EB.delete("file:" + f.url.slice(11)); } });   // and the files sent in its conversation
+    for (const f of orderFileKeys(o)) await env.EB.delete(f); } });   // and its files (its conversation's and the studio's)
   await kvEach(env, "sup:", async (k, s) => { if (String(s.email || "").toLowerCase() === email) await env.EB.delete(k); });
   await unlinkTeam(env, refs);
 }

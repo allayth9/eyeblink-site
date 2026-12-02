@@ -84,6 +84,11 @@ input,textarea,select{background:var(--input);color:var(--light)}
 select option{background:var(--panel);color:var(--light)}
 :root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] select{box-shadow:inset 0 0 0 1px rgba(var(--k-night-rgb),.12)}
 input:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 1px var(--horizon),0 0 0 4px rgba(var(--acc),.14)}
+/* the date wheel (assets/js/datewheel.js) is drawn for a dark page with the brand's fixed light ink: in the light theme it takes the panel's ink and input */
+:root[data-theme="light"] .dw{color:var(--light);background:var(--input);box-shadow:inset 0 0 0 1px rgba(var(--k-night-rgb),.12)}
+:root[data-theme="light"] .dw:hover,:root[data-theme="light"] .dw[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--horizon)}
+:root[data-theme="light"] .dw-sub{color:var(--dim)}:root[data-theme="light"] .dw-sub b,:root[data-theme="light"] .dw-ph,:root[data-theme="light"] .dw-tm i,:root[data-theme="light"] .dw-tm small{color:var(--mist)}
+:root[data-theme="light"] .dw-chev{stroke:var(--mist)}:root[data-theme="light"] .dw-cal{stroke:var(--horizon)}
 
 /* ---------- status pills: one colour per family everywhere (billing and member states too) ---------- */
 .bs-pending,.st-paused{--c:var(--f-wait)}.npill.bs-partial{--c:var(--f-fix)}

@@ -869,8 +869,8 @@
      "en": "Online store"
     },
     "desc": {
-     "ar": "تجارة إلكترونية متكاملة لسوق الخليج، من الدفع المحلي إلى الشحن والفواتير والتقارير",
-     "en": "Complete e-commerce for the Gulf market, from local payments to shipping, invoicing and reporting"
+     "ar": "تجارة إلكترونية متكاملة، من الدفع المحلي إلى الشحن والفواتير والتقارير",
+     "en": "Complete e-commerce, from local payments to shipping, invoicing and reporting"
     },
     "features": {
      "ar": [
@@ -2241,8 +2241,8 @@
        "en": "Stores"
       },
       "p": {
-       "ar": "متجر لسوق الخليج بدفع محلي وشحن وفواتير، وواجهة بمستوى علامتك",
-       "en": "A store for the Gulf market with local payments, shipping and invoices, and a front worthy of your brand"
+       "ar": "متجر بدفع محلي وشحن وفواتير، وواجهة بمستوى علامتك",
+       "en": "A store with local payments, shipping and invoices, and a front worthy of your brand"
       },
       "tech": "Salla · Zid · Shopify · Headless",
       "why": {
