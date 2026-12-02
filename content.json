@@ -1339,12 +1339,12 @@
     },
     {
      "k": {
-      "ar": "المدة",
-      "en": "Time"
+      "ar": "اللغات",
+      "en": "Languages"
      },
      "v": {
-      "ar": "31 يوماً",
-      "en": "31 days"
+      "ar": "العربية والإنجليزية، بترجمة تلقائية",
+      "en": "Arabic and English, translated automatically"
      }
     },
     {
@@ -1854,17 +1854,17 @@
    },
    "numbers": [
     {
-     "value": "31",
-     "label": {
-      "ar": "يوماً من الفكرة إلى منصة متكاملة",
-      "en": "days from the idea to a complete platform"
-     }
-    },
-    {
      "value": "3",
      "label": {
       "ar": "منتجات في منظومة واحدة",
       "en": "products in one system"
+     }
+    },
+    {
+     "value": "7",
+     "label": {
+      "ar": "مستويات من الأمان",
+      "en": "levels of security"
      }
     },
     {
@@ -1882,54 +1882,6 @@
      }
     }
    ],
-   "time": {
-    "h": {
-     "ar": "أربعة أسابيع",
-     "en": "Four weeks"
-    },
-    "items": [
-     {
-      "name": {
-       "ar": "الأسبوع الأول",
-       "en": "Week one"
-      },
-      "p": {
-       "ar": "الهوية، والموقع، ولوحة الاستوديو، ومساحة العميل",
-       "en": "The identity, the site, the studio console and the client space"
-      }
-     },
-     {
-      "name": {
-       "ar": "الأسبوع الثاني",
-       "en": "Week two"
-      },
-      "p": {
-       "ar": "الفريق والعقود، ومراجعة الفيديو، والتخزين الخاص",
-       "en": "The team and contracts, video review, private storage"
-      }
-     },
-     {
-      "name": {
-       "ar": "الأسبوع الثالث",
-       "en": "Week three"
-      },
-      "p": {
-       "ar": "التحقق بخطوتين وطبقات الأمان",
-       "en": "Two-step sign-in and the security layers"
-      }
-     },
-     {
-      "name": {
-       "ar": "الأسبوع الرابع",
-       "en": "Week four"
-      },
-      "p": {
-       "ar": "الامتثال، وإعادة تصميم المساحة، والحارس، والنسخ المشفّرة",
-       "en": "Compliance, the client space redesigned, the guard, encrypted backups"
-      }
-     }
-    ]
-   },
    "cta": {
     "h": {
      "ar": "حضور رقمي يليق بما تبنيه",

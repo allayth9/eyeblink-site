@@ -195,7 +195,6 @@
       {h:'البنية', fields:[{p:'digital.case.arch.h', t:'bi', l:'العنوان'}], rep:{p:'digital.case.arch.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'الوصف'}]}},
       {h:'الأمان', fields:[{p:'digital.case.security.h', t:'bi', l:'العنوان'},{p:'digital.case.security.p', t:'bita', l:'السطر تحت العنوان'}], rep:{p:'digital.case.security.items', split:{all:'كل المستويات', addL:'+ مستوى'}, name:function(x,i){ return 'L'+(i+1)+' · '+((x.name&&x.name.ar)||''); }, add:function(){ return {name:bi('مستوى جديد',''),p:bi()}; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'ما نفعله في هذا المستوى'}]}},
       {h:'الأرقام', hint:'أرقام حقيقية فقط.', rep:{p:'digital.case.numbers', fixed:1, name:function(x){ return (x.value||'')+' '+((x.label&&x.label.ar)||''); }, fields:[{p:'value', t:'text', l:'الرقم', ltr:1},{p:'label', t:'bi', l:'الوصف'}]}},
-      {h:'المراحل', fields:[{p:'digital.case.time.h', t:'bi', l:'العنوان'}], rep:{p:'digital.case.time.items', fixed:1, name:function(x){ return (x.name&&x.name.ar)||''; }, fields:[{p:'name', t:'bi', l:'الاسم'},{p:'p', t:'bita', l:'الوصف'}]}},
       {h:'الدعوة', fields:[{p:'digital.case.cta.h', t:'bi', l:'العنوان'},{p:'digital.case.cta.p', t:'bi', l:'السطر'},{p:'digital.case.cta.btn', t:'bi', l:'الزر'}]} ]},
     {id:'about', title:'من نحن', secs:[
       {h:'المقدمة', fields:[{p:'about.h1', t:'bi', l:'العنوان'},{p:'about.lead', t:'bita', l:'الوصف'}]},
