@@ -1863,6 +1863,528 @@
      "en": "Start with Eyeblink Digital"
     }
    }
+  },
+  "wing": {
+   "sub": {
+    "ar": "للمواقع والتطبيقات والمنصات",
+    "en": "Websites, apps and platforms"
+   },
+   "h1": {
+    "ar": "حضور رقمي <span class=\"grad\">يليق بما تبنيه</span>",
+    "en": "A digital presence <span class=\"grad\">worthy of what you build</span>"
+   },
+   "lead": {
+    "ar": "نصمّم المواقع والمتاجر والتطبيقات والمنصات ونبنيها كاملة: من الواجهة التي يراها عملاؤك، إلى البنية التي يقوم عليها عملك",
+    "en": "We design and build websites, stores, apps and platforms in full: from the interface your customers see to the infrastructure your business runs on"
+   },
+   "btn": {
+    "ar": "ابدأ مشروعك",
+    "en": "Start your project"
+   },
+   "caseBtn": {
+    "ar": "دراسة الحالة",
+    "en": "The case study"
+   },
+   "layers": {
+    "h": {
+     "ar": "خمس طبقات، نبنيها كلها",
+     "en": "We build all five layers"
+    },
+    "p": {
+     "ar": "كل منتج رقمي طبقات فوق بعضها، والزائر لا يرى إلا أولاها. ونحن نجعل الخمس تعمل كقطعة واحدة",
+     "en": "Every digital product is layers on layers, and a visitor only sees the first. We make all five work as one piece"
+    },
+    "items": [
+     {
+      "key": "face",
+      "eyebrow": "INTERFACE",
+      "name": {
+       "ar": "الواجهة",
+       "en": "Interface"
+      },
+      "p": {
+       "ar": "أول ما يراه عملاؤك، وأول ما يحكمون به عليك",
+       "en": "The first thing your customers see, and the first thing they judge you by"
+      },
+      "list": {
+       "ar": [
+        "نظام تصميم واحد بهوية علامتك: ألوان وخطوط ومكوّنات وحركة",
+        "عربي وإنجليزي من الأساس، ولكل لغة اتجاهها الصحيح",
+        "سريع على الهواتف المتوسطة، لا على أجهزتنا فقط",
+        "حركة هادئة تخدم المعنى، ولا تُثقل الصفحة"
+       ],
+       "en": [
+        "One design system in your brand's identity: colour, type, components and motion",
+        "Arabic and English from the ground up, each in its own direction",
+        "Fast on average phones, not only on ours",
+        "Quiet motion that serves the meaning and never weighs the page down"
+       ]
+      }
+     },
+     {
+      "key": "flow",
+      "eyebrow": "EXPERIENCE",
+      "name": {
+       "ar": "التجربة",
+       "en": "Experience"
+      },
+      "p": {
+       "ar": "كيف يصل كل شخص إلى ما جاء من أجله، بأقل الخطوات",
+       "en": "How each person reaches what they came for, in the fewest steps"
+      },
+      "list": {
+       "ar": [
+        "مسارات واضحة من أول زيارة إلى الطلب أو الحجز أو الشراء",
+        "نموذج تفاعلي تجرّبه على هاتفك قبل أي تصميم نهائي",
+        "لوحة تحكم يدير منها فريقك المحتوى والطلبات دون مبرمج",
+        "إمكانية وصول وفق معايير WCAG، ليستخدمه الجميع"
+       ],
+       "en": [
+        "Clear paths from the first visit to the order, the booking or the purchase",
+        "An interactive prototype you try on your phone before any final design",
+        "A console your team runs content and orders from, without a developer",
+        "Accessibility to WCAG, so everyone can use it"
+       ]
+      }
+     },
+     {
+      "key": "guard",
+      "eyebrow": "SECURITY",
+      "name": {
+       "ar": "الأمان",
+       "en": "Security"
+      },
+      "p": {
+       "ar": "طبقات حول البيانات من اليوم الأول، لا إضافة في النهاية",
+       "en": "Layers around the data from day one, not an add-on at the end"
+      },
+      "list": {
+       "ar": [
+        "اتصال مشفّر، وحماية من هجمات الإغراق، وحدود لعدد المحاولات",
+        "تحقق بخطوتين ببصمة الوجه أو الإصبع، وصلاحيات لكل دور",
+        "تحقق من كل مدخل، ومراجعة لأشهر عشر ثغرات (OWASP Top 10)",
+        "بناء على نظام حماية البيانات الشخصية السعودي (PDPL) من البداية"
+       ],
+       "en": [
+        "Encrypted connections, protection from flood attacks, and limits on attempts",
+        "Two-step sign-in with face or fingerprint, and permissions for every role",
+        "Every input checked, and a review against the ten most common flaws (OWASP Top 10)",
+        "Built to Saudi Arabia's Personal Data Protection Law (PDPL) from the start"
+       ]
+      }
+     },
+     {
+      "key": "data",
+      "eyebrow": "DATA",
+      "name": {
+       "ar": "البيانات",
+       "en": "Data"
+      },
+      "p": {
+       "ar": "ذاكرة عملك: منظّمة، ومحمية، وملكك",
+       "en": "Your business's memory: organised, protected and yours"
+      },
+      "list": {
+       "ar": [
+        "قاعدة بيانات علائقية مصمّمة لعملك، لا قالب جاهز",
+        "تخزين خاص للملفات لا يُفتح إلا لأصحابها",
+        "نسخ احتياطية مشفّرة، مع تجربة استعادة فعلية",
+        "سجل للعملاء والطلبات (CRM)، وتقارير تقرأ منها ما يحدث"
+       ],
+       "en": [
+        "A relational database designed for your business, not a template",
+        "Private file storage that opens only for its owners",
+        "Encrypted backups, with real restore drills",
+        "A record of customers and orders (CRM), and reports that show what is happening"
+       ]
+      }
+     },
+     {
+      "key": "core",
+      "eyebrow": "INFRASTRUCTURE",
+      "name": {
+       "ar": "البنية",
+       "en": "Infrastructure"
+      },
+      "p": {
+       "ar": "ما يحمل كل ما سبق، ويبقيه يعمل في كل ساعة",
+       "en": "What carries all of the above, and keeps it running every hour"
+      },
+      "list": {
+       "ar": [
+        "استضافة على الحافة، من أقرب نقطة إلى زائرك",
+        "ربط بالدفع وواتساب والخرائط والبريد عبر واجهات برمجية (API)",
+        "أتمتة للمهام المتكررة: رسائل وتذكيرات وتقارير في وقتها",
+        "مراقبة مستمرة وتنبيه فوري، واختبارات آلية مع كل تحديث"
+       ],
+       "en": [
+        "Hosting at the edge, from the point nearest your visitor",
+        "Connections to payments, WhatsApp, maps and email through APIs",
+        "Automation for repeated work: messages, reminders and reports on time",
+        "Constant monitoring with instant alerts, and automated tests with every update"
+       ]
+      }
+     }
+    ]
+   },
+   "types": {
+    "h": {
+     "ar": "ما نبنيه",
+     "en": "What we build"
+    },
+    "p": {
+     "ar": "لكل مشروع أداته: نختار ما يناسب عملك، ونشرح لك السبب بجملة واحدة",
+     "en": "Every project gets its own tools: we choose what fits your business, and explain why in one sentence"
+    },
+    "price": {
+     "ar": "السعر عند التواصل",
+     "en": "Price on request"
+    },
+    "items": [
+     {
+      "key": "site",
+      "eyebrow": "WEBSITES",
+      "name": {
+       "ar": "المواقع",
+       "en": "Websites"
+      },
+      "p": {
+       "ar": "موقع شركة أو صفحة إطلاق، يقدّمك كما أنت ويعمل بسرعة من أي مكان",
+       "en": "A company site or a launch page that presents you as you are, fast from anywhere"
+      },
+      "tech": "Cloudflare Pages · CMS",
+      "why": {
+       "ar": "يعمل من أقرب نقطة إلى زائرك، وتعدّل كل شيء من لوحتك",
+       "en": "Served from the point nearest your visitor, and you change everything from your console"
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "key": "store",
+      "eyebrow": "STORES",
+      "name": {
+       "ar": "المتاجر",
+       "en": "Stores"
+      },
+      "p": {
+       "ar": "متجر لسوق الخليج بدفع محلي وشحن وفواتير، وواجهة بمستوى علامتك",
+       "en": "A store for the Gulf market with local payments, shipping and invoices, and a front worthy of your brand"
+      },
+      "tech": "Salla · Zid · Shopify · Headless",
+      "why": {
+       "ar": "نبدأ من منصة جاهزة، ونبني متجراً خاصاً حين يحتاج مساراً لا تحتمله",
+       "en": "We start from a ready platform, and build a custom store when it needs a path the platforms cannot hold"
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "key": "platform",
+      "eyebrow": "PLATFORMS",
+      "name": {
+       "ar": "المنصات",
+       "en": "Platforms"
+      },
+      "p": {
+       "ar": "بوابات عملاء، وحجوزات، وأنظمة داخلية يُدار بها العمل كل يوم",
+       "en": "Client portals, bookings and internal systems a business runs on every day"
+      },
+      "tech": "Workers · D1 / Postgres · R2 · Passkeys",
+      "why": {
+       "ar": "التقنيات نفسها التي بنينا بها منصتنا: قاعدة بيانات علائقية، وتخزين خاص، وهوية حديثة",
+       "en": "The same stack we built our own platform on: a relational database, private storage and modern identity"
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "key": "app",
+      "eyebrow": "APPS",
+      "name": {
+       "ar": "التطبيقات",
+       "en": "Apps"
+      },
+      "p": {
+       "ar": "تطبيق يُثبَّت على الهاتف، بإشعارات وتجربة تطبيق حقيقية",
+       "en": "An app that installs on the phone, with notifications and a true app feel"
+      },
+      "tech": "PWA → Flutter / React Native",
+      "why": {
+       "ar": "نبدأ بتطبيق ويب يُثبَّت (أسرع وأوفر)، وننتقل إلى التطبيق الأصلي حين يحتاجه المشروع",
+       "en": "We start with an installable web app (faster and leaner), and move to native when the project needs it"
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     }
+    ]
+   },
+   "journey": {
+    "h": {
+     "ar": "تسع مراحل، ترى كل واحدة منها",
+     "en": "Nine stages, and you see every one"
+    },
+    "p": {
+     "ar": "لكل مرحلة عمل واضح، وتسليم ملموس، ونقطة موافقة، وتتابعها كلها من مساحة عملك",
+     "en": "Every stage has clear work, a tangible delivery and a point of approval, and you follow all of it from your workspace"
+    },
+    "get": {
+     "ar": "ما تستلمه",
+     "en": "You receive"
+    },
+    "ok": {
+     "ar": "ما توافق عليه",
+     "en": "You approve"
+    },
+    "items": [
+     {
+      "name": {
+       "ar": "التعارف",
+       "en": "First conversation"
+      },
+      "do": {
+       "ar": "جلسة قصيرة نفهم فيها الهدف والجمهور والميزانية والموعد، ونقول بصراحة إن كان المشروع مناسباً لنا",
+       "en": "A short session to understand the goal, the audience, the budget and the date, and to say plainly whether the project is right for us"
+      },
+      "get": {
+       "ar": "ملخصاً مكتوباً لما فهمناه",
+       "en": "A written summary of what we understood"
+      },
+      "ok": {
+       "ar": "أننا فهمناك كما تريد",
+       "en": "That we understood you as you meant"
+      }
+     },
+     {
+      "name": {
+       "ar": "الاستكشاف والنطاق",
+       "en": "Discovery and scope"
+      },
+      "do": {
+       "ar": "رحلات المستخدمين، والمتطلبات، والمحتوى، والمخاطر، ومقاييس النجاح",
+       "en": "User journeys, requirements, content, risks and measures of success"
+      },
+      "get": {
+       "ar": "وثيقة النطاق، وعرض السعر، والاتفاقية بتوقيع إلكتروني",
+       "en": "The scope document, the quote, and the agreement with an electronic signature"
+      },
+      "ok": {
+       "ar": "النطاق والسعر والجدول، والدفعة الأولى",
+       "en": "The scope, the price and the schedule, and the first payment"
+      }
+     },
+     {
+      "name": {
+       "ar": "هندسة التجربة",
+       "en": "Experience architecture"
+      },
+      "do": {
+       "ar": "خريطة الصفحات، ومسارات الاستخدام، والهياكل، ونموذج تفاعلي",
+       "en": "The page map, user flows, wireframes and an interactive prototype"
+      },
+      "get": {
+       "ar": "نموذجاً تجرّبه على هاتفك قبل أي تصميم",
+       "en": "A prototype you try on your phone before any design"
+      },
+      "ok": {
+       "ar": "النموذج التفاعلي",
+       "en": "The interactive prototype"
+      }
+     },
+     {
+      "name": {
+       "ar": "التصميم ونظام الواجهة",
+       "en": "Design and interface system"
+      },
+      "do": {
+       "ar": "اتجاهان بصريان، ثم نظام تصميم كامل: ألوان وخطوط ومكوّنات وحركة، بالعربية والإنجليزية",
+       "en": "Two visual directions, then a full design system: colour, type, components and motion, in Arabic and English"
+      },
+      "get": {
+       "ar": "كل الشاشات بشكلها النهائي على الهاتف والحاسوب",
+       "en": "Every screen in its final form, on phone and computer"
+      },
+      "ok": {
+       "ar": "الاتجاه، ثم الشاشات",
+       "en": "The direction, then the screens"
+      }
+     },
+     {
+      "name": {
+       "ar": "البنية التقنية والبيانات",
+       "en": "Architecture and data"
+      },
+      "do": {
+       "ar": "اختيار التقنية والاستضافة، وتصميم قاعدة البيانات، والربط مع الدفع والخدمات، وبيئات التطوير والتجربة والإنتاج",
+       "en": "Choosing the stack and hosting, designing the database, connecting payments and services, and the development, staging and production environments"
+      },
+      "get": {
+       "ar": "ملخصاً للبنية بلغة بسيطة: أين تعيش بياناتك ومن يصل إليها",
+       "en": "A plain-language summary of the architecture: where your data lives and who can reach it"
+      },
+      "ok": {
+       "ar": "البنية والخدمات المرتبطة بها",
+       "en": "The architecture and the services it connects to"
+      }
+     },
+     {
+      "name": {
+       "ar": "البناء",
+       "en": "Build"
+      },
+      "do": {
+       "ar": "نبني بدورات قصيرة، ومعها لوحة التحكم والمحتوى والترجمة",
+       "en": "We build in short cycles, together with the console, the content and the translation"
+      },
+      "get": {
+       "ar": "رابط تجربة خاصاً يتحدّث كل أسبوع، مع ملخص لما أُضيف",
+       "en": "A private preview link updated every week, with a summary of what was added"
+      },
+      "ok": {
+       "ar": "ما أُنجز في كل دورة، من مساحة عملك",
+       "en": "Each cycle's work, from your workspace"
+      }
+     },
+     {
+      "name": {
+       "ar": "طبقات الأمان",
+       "en": "Security layers"
+      },
+      "do": {
+       "ar": "تشفير، وتحقق بخطوتين، وصلاحيات، وحماية من الإدخال الخبيث، ونسخ احتياطية مشفّرة، ومراقبة",
+       "en": "Encryption, two-step sign-in, permissions, protection from malicious input, encrypted backups and monitoring"
+      },
+      "get": {
+       "ar": "تقرير أمان مختصراً بما طُبّق",
+       "en": "A short security report of what was applied"
+      },
+      "ok": {
+       "ar": "سياسة الخصوصية، ومن يملك كل صلاحية",
+       "en": "The privacy policy, and who holds each permission"
+      }
+     },
+     {
+      "name": {
+       "ar": "الجودة والإطلاق",
+       "en": "Quality and launch"
+      },
+      "do": {
+       "ar": "اختبارات آلية، وسرعة مقاسة، وإمكانية وصول، وتجربة على أجهزة حقيقية، وتهيئة لمحركات البحث، ثم إطلاق بقائمة فحص",
+       "en": "Automated tests, measured speed, accessibility, real-device testing and search optimisation, then a launch by checklist"
+      },
+      "get": {
+       "ar": "كل المفاتيح والحسابات باسمك، ودليل استخدام، وفيديو تدريب، ومتابعة قريبة بعد الإطلاق",
+       "en": "Every key and account in your name, a user guide, a training video and close follow-up after launch"
+      },
+      "ok": {
+       "ar": "الإطلاق، والدفعة الأخيرة",
+       "en": "The launch, and the final payment"
+      }
+     },
+     {
+      "name": {
+       "ar": "النمو",
+       "en": "Growth"
+      },
+      "do": {
+       "ar": "عناية شهرية: تحديثات وتعديلات ومراقبة، وأفكار للتحسين من الأرقام",
+       "en": "Monthly care: updates, changes and monitoring, with ideas for improvement drawn from the numbers"
+      },
+      "get": {
+       "ar": "تقريراً شهرياً: من زار، ومن طلب، وما الذي تحسّن",
+       "en": "A monthly report: who visited, who ordered, and what improved"
+      },
+      "ok": {
+       "ar": "خطة الربع القادم",
+       "en": "The plan for the next quarter"
+      }
+     }
+    ],
+    "promises": [
+     {
+      "h": {
+       "ar": "شخص واحد مسؤول",
+       "en": "One person responsible"
+      },
+      "p": {
+       "ar": "نقطة تواصل واحدة من أول رسالة إلى آخر تسليم",
+       "en": "One point of contact from the first message to the last delivery"
+      }
+     },
+     {
+      "h": {
+       "ar": "تحديث كل أسبوع",
+       "en": "An update every week"
+      },
+      "p": {
+       "ar": "في مساحة عملك: ما أُنجز، وما التالي، وما ننتظره منك",
+       "en": "In your workspace: what is done, what is next, and what we need from you"
+      }
+     },
+     {
+      "h": {
+       "ar": "ملكك من اليوم الأول",
+       "en": "Yours from day one"
+      },
+      "p": {
+       "ar": "النطاق والحسابات والكود والتصاميم باسمك",
+       "en": "The domain, the accounts, the code and the designs, in your name"
+      }
+     }
+    ]
+   },
+   "caseCard": {
+    "btn": {
+     "ar": "اقرأ دراسة الحالة",
+     "en": "Read the case study"
+    }
+   },
+   "cta": {
+    "h": {
+     "ar": "أخبرنا بما تبنيه",
+     "en": "Tell us what you are building"
+    },
+    "p": {
+     "ar": "نبدأ بجلسة تعارف قصيرة، ثم ملخص مكتوب لما فهمناه قبل أي التزام",
+     "en": "We start with a short conversation, then a written summary of what we understood, before any commitment"
+    },
+    "btn": {
+     "ar": "ابدأ مشروعك",
+     "en": "Start your project"
+    }
+   },
+   "card": {
+    "p": {
+     "ar": "المواقع والمتاجر والتطبيقات والمنصات، مصمّمة ومبنية بمعيار واحد، من الواجهة إلى البنية",
+     "en": "Websites, stores, apps and platforms, designed and built to one standard, from the interface to the infrastructure"
+    },
+    "tags": {
+     "ar": [
+      "المواقع",
+      "المتاجر",
+      "المنصات",
+      "التطبيقات"
+     ],
+     "en": [
+      "Websites",
+      "Stores",
+      "Platforms",
+      "Apps"
+     ]
+    },
+    "more": {
+     "ar": "اكتشف Eyeblink Digital",
+     "en": "Discover Eyeblink Digital"
+    }
+   }
   }
  }
 }
