@@ -64,6 +64,8 @@ test("the digital side of the price list and its order window", async ({ page })
   expect(sent[0].package).toBe("d-site");
   expect(sent[0].addons.length).toBe(1);
   expect(sent[0].link, "the request's own link: the first web address among the references").toBe("https://clinic.com");
+  expect(sent[0].digital, "the answers as fields too, and the idea apart from the brief's lines").toMatchObject({ idea: "E2E: a clinic site with bookings", langs: ["العربية", "الإنجليزية"], budget: "1,000 إلى 3,000$", links: ["https://clinic.com"] });
+  expect(sent[0].digital.needs).toEqual(sent[0].addons);
   expect(sent[0].details.split("\n\n").length, "the answers follow the idea in the brief").toBe(2);
   expect(sent[0].details).toContain("https://clinic.com"); expect(sent[0].details).toContain("logo.png"); expect(sent[0].details).toContain("العربية، الإنجليزية");
   expect(files, "the file went up into the request it belongs to").toEqual([{ code: "EB-DIG1", name: "logo.png", type: "image/png" }]);

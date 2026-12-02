@@ -1,4 +1,4 @@
-import { cleanMoment, isAdmin, json, bodyOf, randHex, currentUser, limited, unreadFor, cleanFiles, notifyStudio, notifyClient, num, curOf, fmt, stageOf, stageAmount, STAGE, mailReceived, mailInvoice, newInvoice, sweepReminders, later } from "../_lib/shared.js";
+import { cleanMoment, isAdmin, json, bodyOf, randHex, currentUser, limited, unreadFor, cleanFiles, orderFileKeys, notifyStudio, notifyClient, num, curOf, fmt, stageOf, stageAmount, STAGE, mailReceived, mailInvoice, newInvoice, sweepReminders, later } from "../_lib/shared.js";
 // POST   /api/orders — signed-in client: sends a request (it then lives in their account with a chat thread)
 // GET    /api/orders — admin: list requests (newest first)
 // POST   /api/orders { action:"manual", name, contact, email?, details, source, value?, nextStep?, followUp? } — admin: an opportunity that came from outside the site (CRM)
@@ -14,6 +14,9 @@ async function linkUser(env, o){ if (!o.email || hiddenFromClient(o)) return; co
   const u = JSON.parse(uv); if ((u.orders || []).includes(o.key)) return; (u.orders ||= []).push(o.key); await env.EB.put("user:" + o.email, JSON.stringify(u)); }
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+// a digital project's answers as fields, for the panel's card: words only, clipped lists, never markup and never a price
+function digitalOf(x){ if (!x || typeof x !== "object") return {}; const c = (v, m) => String(v ?? "").trim().slice(0, m), list = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, n).map(v => c(v, m)).filter(Boolean);
+  return { idea: c(x.idea, 4000), needs: list(x.needs, 12, 80), langs: list(x.langs, 5, 40), budget: c(x.budget, 60), links: list(x.links, 5, 300) }; }
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
   const d = await bodyOf(request); if (!d) return json({ ok: false }, 400);
@@ -33,7 +36,7 @@ export async function onRequestPost(ctx) {
     addons: (Array.isArray(d.addons) ? d.addons : []).slice(0, 12).map(a => clip(a, 80)), total: clip(d.total, 40), lang: clip(d.lang, 4),
     items: (Array.isArray(d.items) ? d.items : []).slice(0, 14).map(x => ({ name: clip(x && x.name, 120), qty: Math.max(1, Math.min(50, parseInt(x && x.qty) || 1)), unit: Math.max(0, Math.round((+(x && x.unit) || 0) * 100) / 100) })).filter(x => x.name),
     cur: clip(d.cur, 6), ccy: clip(d.ccy, 6), visit: visitOf(request, d.visit),
-    qty: Math.max(1, Math.min(50, parseInt(d.qty) || 1)), platforms: (Array.isArray(d.platforms) ? d.platforms : []).slice(0, 8).map(a => clip(a, 30)), payPref: clip(d.payPref, 60),
+    qty: Math.max(1, Math.min(50, parseInt(d.qty) || 1)), platforms: (Array.isArray(d.platforms) ? d.platforms : []).slice(0, 8).map(a => clip(a, 30)), payPref: clip(d.payPref, 60), ...(d.digital ? { digital: digitalOf(d.digital) } : {}),
     email: user.email, messages: [], seenClient: "", seenAdmin: "",
     price: "", method: "", paid: false, paidAmount: "", notes: "", history: [{ at: new Date().toISOString(), status: "new" }] };
   await env.EB.put(key, JSON.stringify(order));
@@ -54,10 +57,11 @@ async function manualOrder(ctx, d){
   let code; do { code = "EB-" + randHex(3).toUpperCase().slice(0, 5); } while (await env.EB.get("code:" + code));
   const key = "order:" + now + ":" + code;
   const order = { key, code, status: "new", createdAt: now, name, contact: clip(d.contact, 200), details: clip(d.details, 4000) || "—",
-    link: "", deadline: "", package: "", packageName: clip(d.title, 120) || (d.lang === "en" ? "Opportunity" : "فرصة"), addons: [], total: clip(d.value, 40), lang: d.lang === "en" ? "en" : "ar",
+    link: (digitalOf(d.digital).links || []).find(l => /^https?:\/\/\S+$/i.test(l)) || "", deadline: isDate(d.deadline) ? d.deadline : "", package: clip(d.package, 60),
+    packageName: clip(d.packageName || d.title, 120) || (d.lang === "en" ? "Opportunity" : "فرصة"), addons: [], total: clip(d.value, 40), lang: d.lang === "en" ? "en" : "ar",
     items: [], cur: "", visit: { source, manual: true }, qty: 1, platforms: [], payPref: "",
     email, messages: [], seenClient: "", seenAdmin: now, manual: true, source,
-    nextStep: clip(d.nextStep, 300), followUp: isDate(d.followUp) ? d.followUp : "", touches: [],
+    nextStep: clip(d.nextStep, 300), followUp: isDate(d.followUp) ? d.followUp : "", touches: [], ...(d.digital ? { digital: digitalOf(d.digital) } : {}),
     price: "", method: "", paid: false, paidAmount: "", notes: clip(d.notes, 4000), history: [{ at: now, status: "new", by: "admin", note: "manual" }] };
   await env.EB.put(key, JSON.stringify(order));
   await env.EB.put("code:" + code, key);
@@ -128,6 +132,9 @@ export async function onRequestPatch(ctx) {
   if (d.touch && (d.touch.note || d.touch.channel)) { (o.touches ||= []).unshift({ at: new Date().toISOString(), channel: SOURCES.includes(d.touch.channel) ? d.touch.channel : "other", note: clip(d.touch.note, 500) }); o.touches = o.touches.slice(0, 50); }
   const now = new Date().toISOString();
   const files = cleanFiles(d.files);
+  // the studio's own files on a request (a client's brand, a brief it sent elsewhere): internal, never in the conversation, never mailed
+  const own = cleanFiles(d.addFiles); if (own.length) { if ((o.studioFiles || []).length + own.length > 40) return json({ ok: false, error: "files" }, 400); o.studioFiles = (o.studioFiles || []).concat(own); }   // refused past 40, never dropped (a dropped one could no longer be deleted)
+  if (d.removeFile && (o.studioFiles || []).some(f => f.url === d.removeFile)) { o.studioFiles = o.studioFiles.filter(f => f.url !== d.removeFile); await env.EB.delete("file:" + String(d.removeFile).slice(11)); }
   if (d.message || files.length) { (o.messages ||= []).push({ from: "studio", text: clip(d.message, 4000), at: now, ...(files.length ? { files } : {}) }); o.seenAdmin = now; }
   if (d.seen) o.seenAdmin = now;
   if (d.reviewApproved !== undefined && o.review) { o.review.approved = !!d.reviewApproved; await syncReviews(env, o); }
@@ -164,7 +171,7 @@ export async function onRequestDelete({ request, env }) {
   const key = new URL(request.url).searchParams.get("key") || "";
   if (!key.startsWith("order:")) return json({ ok: false }, 400);
   const v = await env.EB.get(key);
-  if (v) { const o = JSON.parse(v); await env.EB.delete("code:" + o.code); }
+  if (v) { const o = JSON.parse(v); await env.EB.delete("code:" + o.code); for (const f of orderFileKeys(o)) await env.EB.delete(f); }   // with its files
   await env.EB.delete(key);
   return json({ ok: true });
 }

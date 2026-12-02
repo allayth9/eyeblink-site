@@ -101,6 +101,7 @@
       return {tone:'bad',title:'رسالة اعتذار لـ'+(a?a.name:'المتقدّم'),text:'تصله بالبريد الإلكتروني، ولا يمكن التراجع عنها',rows:a?[['الإيميل',a.email]]:[],ok:'أرسلها'}; }],
     ['[data-tpayall]',function(b){ var em=b.dataset.tpayall, ts=((TEAM&&TEAM.tasks)||[]).filter(function(t){ return t.member===em&&t.status==='approved'&&!(t.payout&&t.payout.paid); });
       return {tone:'warn',title:'صرف المستحق لـ'+memName(em),text:'تُسجَّل كل مهامه المعتمدة على أنها صُرفت',rows:[['عدد المهام',ts.length],['المبلغ',pfmt(ts.reduce(function(a,t){ return a+(+t.fee||0); },0),'$')]],ok:'سجّل الصرف'}; }],
+    ['[data-ofrm]',function(b){ var n=b.closest('.dgf').querySelector('bdi'); return {tone:'bad',title:'حذف «'+(n?n.textContent:'الملف')+'»',text:'يُحذف من ملفات الطلب، ولا يمكن استعادته',ok:'احذف'}; }],
     ['[data-adel],[data-tdel],[data-odel],[data-udel],[data-fdel],[data-rdel],[data-wcmd],[data-wfd]',DEL()],
     ['[data-ctemp]',function(){ return {tone:'warn',title:'بيانات دخول جديدة للعميل',text:'تتوقف كلمة السر القديمة عن العمل',ok:'أصدرها'}; }],
     ['[data-carch="1"]',function(){ return {tone:'bad',title:'أرشفة العميل',text:'يختفي من قائمة العملاء النشطين، ويمكنك إعادته لاحقاً',ok:'أرشفه'}; }],

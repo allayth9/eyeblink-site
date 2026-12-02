@@ -80,7 +80,7 @@
   /* ---------- CRM: opportunities from outside the site, follow-ups, contact log, loss reasons, the funnel ---------- */
   var SRC={website:'الموقع',instagram:'إنستغرام',whatsapp:'واتساب',referral:'توصية',email:'إيميل',meeting:'لقاء',other:'مصدر آخر'};
   var LOST_DEF=['السعر','التوقيت','توقّف عن الرد','اختار جهة أخرى','غير مناسب لنا','غيره'];
-  var OPEN_ST=['new','discussing','confirmed','awaiting-payment'], WON_ST=['paid','in-progress','review','delivered'], NEWOPP=false;
+  var OPEN_ST=['new','discussing','confirmed','awaiting-payment'], WON_ST=['paid','in-progress','review','delivered'], NEWOPP=false, OPPMODE='video', OPPLINKS=[], OPPFILES=[];
   function lostReasons(){ var l=P&&P.crm&&P.crm.lostReasons; return l&&l.length?l:LOST_DEF; }
   function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function hiddenOpp(o){ return !!o.manual && !o.clientVisible && ['new','discussing','cancelled'].indexOf(o.status)>=0; }
@@ -101,14 +101,41 @@
       kc('<span dir="ltr">'+paidSum+'</span>','مجموع المدفوع','ok','payments',paidSum>0)+'</div>'+
       (srcs.length||lost.length?'<p class="small muted crm-line">'+(srcs.length?'مصادر الفرص: '+srcs.slice(0,4).map(function(x){ return esc(SRC[x[0]]||x[0])+' <b>'+x[1]+'</b>'; }).join(' · '):'')+(lost.length?(srcs.length?'<span class="sep">|</span>':'')+'أكثر أسباب الخسارة: '+esc(lost[0][0])+' <b>'+lost[0][1]+'</b>':'')+'</p>':'');
   }
-  function oppForm(){
-    return '<form class="opp" id="oppForm"><div class="ph"><b>فرصة جديدة</b><span class="small muted">تواصل معك أحد من خارج الموقع؟ سجّله هنا، ويمرّ بالمراحل ومسار الدفع نفسها</span></div>'+
+  // «فرصة جديدة» on EYEBLINK DIGITAL asks what the site's window asks: the package, its own needs (or the window's list), the languages
+  // (more than one), a budget range (one, or none), the target date, the idea, and links and files. The files are the studio's own
+  // on the request: they go up once it exists, internal (the client never sees them).
+  function dPkgs(){ return ((C.packages&&C.packages.items)||[]).filter(function(x){ return x.service==='digital'; }); }
+  function dNeeds(id){ var p=dPkgs().filter(function(x){ return x.id===id; })[0], G=(C.digital&&C.digital.order)||{}; return (p&&p.needs&&(p.needs.ar||[]).length?p.needs.ar:(G.features&&G.features.ar))||[]; }
+  function dChips(name,list,on){ return list.map(function(v){ return '<label class="dgo"><input type="checkbox" name="'+name+'" value="'+esc(v)+'"'+((on||[]).indexOf(v)>=0?' checked':'')+'><span>'+esc(v)+'</span></label>'; }).join(''); }
+  function oppRefs(){ return OPPLINKS.map(function(l,i){ return '<span class="dgc">'+LNK+'<bdi>'+esc(bareLink(l))+'</bdi><button type="button" data-opprm="l'+i+'" aria-label="إزالة">×</button></span>'; }).join('')+
+    OPPFILES.map(function(f,i){ return '<span class="dgc"><bdi>'+esc(f.name)+'</bdi><b dir="ltr">'+fsize(f.size)+'</b><button type="button" data-opprm="f'+i+'" aria-label="إزالة">×</button></span>'; }).join(''); }
+  function drawRefs(f){ var c=f&&f.querySelector('.dgrefs'); if(!c) return; c.innerHTML=oppRefs(); c.hidden=!(OPPLINKS.length||OPPFILES.length); }
+  // what is typed in the link box becomes links (a bare domain gets https://); what is not a link stays in the box
+  function oppLink(inp){ var left=[]; String(inp.value||'').split(/[\s,،]+/).forEach(function(t){ t=t.trim(); if(!t) return; if(t.length<4||!/[.@]/.test(t)||OPPLINKS.length>=5){ left.push(t); return; }
+      t=/^https?:\/\//i.test(t)?t:/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t)?'https://'+t:t; if(OPPLINKS.indexOf(t)<0) OPPLINKS.push(t); }); inp.value=left.join(' '); drawRefs(inp.form); }
+  // the switch shows the other questions without drawing the form again (what is typed stays)
+  function oppMode(f,m){ if(!f) return; OPPMODE=m; var dg=m==='digital'; f.classList.toggle('dg',dg);
+    [].forEach.call(f.querySelectorAll('[data-vonly]'),function(x){ x.hidden=dg; }); [].forEach.call(f.querySelectorAll('[data-donly]'),function(x){ x.hidden=!dg; });
+    [].forEach.call(f.querySelectorAll('[data-oppmode]'),function(x){ x.setAttribute('aria-pressed',String(x.dataset.oppmode===m)); });
+    f.querySelector('[data-dlab]').textContent=dg?'الفكرة والتفاصيل':'التفاصيل'; f.querySelector('[type=submit]').textContent=dg?'إضافة الطلب':'إضافة الفرصة'; }
+  function oppForm(){ var dg=OPPMODE==='digital', G=(C.digital&&C.digital.order)||{}, pk=dPkgs();
+    return '<form class="opp'+(dg?' dg':'')+'" id="oppForm"><div class="ph"><b>فرصة جديدة</b><span class="small muted">تواصل معك أحد من خارج الموقع؟ سجّله هنا، ويمرّ بالمراحل ومسار الدفع نفسها</span></div>'+
+      '<div class="mseg" role="group" aria-label="نوع الطلب"><button type="button" data-oppmode="video" aria-pressed="'+!dg+'">الإنتاج المرئي</button><button type="button" class="lat" data-oppmode="digital" aria-pressed="'+dg+'">EYEBLINK DIGITAL</button></div>'+
       '<div class="row"><div class="field"><label>الاسم *</label><input name="name" dir="auto" required></div><div class="field"><label>التواصل (رقم أو حساب)</label><input name="contact" dir="ltr"></div></div>'+
       '<div class="row"><div class="field"><label>البريد الإلكتروني (اختياري)</label><input name="email" type="email" dir="ltr"></div><div class="field"><label>المصدر</label>'+srcSel('name="source"','instagram')+'</div></div>'+
-      '<div class="row"><div class="field"><label>المطلوب باختصار</label><input name="title" dir="auto" placeholder="مثال: فيديو إطلاق مطعم"></div><div class="field"><label>القيمة التقديرية</label><input name="value" dir="ltr" placeholder="300 $"></div></div>'+
-      '<div class="field"><label>التفاصيل</label><textarea name="details" dir="auto"></textarea></div>'+
+      '<div class="row" data-vonly'+(dg?' hidden':'')+'><div class="field"><label>المطلوب باختصار</label><input name="title" dir="auto" placeholder="مثال: فيديو إطلاق مطعم"></div><div class="field"><label>القيمة التقديرية</label><input name="value" dir="ltr" placeholder="300 $"></div></div>'+
+      '<div class="dgq" data-donly'+(dg?'':' hidden')+'>'+
+        '<div class="row"><div class="field"><label>الباقة</label><select name="package" data-dpkg>'+(pk.length?pk.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc((p.name&&p.name.ar)||p.id)+'</option>'; }).join(''):'<option value="">مشروع رقمي</option>')+'</select></div>'+
+          '<div class="field"><label>الموعد المستهدف</label><input name="deadline" type="date"></div></div>'+
+        '<div class="field"><label>ماذا يحتاج المشروع؟</label><div class="chips" data-dneeds>'+dChips('dneed',dNeeds(pk[0]&&pk[0].id))+'</div></div>'+
+        '<div class="row"><div class="field"><label>اللغات (يمكن اختيار أكثر من لغة)</label><div class="chips">'+dChips('dlang',(G.langOpts&&G.langOpts.ar)||[])+'</div></div>'+
+          '<div class="field"><label>الميزانية التقريبية</label><div class="chips">'+dChips('dbud',(G.budgets&&G.budgets.ar)||[])+'</div></div></div>'+
+      '</div>'+
+      '<div class="field"><label data-dlab>'+(dg?'الفكرة والتفاصيل':'التفاصيل')+'</label><textarea name="details" dir="auto"></textarea></div>'+
+      '<div class="field" data-donly'+(dg?'':' hidden')+'><label>رفع ملفات أو هوية أو مراجع</label><div class="mrow"><input data-dlink dir="ltr" placeholder="الصق رابطاً ثم Enter"><label class="btn sm" data-pick tabindex="0" role="button">📎 أرفق ملفات<input type="file" multiple hidden accept="'+DFACCEPT+'" data-oppfile></label></div>'+
+        '<div class="chips dgrefs"'+(OPPLINKS.length||OPPFILES.length?'':' hidden')+'>'+oppRefs()+'</div><span class="hint">الملفات للاستوديو فقط، ولا تظهر للعميل · حتى 8 ملفات، و20MB للملف</span></div>'+
       '<div class="row"><div class="field"><label>الخطوة التالية</label><input name="nextStep" dir="auto" placeholder="مثال: إرسال عرض السعر"></div><div class="field"><label>موعد المتابعة</label><input name="followUp" type="date" value="'+todayISO()+'"></div></div>'+
-      '<div class="actions"><button class="btn primary sm" type="submit">إضافة الفرصة</button><button class="btn sm" type="button" data-oppx>إلغاء</button></div></form>';
+      '<div class="actions"><button class="btn primary sm" type="submit">'+(dg?'إضافة الطلب':'إضافة الفرصة')+'</button><button class="btn sm" type="button" data-oppx>إلغاء</button></div></form>';
   }
   function crmFields(o,k){
     var cancelled=o.status==='cancelled', canConv=o.email && WON_ST.concat(['confirmed','awaiting-payment']).indexOf(o.status)>=0;
@@ -139,18 +166,36 @@
       .catch(function(){ b.disabled=false; toast('تعذّر التحويل، حاول مرة أخرى',true); });
   }
   document.addEventListener('change',function(e){ var el=e.target; if(TAB!=='orders') return;
-    if(el.matches('.order [data-of="status"]')){ var lf=el.closest('.order').querySelector('.lostf'); if(lf) lf.hidden=el.value!=='cancelled'; } });
+    if(el.matches('.order [data-of="status"]')){ var lf=el.closest('.order').querySelector('.lostf'); if(lf) lf.hidden=el.value!=='cancelled'; }
+    // «فرصة جديدة» on Digital: another package asks its own needs (what was chosen and is still there stays); one budget at most; the files
+    if(el.matches('#oppForm [data-dpkg]')){ var nb=el.form.querySelector('[data-dneeds]'), was=[].map.call(nb.querySelectorAll('input:checked'),function(i){ return i.value; }); nb.innerHTML=dChips('dneed',dNeeds(el.value),was); }
+    if(el.matches('#oppForm input[name=dbud]')&&el.checked) [].forEach.call(el.form.querySelectorAll('input[name=dbud]'),function(x){ if(x!==el) x.checked=false; });
+    if(el.matches('#oppForm [data-oppfile]')){ var bad='';
+      [].forEach.call(el.files,function(fl){ if(OPPFILES.length>=8){ bad='حتى 8 ملفات'; return; } if(!DFTYPES.test(String(fl.type||'').toLowerCase())){ bad='يُرفع هنا: صور، PDF، فيديو قصير، صوت، أو ملف مضغوط'; return; } if(fl.size>20*1048576){ bad='الحد 20MB للملف، وشارك الأكبر برابط'; return; } OPPFILES.push(fl); });
+      el.value=''; drawRefs(el.form); if(bad) toast(bad,true); } });
   document.addEventListener('submit',function(e){ var f=e.target; if(f.id!=='oppForm') return; e.preventDefault();
-    var d={action:'manual'}; [].forEach.call(f.elements,function(el){ if(el.name) d[el.name]=el.value.trim(); });
+    var dg=OPPMODE==='digital', li=f.querySelector('[data-dlink]'); if(dg&&li&&li.value.trim()) oppLink(li);
+    // the questions of the other side are hidden, and not sent; the chips are read on their own
+    var d={action:'manual'}; [].forEach.call(f.elements,function(el){ if(el.name&&el.type!=='checkbox'&&!el.closest('[hidden]')) d[el.name]=el.value.trim(); });
     if(!d.name){ toast('اكتب الاسم',true); f.elements.name.focus(); return; }
     if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){ toast('البريد الإلكتروني غير صحيح',true); f.elements.email.focus(); return; }
-    var add=function(o){ ORDERS.unshift(o); NEWOPP=false; OFILTER='all'; OOPEN=o.key; OPICK=true; renderOrders(); var dd=document.querySelector('[data-okey="'+o.key+'"]'); if(dd){ dd.open=true; dd.scrollIntoView({block:'center'}); } toast('أُضيفت الفرصة '+o.code); };
-    if(!LIVE){ var now=new Date().toISOString(); add({key:'order:demo-'+Date.now(),code:'EB-DEMO'+(ORDERS.length+1),status:'new',createdAt:now,name:d.name,contact:d.contact,email:d.email,details:d.details||'—',packageName:d.title||'فرصة',total:d.value,source:d.source,manual:true,nextStep:d.nextStep,followUp:d.followUp,touches:[],messages:[],history:[{at:now,status:'new'}],demo:true}); return; }
+    var files=[];
+    if(dg){ var ck=function(n){ return [].map.call(f.querySelectorAll('input[name='+n+']:checked'),function(i){ return i.value; }); }, op=f.elements.package&&f.elements.package.selectedOptions[0];
+      d.packageName=op?op.textContent:'مشروع رقمي'; d.digital={needs:ck('dneed'),langs:ck('dlang'),budget:ck('dbud')[0]||'',links:OPPLINKS.slice()}; files=OPPFILES.slice(); }
+    var add=function(o){ ORDERS.unshift(o); NEWOPP=false; OPPLINKS=[]; OPPFILES=[]; OFILTER='all'; OOPEN=o.key; OPICK=true; renderOrders(); var dd=document.querySelector('[data-okey="'+o.key+'"]'); if(dd){ dd.open=true; dd.scrollIntoView({block:'center'}); } toast((dg?'أُضيف الطلب ':'أُضيفت الفرصة ')+o.code); };
+    if(!LIVE){ var now=new Date().toISOString(); add({key:'order:demo-'+Date.now(),code:'EB-DEMO'+(ORDERS.length+1),status:'new',createdAt:now,name:d.name,contact:d.contact,email:d.email,details:d.details||'—',package:d.package||'',packageName:d.packageName||d.title||'فرصة',total:d.value,deadline:d.deadline||'',digital:d.digital,source:d.source,manual:true,nextStep:d.nextStep,followUp:d.followUp,touches:[],messages:[],history:[{at:now,status:'new'}],demo:true}); if(files.length) toast('رفع الملفات يعمل على الموقع المنشور.',true); return; }
     var b=f.querySelector('[type=submit]'); b.disabled=true;
-    api('/orders','POST',d).then(function(j){ if(!j.ok) throw new Error(j.error); add(j.order); }).catch(function(err){ b.disabled=false; toast(err.message==='email'?'البريد الإلكتروني غير صحيح':'لم تُحفظ، حاول مرة أخرى',true); }); });
-  document.addEventListener('click',function(e){ var b=e.target.closest('[data-oppnew],[data-oppx],[data-otouch],[data-oconv],[data-lostsave]'); if(!b) return;
-    if(b.hasAttribute('data-oppnew')){ NEWOPP=!NEWOPP; renderOrders(); var f=$('#oppForm'); if(f) f.elements.name.focus(); return; }
-    if(b.hasAttribute('data-oppx')){ NEWOPP=false; renderOrders(); return; }
+    api('/orders','POST',d).then(function(j){ if(!j.ok) throw new Error(j.error); add(j.order);
+        if(files.length){ toast('جارٍ رفع الملفات…'); studioUpload(j.order,files).then(function(n){ if(n){ renderOrders(); toast(n>1?'أُرفقت '+n+' ملفات بالطلب':'أُرفق الملف بالطلب'); } }); } })
+      .catch(function(err){ b.disabled=false; toast(err.message==='email'?'البريد الإلكتروني غير صحيح':'لم تُحفظ، حاول مرة أخرى',true); }); });
+  // a link becomes a chip with Enter (not a submit) or when the box is left
+  document.addEventListener('keydown',function(e){ var el=e.target; if(e.key!=='Enter'||e.isComposing||!el.matches||!el.matches('#oppForm [data-dlink]')) return; e.preventDefault(); oppLink(el); });
+  document.addEventListener('focusout',function(e){ var el=e.target; if(el.matches&&el.matches('#oppForm [data-dlink]')&&el.value.trim()) oppLink(el); });
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-oppnew],[data-oppx],[data-otouch],[data-oconv],[data-lostsave],[data-oppmode],[data-opprm]'); if(!b) return;
+    if(b.dataset.oppmode){ oppMode(b.closest('form'),b.dataset.oppmode); return; }
+    if(b.dataset.opprm){ (b.dataset.opprm[0]==='l'?OPPLINKS:OPPFILES).splice(+b.dataset.opprm.slice(1),1); drawRefs(b.closest('form')); return; }
+    if(b.hasAttribute('data-oppnew')){ NEWOPP=!NEWOPP; OPPLINKS=[]; OPPFILES=[]; renderOrders(); var f=$('#oppForm'); if(f) f.elements.name.focus(); return; }
+    if(b.hasAttribute('data-oppx')){ NEWOPP=false; OPPLINKS=[]; OPPFILES=[]; renderOrders(); return; }
     if(b.dataset.oconv){ convertClient(orderOf(b.dataset.oconv),b); return; }
     if(b.hasAttribute('data-lostsave')){ var l=$('#lostList').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean).slice(0,20);
       P=P||{}; P.crm=Object.assign({},P.crm,{lostReasons:l});

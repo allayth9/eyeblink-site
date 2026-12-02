@@ -15,9 +15,9 @@ const kv = new Map([
   ["delq:wait@x.co", future],
   ["user:back@x.co", JSON.stringify({ email: "back@x.co", name: "Back" })],   // restored: no «del» any more
   ["delq:back@x.co", future],
-  ["order:2026:EB-1", JSON.stringify({ email: "gone@x.co", code: "EB-1", paid: true, messages: [{ from: "client", files: [{ url: "/api/files/fedcba654321-brief.pdf" }] }] })],
-  ["order:2026:EB-2", JSON.stringify({ email: "gone@x.co", code: "EB-2", messages: [{ from: "client", files: [{ url: "/api/files/abcdef123456-logo.png" }] }] })],
-  ["file:fedcba654321-brief.pdf", "%PDF"], ["file:abcdef123456-logo.png", "PNG"],   // files sent in each request's conversation
+  ["order:2026:EB-1", JSON.stringify({ email: "gone@x.co", code: "EB-1", paid: true, messages: [{ from: "client", files: [{ url: "/api/files/fedcba654321-brief.pdf" }] }], studioFiles: [{ url: "/api/files/9f8e7d6c5b4a-scope.pdf" }] })],
+  ["order:2026:EB-2", JSON.stringify({ email: "gone@x.co", code: "EB-2", messages: [{ from: "client", files: [{ url: "/api/files/abcdef123456-logo.png" }] }], studioFiles: [{ url: "/api/files/0a1b2c3d4e5f-plan.pdf" }] })],
+  ["file:fedcba654321-brief.pdf", "%PDF"], ["file:abcdef123456-logo.png", "PNG"], ["file:9f8e7d6c5b4a-scope.pdf", "%PDF"], ["file:0a1b2c3d4e5f-plan.pdf", "%PDF"],   // files sent in each request's conversation
   ["code:EB-2", "order:2026:EB-2"],
 ]);
 const EB = {
@@ -43,6 +43,8 @@ assert.ok(kv.has("order:2026:EB-1"), "a paid site order stays");
 assert.ok(!kv.has("order:2026:EB-2") && !kv.has("code:EB-2"), "an unpaid site order goes, with its code");
 assert.ok(!kv.has("file:abcdef123456-logo.png"), "and with the files sent in its conversation");
 assert.ok(kv.has("file:fedcba654321-brief.pdf"), "a paid order keeps its files");
+assert.ok(!kv.has("file:0a1b2c3d4e5f-plan.pdf"), "the studio's own files go with an unpaid request");
+assert.ok(kv.has("file:9f8e7d6c5b4a-scope.pdf"), "and stay with a paid one");
 // still within its days: untouched; restored: only the stale queue entry goes
 assert.ok(kv.has("user:wait@x.co") && kv.has("delq:wait@x.co"), "an account still within its 14 days stays");
 assert.ok(!ran.some(s => /wait@x\.co/.test(s)), "nothing of it is deleted");
