@@ -91,6 +91,14 @@ test("files, brand library and reports: rows, one panel, one metal button", asyn
   await page.locator(".nav .bar .acct-link").click();
   const menu = page.locator("body > .hmenu"); await expect(menu).toBeVisible();
   await expect(menu.locator("[role=menuitem]:visible")).toHaveText(["الإعدادات", "الموقع الرئيسي", "حسابي", "تسجيل الخروج", "حذف الحساب"]);
+  // a click or a tap lights no row (2 Dec: on a phone the first one looked already chosen); the menu itself holds the focus
+  await page.waitForTimeout(450);
+  expect(await menu.evaluate(m => ({ row: !!m.querySelector("[role=menuitem]:focus"), lit: (m.querySelector(".hm-hl") || {}).style.opacity === "1", inside: m.contains(document.activeElement) })))
+    .toEqual({ row: false, lit: false, inside: true });
+  await page.keyboard.press("Escape"); await expect(page.locator(".hmenu")).toHaveCount(0);
+  // the keys take the first row
+  await page.locator(".nav .bar .acct-link").focus(); await page.keyboard.press("Enter");
+  await expect(menu.locator("[role=menuitem]").first()).toBeFocused();
   await page.keyboard.press("Escape"); await expect(page.locator(".hmenu")).toHaveCount(0);
   // «back» closes it and stays on the page (back.js knows an open menu by its «show»)
   // (its step for this opening: a step left from an earlier one would let «back» run before it)

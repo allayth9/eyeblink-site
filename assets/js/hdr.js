@@ -64,10 +64,10 @@
     bell.setAttribute('aria-label',T.nt+(n?' ('+n+')':'')); try{ window.dispatchEvent(new CustomEvent('eb:unread',{detail:n})); }catch(_){} }
 
   /* ---- account menu ---- */
-  acct.addEventListener('click',function(e){ if(!S||!S.u) return; e.preventDefault(); clearTimeout(hov); if(menu) return closeAll(); closeAll(); openMenu(); });
+  acct.addEventListener('click',function(e){ if(!S||!S.u) return; e.preventDefault(); clearTimeout(hov); if(menu) return closeAll(); closeAll(); openMenu(e.detail===0?'key':'tap'); });   // detail 0: Enter or Space, the only opening that takes the first row (a tap on a phone lights none)
   // with a mouse the menu also opens on resting over the picture (a short wait, so passing over it does nothing) and closes on leaving it
   var hov=0, mouse=matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if(mouse){ var over=function(){ clearTimeout(hov); if(!menu&&S&&S.u) hov=setTimeout(function(){ if(!menu){ closeAll(); openMenu(true); } },180); };
+  if(mouse){ var over=function(){ clearTimeout(hov); if(!menu&&S&&S.u) hov=setTimeout(function(){ if(!menu){ closeAll(); openMenu('hover'); } },180); };
     var out=function(e){ if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.hmenu,.acct-link')) return; clearTimeout(hov); hov=setTimeout(function(){ if(menu&&!menu.matches(':hover')&&!acct.matches(':hover')) closeAll(); },260); };
     acct.addEventListener('mouseenter',over); acct.addEventListener('mouseleave',out);
     document.addEventListener('mouseover',function(e){ if(menu&&e.target.closest&&e.target.closest('.hmenu')) clearTimeout(hov); });
@@ -119,7 +119,7 @@
     m.style.top=top+'px'; m.style.setProperty('--mh',(innerHeight-top-16)+'px');
     if(!ph){ var W=m.offsetWidth; m.style.left=Math.round(AR?Math.max(12,A.left-14):Math.min(innerWidth-12-W,A.right+14-W))+'px'; }
     var y0=scrollY; addEventListener('scroll',function sc(){ if(menu!==m&&panel!==m) return removeEventListener('scroll',sc); if(Math.abs(scrollY-y0)>24){ removeEventListener('scroll',sc); closeAll(); } },{passive:true}); }
-  function openMenu(byHover){
+  function openMenu(how){
     var u=S.u, cl=u.role==='client', ws=PAGE==='workspace', lang=bar.querySelector('.lang'), ph=matchMedia('(max-width:860px)').matches;
     var init=(String(u.name||u.email||'?').trim().charAt(0)||'?').toUpperCase(), pic=u.pic?'<img src="'+esc(u.pic)+'" alt="">':esc(init);
     menu=document.createElement('div'); menu.className='hmenu'+(ph?' ph':''); menu.setAttribute('role','menu'); menu.setAttribute('aria-label',T.acct);
@@ -141,8 +141,10 @@
       // the language item works like the bar's switch: same view, and the account's e-mail language follows
       if(a.classList.contains('c-lang')){ a.setAttribute('href',a.getAttribute('href').split('#')[0]+location.hash); try{ navigator.sendBeacon(API+'account',new Blob([JSON.stringify({action:'lang',lang:document.documentElement.lang==='en'?'ar':'en'})],{type:'application/json'})); }catch(_){} return; }
       sameHash(e,a); });
-    // opened by the mouse: no focus on the first item; by a click or the keys: on it once the rows are there (its glass drop with them)
-    var f=!byHover&&menu.querySelector('[role=menuitem]'); if(f) setTimeout(function(){ if(menu===mine) f.focus({preventScroll:true}); },still?0:240);
+    // opened by the pointer (resting on the picture, a click, a tap): no row taken; by the keys: the first one, once the rows are there (its glass drop with them)
+    // a tap or a click: the menu itself, so a screen reader is inside it while no row is lit
+    var f=how==='key'?menu.querySelector('[role=menuitem]'):how==='tap'?menu:null; if(f===menu) menu.setAttribute('tabindex','-1');
+    if(f) setTimeout(function(){ if(menu===mine) f.focus({preventScroll:true}); },still?0:240);
   }
   /* ---- deleting one's own account: what goes, what stays, open work, the 14 days, then proof (password, or the e-mail for a Google account) ---- */
   var D=AR?{eye:'ACCOUNT',h:'حذف الحساب',lead:'نأسف لرحيلك. هذا ما سيحدث لبياناتك:',goes:'يُحذف',stays:'يبقى',

@@ -587,7 +587,8 @@ export async function purgeClient(env, D, email, keepMoney){
   await D.batch(P.map(([t, c]) => D.prepare(`DELETE FROM ${t} WHERE ${c}=?`).bind(email)));
   await env.EB.delete("user:" + email); await env.EB.delete("accreq:" + email);
   // a site order that carries a payment is a money record too: it stays when the money is kept
-  await kvEach(env, "order:", async (k, o) => { if (String(o.email || "").toLowerCase() === email && !(keepMoney && (o.paid || (o.deposit && o.deposit.paid) || o.invoice))) { await env.EB.delete(k); if (o.code) await env.EB.delete("code:" + o.code); } });
+  await kvEach(env, "order:", async (k, o) => { if (String(o.email || "").toLowerCase() === email && !(keepMoney && (o.paid || (o.deposit && o.deposit.paid) || o.invoice))) { await env.EB.delete(k); if (o.code) await env.EB.delete("code:" + o.code);
+    for (const msg of o.messages || []) for (const f of msg.files || []) if (/^\/api\/files\/[a-z0-9][a-z0-9.\-_]{10,120}$/.test(f.url || "")) await env.EB.delete("file:" + f.url.slice(11)); } });   // and the files sent in its conversation
   await kvEach(env, "sup:", async (k, s) => { if (String(s.email || "").toLowerCase() === email) await env.EB.delete(k); });
   await unlinkTeam(env, refs);
 }

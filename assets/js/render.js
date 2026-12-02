@@ -7,12 +7,12 @@
   var SVC_ID=document.body.getAttribute('data-service')||'';
   var UI={
     ar:{cMail:'للمشاريع والاستفسارات',cIg:'للرسائل السريعة',cWhere:'نعمل عن بُعد',cWhereS:'مع عملاء الخليج والمنطقة العربية',cReply:'خلال 24 ساعة',cReplyS:'في أيام العمل',feeClient:'رسوم التحويل لدى جهة الدفع على العميل، ونوضّح قيمتها قبل الدفع',feeStudio:'نتحمّل رسوم التحويل عنك، فتدفع مبلغ الفاتورة فقط',refund:'سياسة الاسترجاع',details:'التفاصيل',choose:'اطلب',choosePkg:'اطلب الباقة',chosen:'✓ تم الاختيار',save:'وفّر',month:'PACKAGE',signedAs:'سيصل الطلب إلى حسابك: ',needAcct:'عند الإرسال تسجّل دخولك لتتابع طلبك من حسابك',goAcct:'افتح حسابي',ask:'السعر حسب الطلب',chooseQuote:'اطلب عرض سعر',from:'يبدأ من',featured:'الأكثر طلباً',watch:'شاهد: ',all:'الكل',
-        svc:{editing:'مونتاج',motion:'موشن غرافيك',social:'سوشال ميديا',films:'أفلام',digital:'المواقع والتطبيقات'},total:'المجموع التقديري',quote:'حسب المتطلبات',
+        svc:{editing:'مونتاج',motion:'موشن غرافيك',social:'سوشال ميديا',films:'أفلام',digital:'المواقع والتطبيقات'},total:'المجموع التقديري',quote:'حسب المتطلبات',refs:'المراجع',rmRef:'إزالة',uploading:'يرفع الملفات',upNote:'تعذّر رفع بعض الملفات، ويمكنك إضافتها من «تابع طلبك»',tooBig:'أكبر من 20 ميغابايت، شاركه برابط',badType:'يُرفع هنا: صور، PDF، فيديو قصير، صوت، أو ملف مضغوط',maxFiles:'حتى 8 ملفات',refsMsg:'مراجع وملفات أرفقتها مع الطلب',filesL:'ملفات مرفقة',
         sending:'جارٍ الإرسال…',sent:'وصلنا طلبك',gotStep:'استلمنا طلبك',now:'الآن',stepOf:'الخطوة {n} من 3',notSet:'لم تُحدَّد',later:'يُحدَّد لاحقاً',copiedNo:'نُسخ رقم الطلب',
         offline:'جهّزنا طلبك',offlineP:'نسخنا تفاصيل الطلب. أرسلها لنا على إنستغرام وسنرد عليك بخطة واضحة.',copy:'نسخ التفاصيل',copied:'تم النسخ',openIG:'افتح إنستغرام',
         pickFirst:'اختر خدمة أولاً',reel:'الشوريل',watchReel:'شاهد الشوريل',brief:'البريف',challenge:'التحدي',idea:'الفكرة',execution:'التنفيذ',result:'النتيجة',wa:'راسلنا على واتساب',draft:'أنت تشاهد مسودة من لوحة التحكم.',exit:'إلغاء المعاينة',pkg:'الباقة',addons:'الإضافات',none:'بدون',qty:'عدد الفيديوهات',platform:'المنصة',payPref:'طريقة الدفع المفضّلة',any:'نحدّدها لاحقاً',next:'ماذا يحدث بعد الإرسال؟',email:'البريد',ig:'إنستغرام',orderT:'طلبك'},
     en:{cMail:'For projects and questions',cIg:'For quick messages',cWhere:'Working remotely',cWhereS:'With clients across the Gulf and the Arab region',cReply:'Within 24 hours',cReplyS:'On working days',feeClient:'Transfer fees charged by the payment provider are paid by the client, and we state them before you pay',feeStudio:'We cover the transfer fees, so you pay only the invoice amount',refund:'Refund policy',details:'Details',choose:'Order',choosePkg:'Order the package',chosen:'✓ Selected',save:'Save',month:'PACKAGE',signedAs:'This request goes to your account: ',needAcct:'When you send, you sign in to track the request from your account',goAcct:'Open my account',ask:'Priced on request',chooseQuote:'Request a quote',from:'From',featured:'Most requested',watch:'Watch: ',all:'All',
-        svc:{editing:'Editing',motion:'Motion',social:'Social',films:'Films',digital:'Web & apps'},total:'Estimated total',quote:'Based on brief',
+        svc:{editing:'Editing',motion:'Motion',social:'Social',films:'Films',digital:'Web & apps'},total:'Estimated total',quote:'Based on brief',refs:'References',rmRef:'Remove',uploading:'Uploading files',upNote:'Some files could not be uploaded; you can add them from «Track your request»',tooBig:'Over 20 MB: share it as a link',badType:'Accepted here: images, PDF, short video, audio, or a ZIP',maxFiles:'Up to 8 files',refsMsg:'References and files sent with the request',filesL:'Attached files',
         sending:'Sending…',sent:'We have your request',gotStep:'Request received',now:'Now',stepOf:'Step {n} of 3',notSet:'Not set',later:'To be agreed',copiedNo:'Request number copied',
         offline:'Your request is ready',offlineP:'We copied your request details. Send them to us on Instagram and we will reply with a clear plan.',copy:'Copy details',copied:'Copied',openIG:'Open Instagram',
         pickFirst:'Choose a service first',reel:'Showreel',watchReel:'Watch the showreel',brief:'Brief',challenge:'Challenge',idea:'Idea',execution:'Execution',result:'Result',wa:'Message us on WhatsApp',draft:'You are viewing a draft from the admin panel.',exit:'Exit preview',pkg:'Package',addons:'Add-ons',none:'None',qty:'Number of videos',platform:'Platform',payPref:'Preferred payment',any:'Decide later',next:'What happens after you send?',email:'Email',ig:'Instagram',orderT:'Your request'}
@@ -815,7 +815,7 @@
           if(row&&!t.closest('.dsel,.dw,input,button,a')){ e.preventDefault(); var op=row.querySelector('.dsel-btn,.dw'); if(op) setTimeout(function(){ op.click(); },0); } } });   // after this tap has finished travelling, or the list would take it for a tap outside and close
       box.addEventListener('input',function(e){ var t=e.target; if(t.id==='f-ig'&&t.value.charAt(0)==='@') t.value=t.value.replace(/^@+/,'');   // its @ is already drawn
         if(t.id!=='f-details') return; oid('owIdea').classList.remove('bad'); t.style.height=''; if(t.scrollHeight>t.clientHeight+2) t.style.height=Math.min(t.scrollHeight,170)+'px'; });   // grows only when the words need it
-      oid('olbClose').addEventListener('click',closeOrder);
+      oid('olbClose').addEventListener('click',closeOrder); refsBind();
       olb.addEventListener('click',function(e){ if(e.target===olb) closeOrder(); });
       addEventListener('keydown',function(e){ if(e.key==='Escape'&&olb&&!olb.hidden&&!(e.target.closest&&e.target.closest('.dw-ov'))) closeOrder(); }); }
     var want=(location.hash||'').slice(1);
@@ -828,7 +828,8 @@
     var P=C.packages||{}, cur=P.currency||'$', O=C.order||{}, OT=O.text||{}, G=DGO(), A=oid('addons');
     var vid=function(el){ if(el.dataset.ot) return L(OT[el.dataset.ot])||el.dataset.def||el.textContent; if(el.dataset.vid==null) el.dataset.vid=el.textContent; return el.dataset.vid; };
     var put=function(el,v){ if(!el) return; var o=vid(el); el.textContent=on&&v?v:o; };   // vid() first: a window drawn digital before anything else still keeps its own words
-    A.innerHTML=on? (L(G.features)||[]).map(function(f){ return '<li><label><input type="checkbox" value="'+esc(f)+'"><i class="ow-ck">'+OCK+'</i><span>'+esc(f)+'</span><b></b></label></li>'; }).join('')
+    var cp0=item(), NE=(cp0&&L(cp0.needs))||[]; if(!NE.length) NE=L(G.features)||[];   // a package may ask its own (the app: no web app that installs)
+    A.innerHTML=on? NE.map(function(f){ return '<li><label><input type="checkbox" value="'+esc(f)+'"><i class="ow-ck">'+OCK+'</i><span>'+esc(f)+'</span><b></b></label></li>'; }).join('')
       : (P.addons||[]).map(function(a){ var pr=a.type==='percent'? '+'+a.price+'%' : '+'+money(cur,a.price); return '<li><label><input type="checkbox" value="'+esc(a.id)+'"><i class="ow-ck">'+OCK+'</i><span>'+esc(L(a.name))+'</span><b>'+esc(pr)+'</b></label></li>'; }).join('');
     oid('owAdw').hidden=!A.children.length; put(oid('owAdw').querySelector('.ow-lab'),L(G.needs)); put(oid('owEb0'),L(G.step0));
     var chips=function(id,label,opts,name){ var f=oid(id); f.hidden=!on||!opts.length; if(!on) return; f.querySelector('legend').textContent=label;
@@ -837,12 +838,48 @@
     var pl=oid('platforms'), plist=O.platforms||['Instagram','TikTok','YouTube','Snapchat','Facebook']; pl.hidden=on||O.askPlatform===false||!plist.length;
     var s1=box.querySelector('[data-step="1"]'); put(s1.querySelector('h3'),L(G.ideaH)); put(s1.querySelector('[data-ot="details"]'),L(G.ideaL)); put(s1.querySelector('[data-ot="link"]'),L(G.link));
     var d=oid('f-details'), lk=oid('f-link'); if(lk.dataset.vid==null) lk.dataset.vid=lk.placeholder;
-    d.placeholder=on&&L(G.ideaPh)? L(G.ideaPh) : (L(OT.detailsPh)||d.dataset.def||d.placeholder); lk.placeholder=on? 'example.com' : lk.dataset.vid;
+    d.placeholder=on&&L(G.ideaPh)? L(G.ideaPh) : (L(OT.detailsPh)||d.dataset.def||d.placeholder); lk.placeholder=on? (L(G.linkPh)||'example.com') : lk.dataset.vid; oid('owAtt').hidden=!on; lk.closest('.ow-row').hidden=!on&&O.ask_link===false; refsShow(on);
     var ms=((C.payments&&C.payments.methods)||[]).filter(function(x){return x.enabled!==false}); oid('f-pay').closest('.ow-row').hidden=on||O.askPay===false||!ms.length;
     oid('priceNote').textContent=on? L(G.fine)||'' : L(P.note)||'';
     [].forEach.call(document.querySelectorAll('#olb .ow-totk'),function(k){ put(k,L(G.priceL)); }); [].forEach.call(document.querySelectorAll('#olb .curhost'),function(h){ h.hidden=on; });
     var noD=O.ask_deadline===false, wl=oid('owRWhenL'); oid('owRWhenRow').hidden=pl.hidden&&noD; wl.textContent=wl.dataset[pl.hidden?'date':noD?'plat':'both'];
-    [['Feat','rFeat'],['Lang','rLang'],['Bud','rBudget']].forEach(function(k){ oid('owR'+k[0]+'Row').hidden=!on; oid('owR'+k[0]+'L').textContent=L(G[k[1]])||''; }); }
+    [['Feat','rFeat'],['Lang','rLang'],['Bud','rBudget']].forEach(function(k){ oid('owR'+k[0]+'Row').hidden=!on; oid('owR'+k[0]+'L').textContent=L(G[k[1]])||''; }); oid('owRRefL').textContent=UI.refs; oid('owRRefRow').hidden=true; }
+  // a digital project's references: links (Enter, or leaving the field, makes each a chip; several pasted at once are split) and files,
+  // kept here until the request exists, then sent into its conversation (/api/files: images, PDF, short video, audio or a ZIP, 20 MB)
+  var REFS={links:[],files:[]}, FTYPES=/^(image\/(jpeg|png|webp|gif|avif|heic|heif)|video\/(mp4|quicktime|webm)|audio\/(mpeg|mp4|wav|x-wav|aac|ogg)|application\/(pdf|zip|x-zip-compressed)|text\/plain)$/;
+  var LNK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M7.3 4.5l1.1-1.1a2.6 2.6 0 0 1 3.7 3.7L11 8.2M8.7 11.5l-1.1 1.1a2.6 2.6 0 0 1-3.7-3.7L5 7.8"/></svg>',
+      CLIP='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 4.6l-5.1 5.1a1.45 1.45 0 0 0 2.05 2.05l5.3-5.3a2.9 2.9 0 0 0-4.1-4.1L3.4 7.6a4.35 4.35 0 0 0 6.15 6.15l3.9-3.9"/></svg>',
+      RMX='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg>';
+  function normLink(v){ v=String(v||'').trim(); return /^https?:\/\//i.test(v)? v : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)? 'https://'+v : v; }
+  function bare(l){ return String(l).replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''); }
+  function sizeOf(n){ return n<1048576? Math.max(1,Math.round(n/1024))+' KB' : (Math.round(n/104857.6)/10)+' MB'; }
+  function refNames(){ return REFS.links.map(bare).concat(REFS.files.map(function(f){ return f.name; })).join(AR?'، ':', '); }
+  function refsShow(on){ var r=oid('owRefs'); if(r) r.hidden=!on||!(REFS.links.length+REFS.files.length); }
+  function refsDraw(){ var r=oid('owRefs'); if(!r) return;
+    r.innerHTML=REFS.links.map(function(l,i){ return '<span class="ow-ref"><i class="ow-rk">'+LNK+'</i><bdi>'+esc(bare(l))+'</bdi><button type="button" data-rl="'+i+'" aria-label="'+esc(UI.rmRef+' '+bare(l))+'">'+RMX+'</button></span>'; }).join('')+
+      REFS.files.map(function(f,i){ return '<span class="ow-ref"><i class="ow-rk">'+CLIP+'</i><bdi>'+esc(f.name)+'</bdi><small>'+sizeOf(f.size)+'</small><button type="button" data-rf="'+i+'" aria-label="'+esc(UI.rmRef+' '+f.name)+'">'+RMX+'</button></span>'; }).join('');
+    refsShow(oid('order').classList.contains('dg')); }
+  function refsMsg(t){ var e=oid('owRefErr'); if(!e) return; clearTimeout(refsMsg.t); e.textContent=t||''; e.hidden=!t; if(t) refsMsg.t=setTimeout(function(){ e.hidden=true; },6000); }
+  function addLink(v){ String(v||'').split(/[\s,،]+/).forEach(function(t){ t=t.trim(); if(t.length<4||!/[.@]/.test(t)||REFS.links.length>=5) return; t=normLink(t); if(REFS.links.indexOf(t)<0) REFS.links.push(t); }); refsDraw(); }
+  function addFiles(list){ var bad='';
+    [].forEach.call(list||[],function(f){ if(REFS.files.length>=8){ bad=UI.maxFiles; return; } if(!FTYPES.test(String(f.type||'').toLowerCase())){ bad=UI.badType; return; } if(f.size>20*1048576){ bad=UI.tooBig; return; }
+      if(!REFS.files.some(function(g){ return g.name===f.name&&g.size===f.size; })) REFS.files.push(f); });
+    refsMsg(bad); refsDraw(); }
+  function refsBind(){ var lk=oid('f-link'), fi=oid('owFile'), att=oid('owAtt'), r=oid('owRefs'); if(!fi||!att||!r) return;
+    var dg=function(){ return oid('order').classList.contains('dg'); };
+    lk.addEventListener('keydown',function(e){ if(e.key==='Enter'&&dg()){ e.preventDefault(); addLink(lk.value); lk.value=''; } });
+    lk.addEventListener('change',function(){ if(dg()&&lk.value.trim()){ addLink(lk.value); lk.value=''; } });
+    att.addEventListener('click',function(){ fi.click(); });
+    fi.addEventListener('change',function(){ addFiles(fi.files); fi.value=''; });
+    r.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(b.dataset.rl!=null) REFS.links.splice(+b.dataset.rl,1); else REFS.files.splice(+b.dataset.rf,1); refsDraw(); lk.focus({preventScroll:true}); }); }
+  // one file after another into the request's conversation, then one message that carries them; resolves to how many did not arrive
+  function sendFiles(code,files,onp){ var done=[], failed=0, i=0;
+    var next=function(){ if(i>=files.length) return Promise.resolve(); var f=files[i++]; onp(i,files.length);
+      return fetch(BASE+'api/files',{method:'POST',credentials:'same-origin',headers:{'content-type':f.type||'application/octet-stream','x-code':code,'x-filename':encodeURIComponent(f.name)},body:f})
+        .then(function(r){ return r.ok? r.json() : null; }).then(function(j){ if(j&&j.ok&&j.file) done.push(j.file); else failed++; },function(){ failed++; }).then(next); };
+    return next().then(function(){ if(!done.length) return failed;
+      return fetch(BASE+'api/thread',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({code:code,text:UI.refsMsg,files:done})})
+        .then(function(r){ return r.ok? failed : failed+done.length; },function(){ return failed+done.length; }); }); }
   function pick(id,open){
     if(selected!==id){ qty=1; }
     selected=id;
@@ -919,7 +956,7 @@
     var set=function(id,v,empty){ var e=oid(id); e.textContent=v||empty; e.classList.toggle('ph',!v); };
     set('owRIdea',E.details.value.trim().replace(/\s+/g,' '),'—');
     if(oid('order').classList.contains('dg')){ var one=function(n){ var i=f.querySelector('input[name='+n+']:checked'); return i?i.value:''; };
-      set('owRFeat',[].map.call(f.querySelectorAll('#addons input:checked'),function(i){ return i.value; }).join(AR?'، ':', '),UI.notSet); set('owRLang',one('olang'),UI.notSet); set('owRBud',one('obudget'),UI.notSet); }
+      set('owRFeat',[].map.call(f.querySelectorAll('#addons input:checked'),function(i){ return i.value; }).join(AR?'، ':', '),UI.notSet); set('owRLang',one('olang'),UI.notSet); set('owRBud',one('obudget'),UI.notSet); var rn=refNames(); oid('owRRefRow').hidden=!rn; if(rn) set('owRRef',rn,''); }
     var pv=[].map.call(f.querySelectorAll('input[name=platform]:checked'),function(i){return i.value}).join(AR?'، ':', '), dv=m?new Intl.DateTimeFormat(AR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long'}).format(new Date(+m[1],m[2]-1,+m[3])):'', parts=[];
     if(!oid('platforms').hidden) parts.push(pv||UI.notSet); if(!E.deadline.closest('.ow-row').hidden) parts.push(dv||UI.later);
     var w=oid('owRWhen'); w.innerHTML=parts.map(function(x){ return '<bdi>'+esc(x)+'</bdi>'; }).join(' · '); w.classList.toggle('ph',!pv&&!dv); }
@@ -982,10 +1019,10 @@
       pcts.forEach(function(a){ items.push({name:L(a.name)+' ('+a.price+'%)',qty:1,unit:Math.round(run*a.price)/100}); }); }
     var visit=null; try{ visit=JSON.parse(localStorage.getItem('eb-src')||'null'); }catch(_){}
     E.contact.value=contactValue();
-    var dgx=''; if(p.service==='digital'){ var G=DGO(), ck=function(n){ var i=f.querySelector('input[name='+n+']:checked'); return i?i.value:''; };
-      dgx=[adds.length?L(G.rFeat)+': '+adds.join(AR?'، ':', '):'', ck('olang')?L(G.rLang)+': '+ck('olang'):'', ck('obudget')?L(G.rBudget)+': '+ck('obudget'):''].filter(Boolean).join('\n'); }
+    var dgx='', dg=p.service==='digital'; if(dg){ var G=DGO(), ck=function(n){ var i=f.querySelector('input[name='+n+']:checked'); return i?i.value:''; }; if(E.link.value.trim()){ addLink(E.link.value); E.link.value=''; }
+      dgx=[adds.length?L(G.rFeat)+': '+adds.join(AR?'، ':', '):'', ck('olang')?L(G.rLang)+': '+ck('olang'):'', ck('obudget')?L(G.rBudget)+': '+ck('obudget'):'', REFS.links.length?L(G.link)+': '+REFS.links.join(' '):'', REFS.files.length?UI.filesL+': '+REFS.files.map(function(x){ return x.name; }).join(AR?'، ':', '):''].filter(Boolean).join('\n'); }
     var data={package:p.id, packageName:L(p.name), addons:adds, items:items, cur:cur, visit:visit, total:oid('total').textContent, qty:isPack(p)?1:qty, platforms:plats, payPref:pm, ccy:VC,
-      contact:E.contact.value.trim(), details:E.details.value.trim()+(dgx?'\n\n'+dgx:''), link:E.link.value.trim(), deadline:E.deadline.value, deadlineAt:E.deadline.dataset.at||'', deadlineTz:E.deadline.dataset.tz||'', lang:lang, website:E.website?E.website.value:''};
+      contact:E.contact.value.trim(), details:E.details.value.trim()+(dgx?'\n\n'+dgx:''), link:dg?(REFS.links.filter(function(x){ return /^https?:\/\//i.test(x); })[0]||''):E.link.value.trim(), deadline:E.deadline.value, deadlineAt:E.deadline.dataset.at||'', deadlineTz:E.deadline.dataset.tz||'', lang:lang, website:E.website?E.website.value:''};
     var btn=oid('owGo'), lab=oid('owGoSend'), old=lab.textContent, idle=function(){ btn.disabled=false; lab.textContent=old; centreBtns(); };
     btn.disabled=true; lab.textContent=UI.sending; centreBtns();
     var summary=[UI.pkg+': '+data.packageName+(data.qty>1?' × '+data.qty:''), UI.addons+': '+(adds.join('، ')||UI.none), plats.length?UI.platform+': '+plats.join('، '):'', UI.total+': '+data.total, '—', data.contact, data.details, data.link, data.deadline].filter(Boolean).join('\n');
@@ -994,9 +1031,11 @@
       fetch(BASE+'api/orders',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
         .then(function(r){ if(r.status===401) return 'login'; if(!r.ok) throw 0; return r.json(); })
         .then(function(j){ if(j==='login'){ idle(); window.EBAcct.require(function(u){ if(u){ btn.disabled=true; lab.textContent=UI.sending; send(); } else if(u===false) offline(); }); return; }
-          idle(); showDone(true,j.code,summary);
-          // the next request starts clean: this project's own fields, the add-ons and the count
-          E.details.value=''; E.details.style.height=''; E.link.value=''; E.deadline.value=''; [].forEach.call(f.querySelectorAll('#addons input,input[name=platform],input[name=olang],input[name=obudget]'),function(i){ i.checked=false; }); qty=1; calc(); })
+          var fin=function(failed){ idle(); showDone(true,j.code,summary); var un=oid('owUpNote'); if(un){ un.textContent=UI.upNote; un.hidden=!failed; }
+            // the next request starts clean: this project's own fields, the add-ons and the count, its references
+            E.details.value=''; E.details.style.height=''; E.link.value=''; E.deadline.value=''; [].forEach.call(f.querySelectorAll('#addons input,input[name=platform],input[name=olang],input[name=obudget]'),function(i){ i.checked=false; }); REFS={links:[],files:[]}; refsDraw(); qty=1; calc(); };
+          // a digital project's files go up into its conversation once it exists (the button counts them), then the road after
+          if(dg&&REFS.files.length) sendFiles(j.code,REFS.files.slice(),function(n,of){ lab.textContent=UI.uploading+' '+n+'/'+of; centreBtns(); }).then(fin); else fin(0); })
         .catch(offline);
     };
     if(!/^https?:/.test(location.protocol) || !window.EBAcct) return offline();
@@ -1057,6 +1096,9 @@
         if(j.digital&&sd.digital&&sd.digital.case&&(!j.digital.case||(j.digital.case.v||1)<(sd.digital.case.v||1))) j.digital.case=sd.digital.case;   // a case study published in an older shape
         if(j.digital&&sd.digital) for(var q in sd.digital) if(!(q in j.digital)) j.digital[q]=sd.digital[q];   // and the wing, inside a section published before it
         if(j.packages&&sd.packages&&sd.packages.dSeeded&&!j.packages.dSeeded){ var hv={}; (j.packages.items||[]).forEach(function(x){ hv[x.id]=1; }); j.packages.items=(j.packages.items||[]).concat((sd.packages.items||[]).filter(function(x){ return x.service==='digital'&&!hv[x.id]; })); j.packages.dSeeded=true; }   // the digital packages join a list published before them, once
+        if(j.digital&&j.digital.order&&sd.digital&&sd.digital.order&&(j.digital.order.v||1)<(sd.digital.order.v||1)) j.digital.order=sd.digital.order;   // the window's words, published in their first shape
+        if(j.packages&&j.packages.items&&sd.packages) (sd.packages.items||[]).forEach(function(x){ if(x.id!=='d-app') return; var a=j.packages.items.filter(function(y){ return y.id==='d-app'; })[0];
+          if(a&&a.name&&a.name.ar==='تطبيق ويب') ['name','desc','features','needs'].forEach(function(k){ a[k]=x[k]; }); });   // the app package as first published (a web app), not edited since: the store app
         if(JSON.stringify(j)!==JSON.stringify(C)){ C=j; renderAll(); } }
       window.EBLive=true; document.dispatchEvent(new Event('eb:content'));
     }).catch(function(){});
