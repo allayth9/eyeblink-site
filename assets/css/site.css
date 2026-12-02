@@ -3508,3 +3508,159 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
 /* the works page: the case study's card (render.js, renderWork) and its prop, a small browser window with code */
 .pw.dcard .proj{text-decoration:none;color:inherit}
 .desk .web{width:34%;max-width:136px;right:-1%;bottom:-1%;transform:rotate(-7deg)}
+/* ===== the Eyeblink Digital wing (/digital, 2 Dec) — digital.html, en/digital.html, and its card on the services page =====
+   The line first, then «الطبقات»: five glass layers on a sticky stage beside their words, closed and floating at first, open while
+   the words are read, the one being read lit and lifted (assets/js/layers.js sets .open and data-on; the movement is transform
+   transitions plus one slow float, no var() in any keyframes). Then what we build, the nine stages, the case study and the call.
+   On a phone the stage holds the layers in the upper half and the words pass over them in glass. Words from the panel
+   (digital.wing), colours from the --k- palette. Source: notes/wing-2026-12-02/wing.css (css-in.cjs puts it here). */
+.dw-top .wrap{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);grid-template-areas:"copy stage" "flow stage";column-gap:clamp(24px,5vw,80px)}
+.dw-copy{grid-area:copy;min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:24px 56px}
+.dw-stage{grid-area:stage;position:relative}
+.dw-flow{grid-area:flow;padding-bottom:24svh}
+/* the lockup: the nav's own mark and the wordmark, the descriptor under it */
+.dw-lock{display:flex;align-items:center;gap:14px;color:var(--light)}
+.dw-lock .eb-mark{width:52px;height:auto;flex:none}
+.dw-lock .wm{font-family:var(--mark);font-weight:600;font-size:13.5px;letter-spacing:.32em;direction:ltr;white-space:nowrap}
+.dw-lock .wm span{font-weight:300;opacity:.75;margin-inline-start:.5em}
+.dw-sub{margin-top:12px;font-size:15px;color:var(--mist)}
+main.dw .dw-copy h1{margin:clamp(18px,2.6vw,30px) 0 clamp(14px,1.8vw,22px);font-size:clamp(40px,5.2vw,78px);line-height:1.3;text-wrap:balance}
+:lang(en) main.dw .dw-copy h1{line-height:1.1}
+main.dw h1 .grad,.dwcard h3 .grad{color:var(--k-hour);background:none;-webkit-text-fill-color:currentColor;padding-block:0}
+.dw-copy .lead{max-width:34em}
+/* the stage: a sticky screen with the stack in its middle and a quiet light behind it */
+.dw-pin{position:sticky;top:0;height:100svh;display:grid;place-items:center;perspective:1100px}
+.dw-pin::before{content:"";position:absolute;inset:16% 4%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--k-hour-rgb),.2),rgba(var(--k-hour-rgb),.05) 62%,transparent)}
+.dw-stk{--s:clamp(200px,21vw,300px);margin-inline-end:clamp(40px,7vw,110px);position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:dwFloat 9s ease-in-out infinite}
+@keyframes dwFloat{50%{transform:translateY(-12px)}}
+.dw-sl{position:absolute;inset:0;border-radius:26px;transform-style:preserve-3d;font-style:normal;
+  background:linear-gradient(135deg,rgba(var(--k-light-rgb),.13),rgba(var(--k-light-rgb),.02));box-shadow:inset 0 0 0 1px rgba(var(--k-light-rgb),.26),0 0 34px rgba(var(--k-hour-rgb),.16);
+  transition:transform 1.1s cubic-bezier(.22,.9,.24,1),box-shadow .6s ease}
+/* closed: five slabs close together around the middle; open: apart; the one being read lifts a little more */
+.dw-sl:nth-child(1){transform:rotateX(58deg) rotateZ(-36deg) translateZ(32px);background:linear-gradient(135deg,rgba(var(--k-horizon-rgb),.3),rgba(var(--k-light-rgb),.04));box-shadow:inset 0 0 0 1px rgba(var(--k-horizon-rgb),.6),0 0 40px rgba(var(--k-horizon-rgb),.26)}
+.dw-sl:nth-child(2){transform:rotateX(58deg) rotateZ(-36deg) translateZ(16px)}
+.dw-sl:nth-child(3){transform:rotateX(58deg) rotateZ(-36deg) translateZ(0);background:linear-gradient(135deg,rgba(var(--k-hour-rgb),.2),rgba(var(--k-light-rgb),.03))}
+.dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-16px);background:linear-gradient(135deg,rgba(var(--k-hour-rgb),.3),rgba(var(--k-deep-rgb),.4))}
+.dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-32px);background:linear-gradient(135deg,rgba(var(--k-hour-rgb),.48),rgba(var(--k-deep-rgb),.66))}
+.dw-stage.open .dw-sl:nth-child(1){transform:rotateX(58deg) rotateZ(-36deg) translateZ(150px)}
+.dw-stage.open .dw-sl:nth-child(2){transform:rotateX(58deg) rotateZ(-36deg) translateZ(75px)}
+.dw-stage.open .dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-75px)}
+.dw-stage.open .dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-150px)}
+.dw-stage[data-on="0"] .dw-sl:nth-child(1){transform:rotateX(58deg) rotateZ(-36deg) translateZ(180px)}
+.dw-stage[data-on="1"] .dw-sl:nth-child(2){transform:rotateX(58deg) rotateZ(-36deg) translateZ(105px)}
+.dw-stage[data-on="2"] .dw-sl:nth-child(3){transform:rotateX(58deg) rotateZ(-36deg) translateZ(30px)}
+.dw-stage[data-on="3"] .dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-45px)}
+.dw-stage[data-on="4"] .dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-120px)}
+.dw-stage[data-on="0"] .dw-sl:nth-child(1),.dw-stage[data-on="1"] .dw-sl:nth-child(2),.dw-stage[data-on="2"] .dw-sl:nth-child(3),.dw-stage[data-on="3"] .dw-sl:nth-child(4),.dw-stage[data-on="4"] .dw-sl:nth-child(5){
+  box-shadow:inset 0 0 0 1.5px rgba(var(--k-horizon-rgb),.95),0 0 64px rgba(var(--k-horizon-rgb),.38)}
+/* each slab's name: an anchor at the slab's middle turned back to face the reader, the words on the outer side with a short leader */
+.dw-sl b{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotateZ(36deg) rotateX(-58deg)}
+.dw-sl b span{position:absolute;top:0;inset-inline-start:calc(var(--s) * .74);transform:translateY(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:13.5px;line-height:1;font-weight:400;color:var(--mist);opacity:0;transition:color .5s ease,opacity .6s ease}
+.dw-stage.open .dw-sl b span{opacity:1}
+.dw-sl b span::before{content:"";width:24px;height:1px;background:rgba(var(--k-light-rgb),.3);transition:background .5s ease}
+.dw-stage[data-on="0"] .dw-sl:nth-child(1) b span,.dw-stage[data-on="1"] .dw-sl:nth-child(2) b span,.dw-stage[data-on="2"] .dw-sl:nth-child(3) b span,.dw-stage[data-on="3"] .dw-sl:nth-child(4) b span,.dw-stage[data-on="4"] .dw-sl:nth-child(5) b span{color:var(--light)}
+.dw-stage[data-on="0"] .dw-sl:nth-child(1) b span::before,.dw-stage[data-on="1"] .dw-sl:nth-child(2) b span::before,.dw-stage[data-on="2"] .dw-sl:nth-child(3) b span::before,.dw-stage[data-on="3"] .dw-sl:nth-child(4) b span::before,.dw-stage[data-on="4"] .dw-sl:nth-child(5) b span::before{background:var(--k-horizon)}
+/* the words of the layers: the one in the reader's band bright, the others quiet (only once layers.js runs: .live) */
+.dw-intro{padding-top:clamp(40px,8vw,110px);display:grid;gap:10px;justify-items:start;max-width:34em}
+.dw-intro h2,.dw-head h2{margin:0;text-wrap:balance}
+.dw-intro p,.dw-head p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:2;color:var(--mist)}
+.dw-layers{list-style:none;margin:0;padding:0}
+.dw-ly{min-height:66svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;max-width:34em}
+.dw-n{font:200 clamp(38px,4vw,54px)/1 var(--latin);color:transparent;-webkit-text-stroke:1px rgba(var(--k-horizon-rgb),.6);direction:ltr;text-align:start;unicode-bidi:isolate}
+.dw-ly h3{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:clamp(26px,3vw,40px);line-height:1.3;color:var(--light);transition:color .5s ease}
+.dw-ly>p{margin:0;font-size:clamp(16px,1.5vw,18.5px);line-height:1.9;color:var(--light);transition:color .5s ease}
+.dw-ly ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:9px}
+.dw-ly li{position:relative;padding-inline-start:22px;font-size:15px;line-height:1.85;color:var(--mist);transition:color .5s ease}
+.dw-ly li::before{content:"";position:absolute;inset-inline-start:2px;top:.8em;width:7px;height:7px;border-radius:50%;background:var(--k-horizon);box-shadow:0 0 10px rgba(var(--k-horizon-rgb),.6)}
+.dw-top.live .dw-ly:not(.on) h3{color:var(--mist)}
+.dw-top.live .dw-ly:not(.on)>p,.dw-top.live .dw-ly:not(.on) li{color:var(--dim)}
+/* what we build */
+.dw-head{display:grid;gap:10px;justify-items:start;max-width:780px;margin-bottom:clamp(26px,4vw,48px)}
+.dw-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dw-type{display:flex;flex-direction:column;gap:10px;padding:clamp(24px,3vw,38px);border-radius:28px;background:linear-gradient(160deg,rgba(var(--k-deep-rgb),.5),rgba(var(--k-card-rgb),.32));box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.1),inset 0 0 0 1px var(--line)}
+.dw-type .eyebrow{align-self:flex-start}
+.dw-type h3{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:clamp(24px,2.6vw,32px);line-height:1.3;color:var(--light)}
+.dw-type>p{margin:0;font-size:16px;line-height:1.9;color:var(--light)}
+.dw-tech{display:grid;gap:6px;margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
+.dw-tech b{font:300 13.5px/1.6 var(--latin);letter-spacing:.05em;color:var(--horizon);unicode-bidi:isolate}
+.dw-tech span{font-size:14.5px;line-height:1.85;color:var(--mist)}
+.dw-price{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--light)}
+.dw-price::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k-horizon);box-shadow:0 0 10px rgba(var(--k-horizon-rgb),.6)}
+/* the nine stages: a quiet table, a row each, then the three promises */
+.dw-stages{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.dw-stages li{display:grid;grid-template-columns:64px minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr);gap:clamp(14px,2.4vw,32px);align-items:baseline;padding-block:clamp(18px,2.4vw,26px);border-bottom:1px solid var(--line)}
+.dw-stages .dw-n{font-size:clamp(26px,2.6vw,34px);-webkit-text-stroke:1px rgba(var(--k-horizon-rgb),.55)}
+.dw-stages h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(18px,1.8vw,22px);line-height:1.5;color:var(--light)}
+.dw-stages li>p{margin:0;font-size:15.5px;line-height:1.9;color:var(--mist)}
+.dw-stages dl{margin:0;display:grid;gap:10px}
+.dw-stages dt{font-size:12.5px;line-height:1.5;color:var(--dim)}
+.dw-stages dd{margin:0;font-size:14.5px;line-height:1.75;color:var(--light)}
+.dw-promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(28px,4vw,48px)}
+.dw-promises>div{padding:24px 24px 26px;border-radius:24px;background:rgba(var(--k-card-rgb),.35);box-shadow:inset 0 0 0 1px var(--line)}
+.dw-promises h3{margin:0 0 6px;font-family:var(--display);font-weight:700;font-size:19px;line-height:1.5;color:var(--light)}
+.dw-promises h3::before{content:"";display:block;width:28px;height:2px;border-radius:2px;margin-bottom:16px;background:var(--k-horizon);box-shadow:0 0 12px rgba(var(--k-horizon-rgb),.6)}
+.dw-promises p{margin:0;font-size:15px;line-height:1.85;color:var(--mist)}
+/* the case study: one wide card, words then picture */
+.dw-case-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(14px,2vw,22px);border-radius:32px;color:inherit;text-decoration:none;
+  background:linear-gradient(160deg,rgba(var(--k-deep-rgb),.55),rgba(var(--k-card-rgb),.35));box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.12),inset 0 0 0 1px var(--line);transition:box-shadow .35s ease}
+.dw-case-in:hover,.dw-case-in:focus-visible{box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.16),inset 0 0 0 1px rgba(var(--k-horizon-rgb),.45)}
+.dw-case-tx{display:grid;gap:10px;justify-items:start;padding-inline-start:clamp(8px,2.4vw,30px)}
+.dw-case-tx h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(26px,3vw,40px);line-height:1.3;color:var(--light)}
+.dw-case-tx p{margin:0;font-size:16.5px;line-height:1.9;color:var(--mist)}
+.dw-case-tx .more{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font-size:15px;color:var(--light)}
+.dw-case-tx .arr{color:var(--horizon);transition:transform .4s var(--ease)}
+.dw-case-in:hover .arr{transform:translateX(var(--nudge,-4px))}
+.dw-case-in figure{margin:0;border-radius:22px;overflow:hidden;background:var(--k-card)}
+.dw-case-in img{display:block;width:100%;height:auto;transition:transform .9s cubic-bezier(.22,.9,.24,1)}
+.dw-case-in:hover img{transform:scale(1.03)}
+/* the services page's fifth card: as wide as the row, the words and the five layers that open on hover */
+.grid3 .dwcard{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr);align-items:center;gap:clamp(18px,4vw,56px)}
+.dwc-tx{display:flex;flex-direction:column;gap:14px;align-items:flex-start;min-width:0}
+.dwcard .dw-lock .eb-mark{width:44px}
+.dwcard .dw-sub{margin-top:-6px}
+.dwcard h3{margin:0}
+.dwcard .dw-stk{--s:clamp(120px,12vw,168px);margin:clamp(30px,4vw,56px) auto;animation:none;perspective:900px}
+.dwcard:hover .dw-sl:nth-child(1){transform:rotateX(58deg) rotateZ(-36deg) translateZ(78px)}
+.dwcard:hover .dw-sl:nth-child(2){transform:rotateX(58deg) rotateZ(-36deg) translateZ(39px)}
+.dwcard:hover .dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-39px)}
+.dwcard:hover .dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-78px)}
+/* a phone: the stage holds the layers in the upper half, the words pass over them in glass and are read in the lower half */
+@media (max-width:760px){
+  .dw-top .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "stage" "flow"}
+  .dw-copy{min-height:0;padding-block:clamp(24px,8vw,40px) 0}
+  main.dw .dw-copy h1{font-size:clamp(34px,10vw,44px);line-height:1.45}
+  :lang(en) main.dw .dw-copy h1{line-height:1.12}
+  .dw-pin{position:relative;height:auto;padding-block:clamp(84px,25vw,104px)}
+  .dw-pin::before{inset:6% -6%}
+  .dw-stk{--s:min(38vw,156px);margin-inline-end:16vw}
+  .dw-sl b span{font-size:12.5px;inset-inline-start:calc(var(--s) * .68)}
+  .dw-sl b span::before{width:14px}
+  .dw-stage.open .dw-sl:nth-child(1){transform:rotateX(58deg) rotateZ(-36deg) translateZ(84px)}
+  .dw-stage.open .dw-sl:nth-child(2){transform:rotateX(58deg) rotateZ(-36deg) translateZ(42px)}
+  .dw-stage.open .dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-42px)}
+  .dw-stage.open .dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-84px)}
+  .dw-stage[data-on="0"] .dw-sl:nth-child(1){transform:rotateX(58deg) rotateZ(-36deg) translateZ(100px)}
+  .dw-stage[data-on="1"] .dw-sl:nth-child(2){transform:rotateX(58deg) rotateZ(-36deg) translateZ(58px)}
+  .dw-stage[data-on="2"] .dw-sl:nth-child(3){transform:rotateX(58deg) rotateZ(-36deg) translateZ(16px)}
+  .dw-stage[data-on="3"] .dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-26px)}
+  .dw-stage[data-on="4"] .dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-68px)}
+  /* one row to swipe: the intro card, then the five layers, as wide as the screen with the next card showing at the edge */
+  .dw-flow{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;align-items:start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-left,0px)) 10px;scroll-padding-inline:max(16px,env(safe-area-inset-left,0px))}
+  .dw-flow::-webkit-scrollbar{display:none}
+  .dw-layers{display:contents}
+  .dw-intro,.dw-ly{min-height:0;max-width:none;align-content:start;justify-content:flex-start;scroll-snap-align:center;padding:22px 20px 24px;border-radius:24px;
+    background:linear-gradient(160deg,rgba(var(--k-card-rgb),.62),rgba(var(--k-night-rgb),.5));-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.16),inset 0 0 0 1px var(--line),0 24px 60px -24px rgba(var(--k-black-rgb),.7)}
+  .dw-intro h2{font-size:clamp(26px,7.4vw,32px)}
+  .dw-ly li{font-size:14.5px}
+  .dw-n{font-size:34px}
+  .dw-type-grid,.dw-promises,.dw-case-in,.grid3 .dwcard{grid-template-columns:minmax(0,1fr)}
+  .dw-stages li{grid-template-columns:40px minmax(0,1fr);row-gap:8px}
+  .dw-stages li>p,.dw-stages dl{grid-column:2}
+  .dw-case-in figure{order:-1}
+  .dw-case-tx{padding:4px 6px 10px}
+  .dwcard .dw-stk{margin-block:8px 36px}
+}
+@media (prefers-reduced-motion:reduce){ .dw-stk{animation:none} .dw-sl,.dw-sl b span,.dw-ly h3,.dw-ly>p,.dw-ly li{transition:none} }
+/* ===== end of the Eyeblink Digital wing ===== */

@@ -26,6 +26,7 @@
 
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
   function DC(){ return (C.digital&&C.digital.case)||{}; }
+  function DW(){ return (C.digital&&C.digital.wing)||{}; }
   function L(v){ return v==null? '' : (typeof v==='object'&&!Array.isArray(v)&&('ar' in v||'en' in v))? (v[lang]!=null&&v[lang]!==''? v[lang] : (v.ar||v.en||'')) : v; }
   function get(o,path){ return path.split('.').reduce(function(a,k){return a==null?a:a[k]},o); }
   function url(p){ return !p? '' : /^(https?:|data:|blob:|\/)/.test(p)? p : BASE+p; }
@@ -75,7 +76,7 @@
       el.innerHTML=(C.services||[]).map(function(s){
         return '<a class="card glass rv" href="service-'+esc(s.id)+'"><div class="icon glass">'+(ICON[s.id]||ICON.editing)+'</div><span class="k">'+esc(s.label)+'</span><h3>'+esc(L(s.name))+'</h3><p>'+esc(L(mode==='full'?s.body:s.short))+'</p>'+
           (mode==='full'?'<ul class="tags">'+(L(s.tags)||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'')+
-          '<span class="more">'+UI.details+' <span class="arr">'+ARW+'</span></span></a>'; }).join('');
+          '<span class="more">'+UI.details+' <span class="arr">'+ARW+'</span></span></a>'; }).join('')+(mode==='full'?R.dwCard():'');
       el.style.gridTemplateColumns=(C.services||[]).length===4&&innerWidth>980?'repeat(4,1fr)':''; },
     process:function(el){ var st=(C.process&&C.process.steps)||[], n=st.length;
       el.innerHTML=st.map(function(s,i){return '<li class="step glass rv"><span class="n">'+String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+'</span><h3>'+esc(L(s.h))+'</h3><div class="cut"></div><p>'+esc(L(s.p))+'</p></li>'}).join(''); },
@@ -111,6 +112,15 @@
     dcGallery:function(el){ var out='', ph='', shot=function(x){ return '<figure class="dc-shot '+esc(x.size||'half')+'"><img src="'+esc(url(L(x.img)))+'" alt="'+esc(L(x.cap))+'" loading="lazy" decoding="async"><figcaption>'+esc(L(x.cap))+'</figcaption></figure>'; };
       ((DC().gallery||{}).items||[]).forEach(function(x){ if(x.size==='phone'){ ph+=shot(x); return; } if(ph){ out+='<div class="dc-gal-phones">'+ph+'</div>'; ph=''; } out+=shot(x); });
       el.innerHTML=out+(ph?'<div class="dc-gal-phones">'+ph+'</div>':''); },
+    dwStack:function(el){ el.innerHTML=((DW().layers||{}).items||[]).map(function(m){ return '<i class="dw-sl"><b><span>'+esc(L(m.name))+'</span></b></i>'; }).join(''); },
+    dwLayers:function(el){ el.innerHTML=((DW().layers||{}).items||[]).map(function(m,i){ return '<li class="dw-ly"><span class="dw-n">0'+(i+1)+'</span><span class="eyebrow">'+esc(m.eyebrow||'')+'</span><h3>'+esc(L(m.name))+'</h3><p>'+esc(L(m.p))+'</p><ul>'+(L(m.list)||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></li>'; }).join(''); },
+    dwTypes:function(el){ var T=DW().types||{}; el.innerHTML=(T.items||[]).map(function(m){ return '<article class="dw-type"><span class="eyebrow">'+esc(m.eyebrow||'')+'</span><h3>'+esc(L(m.name))+'</h3><p>'+esc(L(m.p))+'</p><div class="dw-tech"><b>'+esc(m.tech||'')+'</b><span>'+esc(L(m.why))+'</span></div><div class="dw-price">'+esc(L(m.price)||L(T.price))+'</div></article>'; }).join(''); },
+    dwStages:function(el){ var J=DW().journey||{}; el.innerHTML=(J.items||[]).map(function(x,i){ return '<li><span class="dw-n">'+(i<9?'0':'')+(i+1)+'</span><h3>'+esc(L(x.name))+'</h3><p>'+esc(L(x.do))+'</p><dl><div><dt>'+esc(L(J.get))+'</dt><dd>'+esc(L(x.get))+'</dd></div><div><dt>'+esc(L(J.ok))+'</dt><dd>'+esc(L(x.ok))+'</dd></div></dl></li>'; }).join(''); },
+    dwPromises:function(el){ el.innerHTML=((DW().journey||{}).promises||[]).map(function(x){ return '<div><h3>'+esc(L(x.h))+'</h3><p>'+esc(L(x.p))+'</p></div>'; }).join(''); },
+    // the services page's card for the wing: the nav's own mark (exact), the line, and five small layers
+    dwCard:function(){ var W=DW(), c=W.card, mk=document.querySelector('.brand .eb-mark'); if(!c) return '';
+      return '<a class="card glass dwcard" href="digital"><div class="dwc-tx"><div class="dw-lock">'+(mk?mk.outerHTML:'')+'<span class="wm">EYEBLINK<span>DIGITAL</span></span></div><span class="dw-sub">'+esc(L(W.sub))+'</span><h3>'+L(W.h1)+'</h3><p>'+esc(L(c.p))+'</p>'+
+        '<ul class="tags">'+(L(c.tags)||[]).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul><span class="more">'+esc(L(c.more))+' <span class="arr">'+ARW+'</span></span></div><div class="dw-stk" aria-hidden="true">'+'<i class="dw-sl"></i>'.repeat(5)+'</div></a>'; },
     reviews:function(el){ var s=el.closest('section'); if(s&&!REV) s.hidden=true;
       var draw=function(){ var list=(REV||[]).slice(0,9); if(s) s.hidden=!list.length||s.dataset.off==='1';
         el.innerHTML=list.map(function(r){ return '<figure class="rev glass rv"><div class="stars" aria-label="'+r.stars+'/5">'+'★★★★★'.slice(0,r.stars)+'<span>'+'★★★★★'.slice(r.stars)+'</span></div>'+
@@ -1009,6 +1019,7 @@
       if(j && j.services){ var sd={}; try{ sd=JSON.parse(document.getElementById('eb-seed').textContent); }catch(_){}
         for(var k in sd) if(!(k in j)) j[k]=sd[k];                 // sections added after the last publish keep their defaults
         if(j.digital&&sd.digital&&sd.digital.case&&(!j.digital.case||(j.digital.case.v||1)<(sd.digital.case.v||1))) j.digital.case=sd.digital.case;   // a case study published in an older shape
+        if(j.digital&&sd.digital) for(var q in sd.digital) if(!(q in j.digital)) j.digital[q]=sd.digital[q];   // and the wing, inside a section published before it
         if(JSON.stringify(j)!==JSON.stringify(C)){ C=j; renderAll(); } }
       window.EBLive=true; document.dispatchEvent(new Event('eb:content'));
     }).catch(function(){});
