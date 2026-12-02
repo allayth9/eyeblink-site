@@ -1368,41 +1368,357 @@
      "en": "A studio working remotely with clients in eight countries needed one place to sell, deliver, review with its clients and get paid, without anyone moving between chats, files and invoices. And a standard it would not lower: Arabic first, fast on any phone, and secure like a financial platform"
     }
    },
-   "products": {
+   "built": {
     "h": {
-     "ar": "ثلاثة منتجات، لغة واحدة",
-     "en": "Three products in one language"
+     "ar": "ما بنيناه",
+     "en": "What we built"
+    },
+    "p": {
+     "ar": "عشرة أجزاء في منظومة واحدة: من الصفحة التي يراها الزائر إلى قاعدة البيانات التي لا يراها أحد",
+     "en": "Ten parts in one system: from the page a visitor sees to the database no one sees"
     },
     "items": [
      {
+      "key": "site",
+      "eyebrow": "PUBLIC SITE",
       "name": {
-       "ar": "الموقع",
-       "en": "The site"
+       "ar": "الموقع العام",
+       "en": "The public site"
       },
       "p": {
-       "ar": "بلغتين وترجمة تلقائية، ولوحة تتحكم بكل نص وصورة وسعر، وافتتاحية بضوء حقيقي",
-       "en": "Two languages with automatic translation, a console that controls every word, image and price, and an opening in real light"
-      }
+       "ar": "واجهة تبيع وحدها، بلغتين، ويديرها الاستوديو دون مبرمج",
+       "en": "A front that sells on its own, in two languages, run by the studio without a developer"
+      },
+      "list": {
+       "ar": [
+        "عربي وإنجليزي، والإنجليزية تُترجم تلقائياً بالذكاء الاصطناعي وتبقى قابلة للتعديل",
+        "كل نص وصورة وسعر وخدمة وعمل يتغيّر من اللوحة ويُنشر فوراً",
+        "نافذة طلب في ثلاث خطوات: الخدمة والإضافات بمجموع حيّ، ثم الفكرة، ثم المراجعة",
+        "الأسعار بالدولار وعملات الخليج والليرة السورية، بتحويل تلقائي",
+        "معرض أعمال بمعاينات تعمل وحدها، ومشاهدات حقيقية، ورابط مشاركة لكل عمل",
+        "افتتاحية بضوء حقيقي (WebGL)، وتجربة سلسة حتى على الهواتف المتوسطة"
+       ],
+       "en": [
+        "Arabic and English, the English translated automatically by AI and still editable",
+        "Every word, image, price, service and work changes from the console and goes live at once",
+        "A three-step order window: the service and extras with a live total, then the idea, then the review",
+        "Prices in dollars, Gulf currencies and the Syrian pound, converted automatically",
+        "A portfolio with previews that play on their own, real view counts and a share link for every work",
+        "An opening in real light (WebGL), smooth even on mid-range phones"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/digital/built-site-ar.jpg",
+       "en": "assets/img/digital/built-site-en.jpg"
+      },
+      "shape": "wide"
      },
      {
+      "key": "console",
+      "eyebrow": "STUDIO CONSOLE",
+      "name": {
+       "ar": "لوحة التحكم",
+       "en": "The studio console"
+      },
+      "p": {
+       "ar": "غرفة قيادة واحدة يُدار منها الموقع والعملاء والفريق والمال",
+       "en": "One control room for the site, the clients, the team and the money"
+      },
+      "list": {
+       "ar": [
+        "صفحة «اليوم»: كل ما يحتاج قراراً الآن، مرتّباً حسب الأهمية",
+        "لغة ألوان واحدة لكل حالة، حسب من عليه أن يتحرّك",
+        "بحث شامل في كل شيء باختصار Ctrl+K",
+        "ترتيب أقسام الصفحة الرئيسية والقوائم، وإظهار أي قسم أو إخفاؤه",
+        "نسخة احتياطية تلقائية لكل نشر، يُرجع إليها خلال 30 يوماً",
+        "إحصاءات زيارات خاصة، بلا كوكيز ولا بيانات شخصية",
+        "تُثبَّت كتطبيق على الهاتف والحاسوب"
+       ],
+       "en": [
+        "A «Today» page: everything that needs a decision now, by priority",
+        "One colour language for every status, by who has to act next",
+        "Search across everything with Ctrl+K",
+        "Order the home page's sections and the menus, show or hide any section",
+        "An automatic backup of every publish, kept for 30 days",
+        "Private visit statistics, with no cookies and no personal data",
+        "Installs as an app on phone and computer"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/digital/built-console.jpg",
+       "en": "assets/img/digital/built-console.jpg"
+      },
+      "shape": "wide"
+     },
+     {
+      "key": "crm",
+      "eyebrow": "CRM",
+      "name": {
+       "ar": "إدارة العملاء والفرص",
+       "en": "Clients and opportunities (CRM)"
+      },
+      "p": {
+       "ar": "من أول رسالة إلى عميل متعاقد، في مسار واحد",
+       "en": "From the first message to a signed client, in one path"
+      },
+      "list": {
+       "ar": [
+        "صندوق واحد لكل طلب يصل من الموقع، بتفاصيله ومحادثته",
+        "مراحل واضحة لكل فرصة: جديد، قيد النقاش، مؤكّد، بانتظار الدفع، قيد التنفيذ، بانتظار المراجعة، مسلّم",
+        "فرص تُضاف يدوياً بمصدرها: الموقع وإنستغرام وواتساب وغيرها",
+        "متابعات بتذكير على تيليغرام كل صباح",
+        "سجل تواصل كامل، وأسباب الخسارة، ونسبة التحويل إلى مشاريع",
+        "زر واحد يحوّل الفرصة إلى عميل متعاقد بمساحة عمل جاهزة"
+       ],
+       "en": [
+        "One inbox for every request from the site, with its details and its conversation",
+        "Clear stages for every opportunity: new, in discussion, confirmed, awaiting payment, in progress, awaiting review, delivered",
+        "Opportunities added by hand with their source: the site, Instagram, WhatsApp and more",
+        "Follow-ups with a Telegram reminder every morning",
+        "A full contact log, reasons for losses, and the rate of conversion to projects",
+        "One button turns an opportunity into a signed client with a ready workspace"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/digital/built-crm.jpg",
+       "en": "assets/img/digital/built-crm.jpg"
+      },
+      "shape": "wide"
+     },
+     {
+      "key": "money",
+      "eyebrow": "QUOTES · CONTRACTS · INVOICES",
+      "name": {
+       "ar": "العروض والعقود والفواتير",
+       "en": "Quotes, contracts and invoices"
+      },
+      "p": {
+       "ar": "من عرض السعر إلى التوقيع إلى الدفع، بلا ورقة واحدة",
+       "en": "From the quote to the signature to the payment, without a single sheet of paper"
+      },
+      "list": {
+       "ar": [
+        "عرض سعر واتفاقية برابط خاص لكل مستند",
+        "يحمّل العميل المستند PDF، ويوافق أو يوقّع إلكترونياً، وتعود الموافقة إلى طلبه",
+        "فواتير بأرقام متسلسلة: دفعة مقدّمة، ودفعة نهائية، ودفعات جزئية",
+        "رصيد مقدّم للعميل يُخصم منه تلقائياً",
+        "طرق الدفع والرسوم تُضبط من اللوحة",
+        "تذكير لبق بالفواتير المستحقة، بلغة العميل"
+       ],
+       "en": [
+        "A quote and an agreement, each with its own private link",
+        "The client downloads the PDF, approves or signs online, and the approval returns to their request",
+        "Numbered invoices: deposit, final payment and partial payments",
+        "A client's prepaid balance, drawn on automatically",
+        "Payment methods and fees set from the console",
+        "A courteous reminder for invoices due, in the client's language"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/digital/built-money.jpg",
+       "en": "assets/img/digital/built-money.jpg"
+      },
+      "shape": "wide"
+     },
+     {
+      "key": "space",
+      "eyebrow": "CLIENT SPACE",
       "name": {
        "ar": "مساحة العميل",
        "en": "The client space"
       },
       "p": {
-       "ar": "مهام ونسخ، ومراجعة الفيديو على اللحظة نفسها، وموافقات وفواتير وإشعارات، وتُثبَّت كتطبيق",
-       "en": "Tasks and versions, video review on the exact moment, approvals, invoices and notifications, installable as an app"
-      }
+       "ar": "كل مشروع في مكان واحد يفهمه العميل من النظرة الأولى",
+       "en": "Every project in one place a client understands at first glance"
+      },
+      "list": {
+       "ar": [
+        "الرئيسية الهادئة: ما ينتظره منه، وما قيد العمل، وخط المراحل السبع لكل مهمة",
+        "مهمة جديدة في ثلاث خطوات، أو دفعة من عشر مهام بموعد ثابت لبرنامج أسبوعي",
+        "ملفات المشروع ومكتبة الهوية: الشعارات والألوان والخطوط والأسلوب",
+        "الفواتير والتقارير الشهرية والإشعارات، كل منها في مكانه",
+        "دخول بحساب Google أو بالبريد، وإشعارات فورية على الهاتف",
+        "تُثبَّت كتطبيق على iPhone وAndroid"
+       ],
+       "en": [
+        "A calm home: what is waiting for them, what is in progress, and the seven-stage line of every task",
+        "A new task in three steps, or a batch of up to ten on a fixed rhythm for a weekly show",
+        "Project files and a brand library: logos, colours, fonts and style",
+        "Invoices, monthly reports and notifications, each in its place",
+        "Sign in with Google or by e-mail, and instant notifications on the phone",
+        "Installs as an app on iPhone and Android"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/app/ar-home.jpg",
+       "en": "assets/img/app/en-home.jpg"
+      },
+      "shape": "tall"
      },
      {
+      "key": "review",
+      "eyebrow": "REVIEW · DELIVERY",
       "name": {
-       "ar": "لوحة الاستوديو",
-       "en": "The studio console"
+       "ar": "المراجعة والتسليم",
+       "en": "Review and delivery"
       },
       "p": {
-       "ar": "طلبات وعملاء، وعروض أسعار وعقود بتوقيع إلكتروني، وفريق بصلاحيات، وتنبيهات فورية",
-       "en": "Requests and clients, quotes and contracts signed online, a team with permissions, and instant alerts"
-      }
+       "ar": "ملاحظة العميل على اللحظة نفسها من الفيديو",
+       "en": "The client's note on the exact moment of the video"
+      },
+      "list": {
+       "ar": [
+        "نسخ مرقّمة لكل مهمة: V1 وV2 والنهائية",
+        "ملاحظات على الثانية نفسها، بأربعة أنواع وأربع حالات",
+        "موافقة على النسخة أو طلب تعديلات بضغطة",
+        "ملاحظات داخلية للفريق لا تصل إلى العميل",
+        "تخزين خاص للنسخ يُرفع بأجزاء، ولا يشغّلها إلا صاحبها أو الاستوديو",
+        "رفع مباشر من جهاز العميل إلى التخزين بروابط موقّعة"
+       ],
+       "en": [
+        "Numbered versions for every task: V1, V2 and the final",
+        "Notes on the exact second, in four kinds and four states",
+        "Approve a version or ask for changes in one tap",
+        "Internal notes for the team that never reach the client",
+        "Private storage for versions, uploaded in parts, played only by their owner or the studio",
+        "Uploads straight from the client's device to storage, through signed links"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/app/ar-review.jpg",
+       "en": "assets/img/app/en-review.jpg"
+      },
+      "shape": "tall"
+     },
+     {
+      "key": "team",
+      "eyebrow": "TEAM",
+      "name": {
+       "ar": "الفريق والصلاحيات",
+       "en": "Team and permissions"
+      },
+      "p": {
+       "ar": "فريق يكبر دون أن تتسرّب معلومة",
+       "en": "A team that grows without a single leak"
+      },
+      "list": {
+       "ar": [
+        "مسار انضمام كامل: طلب، فمهمة تجريبية، فحساب، فاتفاقية تعاون إلكترونية",
+        "نوعان من الأعضاء: مستقل بأجر لكل مهمة، وموظف براتب بعقد وفترة تجربة",
+        "كل عضو يرى مهامه وأجره فقط، ولا يرى أسعار العملاء",
+        "مراجعة داخلية لكل مهمة قبل أن تصل إلى العميل",
+        "صرف الأجور وتتبّعها من اللوحة"
+       ],
+       "en": [
+        "A full joining path: an application, a trial task, an account, then a collaboration agreement signed online",
+        "Two kinds of members: freelancers paid per task, and salaried staff with a contract and a probation period",
+        "Every member sees only their own tasks and pay, never the clients' prices",
+        "An internal review of every task before it reaches the client",
+        "Payouts made and tracked from the console"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/digital/built-team.jpg",
+       "en": "assets/img/digital/built-team.jpg"
+      },
+      "shape": "wide"
+     },
+     {
+      "key": "auto",
+      "eyebrow": "AUTOMATION",
+      "name": {
+       "ar": "الأتمتة والإشعارات",
+       "en": "Automation and notifications"
+      },
+      "p": {
+       "ar": "المنصة تعمل حتى حين لا يفتحها أحد",
+       "en": "The platform works even when no one opens it"
+      },
+      "list": {
+       "ar": [
+        "ساعة داخلية كل خمس دقائق تشغّل المهام المجدولة",
+        "ملخص صباحي للاستوديو، وتقارير شهرية للعملاء، ومهام متكررة تُنشأ وحدها",
+        "قواعد إرسال: بعضها يُرسل وحده، وبعضها ينتظر موافقتك، وفي الساعات الهادئة",
+        "البريد بلغة العميل، والإشعارات على الهاتف، وتنبيهات الاستوديو على تيليغرام",
+        "ربط رسمي مع واتساب للأعمال، يحفظ حالة كل رسالة، ويوقف الإرسال إذا طلب العميل"
+       ],
+       "en": [
+        "An inner clock every five minutes that runs the scheduled work",
+        "A morning digest for the studio, monthly reports for clients, and recurring tasks that create themselves",
+        "Sending rules: some go on their own, some wait for your approval, and in quiet hours",
+        "E-mail in the client's language, notifications on the phone, and studio alerts on Telegram",
+        "An official WhatsApp Business connection that records each message's status and stops when a client asks"
+       ]
+      },
+      "img": {
+       "ar": "assets/img/digital/built-auto.jpg",
+       "en": "assets/img/digital/built-auto.jpg"
+      },
+      "shape": "wide"
+     },
+     {
+      "key": "data",
+      "eyebrow": "DATA",
+      "name": {
+       "ar": "قاعدة البيانات والتخزين",
+       "en": "Database and storage"
+      },
+      "p": {
+       "ar": "بيانات مرتّبة، ومحمية، وقابلة للاسترجاع دائماً",
+       "en": "Data that is ordered, protected and always recoverable"
+      },
+      "list": {
+       "ar": [
+        "قاعدة بيانات علائقية على الحافة (Cloudflare D1) من 41 جدولاً: العملاء والمشاريع والمهام والنسخ والفواتير والفريق والسجلات",
+        "كل تغيير في بنيتها يُضاف بترتيب ثابت، فلا يضيع سجل قديم",
+        "محتوى الموقع في مخزن سريع (KV)، مع نسخة لكل نشر",
+        "تخزين ملفات خاص (R2) للنسخ والتسليمات والنسخ الاحتياطية",
+        "نسخة كاملة كل أسبوع، تُحفظ آخر ثماني منها، مشفّرة بمفتاح لا يملكه الخادم",
+        "النسخة الاحتياطية تُفتح في المتصفح وحده، حتى بلا إنترنت"
+       ],
+       "en": [
+        "A relational database at the edge (Cloudflare D1) of 41 tables: clients, projects, tasks, versions, invoices, team and logs",
+        "Every change to its structure is added in a fixed order, so no old record is ever lost",
+        "The site's content in a fast store (KV), with a copy of every publish",
+        "Private file storage (R2) for versions, deliveries and backups",
+        "A full backup every week, the last eight kept, encrypted with a key the server never holds",
+        "A backup opens only in the browser, even offline"
+       ]
+      },
+      "img": null,
+      "shape": "none"
+     },
+     {
+      "key": "api",
+      "eyebrow": "API · INTEGRATIONS",
+      "name": {
+       "ar": "الخدمات الخلفية والتكاملات",
+       "en": "Back-end services and integrations"
+      },
+      "p": {
+       "ar": "27 خدمة خلفية، لكل أمر دالته الواضحة",
+       "en": "27 back-end services, one clear function for every command"
+      },
+      "list": {
+       "ar": [
+        "27 خدمة على Cloudflare Pages Functions تعمل من أقرب نقطة للمستخدم",
+        "دالة لكل أمر: كل إجراء في اللوحة أو مساحة العميل له دالته واسمه",
+        "البريد عبر Resend، والإشعارات بمفاتيح المنصة الخاصة (Web Push)",
+        "الدخول بحساب Google، والترجمة بالذكاء الاصطناعي (Workers AI)",
+        "تيليغرام للتنبيهات، وواتساب للأعمال، وVimeo بحماية النطاق، وأسعار العملات",
+        "أي خطأ في أي طلب يُلتقط ويُسجَّل ويصل تنبيهه فوراً"
+       ],
+       "en": [
+        "27 services on Cloudflare Pages Functions, served from the point nearest each user",
+        "One function per command: every action in the console or the client space has its own function and name",
+        "E-mail through Resend, and notifications with the platform's own keys (Web Push)",
+        "Google sign-in, and translation by AI (Workers AI)",
+        "Telegram for alerts, WhatsApp Business, Vimeo locked to the domain, and currency rates",
+        "Any error in any request is caught, logged and reported at once"
+       ]
+      },
+      "img": null,
+      "shape": "none"
      }
     ]
    },
@@ -1456,68 +1772,82 @@
    },
    "security": {
     "h": {
-     "ar": "آمنة كمنصة مالية",
-     "en": "Secure like a financial platform"
+     "ar": "سبعة مستويات من الأمان",
+     "en": "Seven levels of security"
+    },
+    "p": {
+     "ar": "الأمان ليس ميزة تُضاف في النهاية؛ هو طبقات حول البيانات من اليوم الأول",
+     "en": "Security is not a feature added at the end; it is layers around the data from day one"
     },
     "items": [
      {
       "name": {
-       "ar": "تحقق بخطوتين",
-       "en": "Two-step sign-in"
+       "ar": "الحافة",
+       "en": "Edge"
       },
       "p": {
-       "ar": "بصمة الوجه أو الإصبع، أو تطبيق المصادقة، أو رموز احتياطية",
-       "en": "Face or fingerprint, an authenticator app, or backup codes"
+       "ar": "اتصال مشفّر إلزامي (HSTS)، وترويسات أمان على كل رد، ومنع عرض المنصة داخل مواقع أخرى",
+       "en": "Encrypted connections only (HSTS), security headers on every response, and no embedding inside other sites"
       }
      },
      {
       "name": {
-       "ar": "نسخ احتياطية مشفّرة",
-       "en": "Encrypted backups"
+       "ar": "التطبيق",
+       "en": "Application"
       },
       "p": {
-       "ar": "بمفتاح لا يملكه الخادم، ولا تُفتح إلا في المتصفح",
-       "en": "With a key the server never holds, opened only in the browser"
+       "ar": "سياسة محتوى صارمة بمفتاح جديد لكل صفحة، فلا يعمل سكربت لم نكتبه، وتصلنا تقارير أي محاولة",
+       "en": "A strict content policy with a fresh key for every page, so no script we did not write can run, and every attempt is reported"
       }
      },
      {
       "name": {
-       "ar": "حارس الموقع",
-       "en": "A guard on the site"
+       "ar": "الهوية",
+       "en": "Identity"
       },
       "p": {
-       "ar": "فحص كل خمس دقائق، وتنبيه فوري عند أي خطأ",
-       "en": "A check every five minutes, and an alert the moment anything fails"
+       "ar": "تحقق بخطوتين للوحة: بصمة الوجه أو الإصبع، أو تطبيق مصادقة، أو رموز احتياطية، مع تنبيه عند أي جهاز جديد",
+       "en": "Two-step sign-in for the console: face or fingerprint, an authenticator app, or backup codes, with an alert on any new device"
       }
      },
      {
       "name": {
-       "ar": "جلسات محكومة",
-       "en": "Controlled sessions"
+       "ar": "الجلسات",
+       "en": "Sessions"
       },
       "p": {
-       "ar": "تغيير كلمة المرور يُخرج كل الأجهزة الأخرى",
-       "en": "Changing the password signs every other device out"
+       "ar": "جلسات بكوكيز آمنة، وتغيير كلمة المرور يُخرج كل الأجهزة الأخرى، وحدّ لعدد المحاولات",
+       "en": "Sessions in secure cookies, a password change signs every other device out, and a limit on attempts"
       }
      },
      {
       "name": {
-       "ar": "سياسة محتوى صارمة",
-       "en": "A strict content policy"
+       "ar": "الصلاحيات",
+       "en": "Access"
       },
       "p": {
-       "ar": "لا يعمل في الصفحة إلا ما نسمح به",
-       "en": "Nothing runs on a page unless we allow it"
+       "ar": "العميل يرى مشاريعه فقط، والعضو يرى مهامه وأجره فقط، والملفات الخاصة لا تُفتح إلا لأصحابها",
+       "en": "Clients see only their projects, members only their tasks and pay, and private files open only for their owners"
       }
      },
      {
       "name": {
-       "ar": "الخصوصية",
-       "en": "Privacy"
+       "ar": "البيانات",
+       "en": "Data"
       },
       "p": {
-       "ar": "يحذف العميل حسابه بنفسه، مع مهلة استعادة 14 يوماً",
-       "en": "Clients delete their own account, with 14 days to change their mind"
+       "ar": "نسخ احتياطية مشفّرة، وحذف ذاتي للحساب مع مهلة استعادة 14 يوماً، ولا يبقى بعده إلا السجل المالي",
+       "en": "Encrypted backups, self-service account deletion with 14 days to change one's mind, and only the financial record kept after"
+      }
+     },
+     {
+      "name": {
+       "ar": "المراقبة",
+       "en": "Monitoring"
+      },
+      "p": {
+       "ar": "حارس خارجي يفحص المنصة كل خمس دقائق، وسجل للأخطاء، وسجل للأمان",
+       "en": "An outside guard checks the platform every five minutes, with an error log and a security log"
       }
      }
     ]
@@ -1531,24 +1861,24 @@
      }
     },
     {
+     "value": "3",
+     "label": {
+      "ar": "منتجات في منظومة واحدة",
+      "en": "products in one system"
+     }
+    },
+    {
      "value": "41",
      "label": {
-      "ar": "جدول بيانات",
-      "en": "data tables"
+      "ar": "جدولاً في قاعدة البيانات",
+      "en": "tables in the database"
      }
     },
     {
-     "value": "36",
+     "value": "5",
      "label": {
-      "ar": "صفحة بلغتين",
-      "en": "pages in two languages"
-     }
-    },
-    {
-     "value": "59",
-     "label": {
-      "ar": "اختباراً آلياً في المتصفح مع كل تحديث",
-      "en": "automated browser tests on every update"
+      "ar": "دقائق بين كل فحص للمنصة",
+      "en": "minutes between every health check"
      }
     }
    ],
