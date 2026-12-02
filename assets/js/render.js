@@ -27,6 +27,7 @@
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
   function DC(){ return (C.digital&&C.digital.case)||{}; }
   function DW(){ return (C.digital&&C.digital.wing)||{}; }
+  function DGO(){ return (C.digital&&C.digital.order)||{}; }
   function L(v){ return v==null? '' : (typeof v==='object'&&!Array.isArray(v)&&('ar' in v||'en' in v))? (v[lang]!=null&&v[lang]!==''? v[lang] : (v.ar||v.en||'')) : v; }
   function get(o,path){ return path.split('.').reduce(function(a,k){return a==null?a:a[k]},o); }
   function url(p){ return !p? '' : /^(https?:|data:|blob:|\/)/.test(p)? p : BASE+p; }
@@ -131,6 +132,15 @@
       fetch(BASE+'api/reviews').then(function(r){ return r.ok?r.json():[]; }).then(function(j){ REV=Array.isArray(j)?j:[]; draw(); }).catch(function(){}); },
     packages:function(el){ var k=el.dataset.kind, it=((C.packages&&C.packages.items)||[]).filter(function(p){return !k||kind(p)===k});
       el.innerHTML=it.map(function(p){return pkgCard(p,false,k==='package')}).join(''); el.hidden=!it.length; },
+    // the price list's switch: visual production or Eyeblink Digital (only when there are digital packages); #digital, or a digital
+    // package's own link, opens on Digital
+    pkgTabs:function(el){ var it=(C.packages&&C.packages.items)||[], w=el.parentNode, has=it.some(function(p){ return p.service==='digital'; });
+      el.hidden=!has; if(!has){ w.removeAttribute('data-tab'); return; }
+      el.innerHTML='<button type="button" role="tab" data-tab="video">'+esc(L(DGO().tabVideo)||'')+'</button><button type="button" role="tab" data-tab="digital"><span class="lat">EYEBLINK DIGITAL</span></button>';
+      var h=(location.hash||'').slice(1), dig=h==='digital'||it.some(function(p){ return p.service==='digital'&&p.id===h; });
+      var set=function(t){ w.setAttribute('data-tab',t); [].forEach.call(el.children,function(b){ b.setAttribute('aria-selected',String(b.dataset.tab===t)); }); };
+      set(w.getAttribute('data-tab')||(dig?'digital':'video'));
+      el.onclick=function(e){ var b=e.target.closest('[data-tab]'); if(b) set(b.dataset.tab); }; },
     'packages-teaser':function(el){ var it=((C.packages&&C.packages.items)||[]).slice(0,3); el.innerHTML=it.map(function(p){return pkgCard(p,true)}).join(''); }
   };
   // generic method icons; an uploaded logo (admin → payment methods) replaces them
@@ -211,7 +221,7 @@
     var cur=(C.packages&&C.packages.currency)||'$', has=p.price!=null&&p.price!=='', isPkg=kind(p)==='package';
     var pr='<div class="price">'+priceHtml(p)+'</div>';
     var tag=link?'a':'button', attr=link?' href="pricing#'+esc(p.id)+'"':' type="button" aria-pressed="false"';
-    var label=isPkg? UI.month : (((C.services||[]).filter(function(s){return s.id===p.service})[0]||{}).label||'SERVICE');
+    var label=isPkg? UI.month : p.service==='digital'? 'EYEBLINK DIGITAL' : (((C.services||[]).filter(function(s){return s.id===p.service})[0]||{}).label||'SERVICE');
     var top='<span class="pkg-top"><span class="k">'+esc(label)+'</span>'+(p.featured?'<span class="badge">'+UI.featured+'</span>':'')+'</span>';
     return pkgTail(p,link,wide,tag,attr,top,pr,isPkg);
   }
@@ -222,8 +232,8 @@
   function pkgTail(p,link,wide,tag,attr,top,pr,isPkg){
     var btn='<span class="btn '+(p.featured||isPkg?'btn-primary':'btn-glass glass')+' pick">'+(link?UI.details+' <span class="arr">'+ARW+'</span>':(isPkg?UI.choosePkg:pmode(p)==='quote'?UI.chooseQuote:UI.choose))+'</span>';
     var feats='<ul>'+(L(p.features)||[]).map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>';
-    if(wide) return '<'+tag+' class="pkg wide glass rv" data-id="'+esc(p.id)+'"'+attr+'><div class="w-main">'+top+'<h3>'+esc(L(p.name))+'</h3><p>'+esc(L(p.desc))+'</p>'+feats+'</div><div class="w-side">'+pr+btn+'</div></'+tag+'>';
-    return '<'+tag+' class="pkg glass rv'+(p.featured?' featured':'')+'" data-id="'+esc(p.id)+'"'+attr+'>'+top+'<h3>'+esc(L(p.name))+'</h3>'+pr+'<p>'+esc(L(p.desc))+'</p>'+feats+btn+'</'+tag+'>';
+    if(wide) return '<'+tag+' class="pkg wide glass rv" data-id="'+esc(p.id)+'" data-svc="'+esc(p.service||'')+'"'+attr+'><div class="w-main">'+top+'<h3>'+esc(L(p.name))+'</h3><p>'+esc(L(p.desc))+'</p>'+feats+'</div><div class="w-side">'+pr+btn+'</div></'+tag+'>';
+    return '<'+tag+' class="pkg glass rv'+(p.featured?' featured':'')+'" data-id="'+esc(p.id)+'" data-svc="'+esc(p.service||'')+'"'+attr+'>'+top+'<h3>'+esc(L(p.name))+'</h3>'+pr+'<p>'+esc(L(p.desc))+'</p>'+feats+btn+'</'+tag+'>';
   }
 
   function renderAll(){
@@ -809,21 +819,43 @@
       olb.addEventListener('click',function(e){ if(e.target===olb) closeOrder(); });
       addEventListener('keydown',function(e){ if(e.key==='Escape'&&olb&&!olb.hidden&&!(e.target.closest&&e.target.closest('.dw-ov'))) closeOrder(); }); }
     var want=(location.hash||'').slice(1);
-    if(want && (P.items||[]).some(function(p){return p.id===want}) && !selected) pick(want,true); else calc();
+    if(want && (P.items||[]).some(function(p){return p.id===want}) && !selected) pick(want,true); else { var cp=item(); digMode(!!cp&&cp.service==='digital'); calc(); }
     who();
   }
+  // a digital project: what it needs in place of the add-ons, its languages and a budget range as chips, the idea in its own words,
+  // no payment and no estimate («السعر: عند التواصل»), three more lines in the review; off, every word and field back as the panel set them
+  function digMode(on){ var box=oid('order'); if(!box||!oid('owLang')) return; box.classList.toggle('dg',on);
+    var P=C.packages||{}, cur=P.currency||'$', O=C.order||{}, OT=O.text||{}, G=DGO(), A=oid('addons');
+    var vid=function(el){ if(el.dataset.ot) return L(OT[el.dataset.ot])||el.dataset.def||el.textContent; if(el.dataset.vid==null) el.dataset.vid=el.textContent; return el.dataset.vid; };
+    var put=function(el,v){ if(!el) return; var o=vid(el); el.textContent=on&&v?v:o; };   // vid() first: a window drawn digital before anything else still keeps its own words
+    A.innerHTML=on? (L(G.features)||[]).map(function(f){ return '<li><label><input type="checkbox" value="'+esc(f)+'"><i class="ow-ck">'+OCK+'</i><span>'+esc(f)+'</span><b></b></label></li>'; }).join('')
+      : (P.addons||[]).map(function(a){ var pr=a.type==='percent'? '+'+a.price+'%' : '+'+money(cur,a.price); return '<li><label><input type="checkbox" value="'+esc(a.id)+'"><i class="ow-ck">'+OCK+'</i><span>'+esc(L(a.name))+'</span><b>'+esc(pr)+'</b></label></li>'; }).join('');
+    oid('owAdw').hidden=!A.children.length; put(oid('owAdw').querySelector('.ow-lab'),L(G.needs)); put(oid('owEb0'),L(G.step0));
+    var chips=function(id,label,opts,name){ var f=oid(id); f.hidden=!on||!opts.length; if(!on) return; f.querySelector('legend').textContent=label;
+      f.querySelector('.opts').innerHTML=opts.map(function(x){ return '<label class="ow-chip"><input type="radio" name="'+name+'" value="'+esc(x)+'"><span>'+esc(x)+'</span></label>'; }).join(''); };
+    chips('owLang',L(G.langs)||'',L(G.langOpts)||[],'olang'); chips('owBudget',L(G.budget)||'',L(G.budgets)||[],'obudget');
+    var pl=oid('platforms'), plist=O.platforms||['Instagram','TikTok','YouTube','Snapchat','Facebook']; pl.hidden=on||O.askPlatform===false||!plist.length;
+    var s1=box.querySelector('[data-step="1"]'); put(s1.querySelector('h3'),L(G.ideaH)); put(s1.querySelector('[data-ot="details"]'),L(G.ideaL)); put(s1.querySelector('[data-ot="link"]'),L(G.link));
+    var d=oid('f-details'), lk=oid('f-link'); if(lk.dataset.vid==null) lk.dataset.vid=lk.placeholder;
+    d.placeholder=on&&L(G.ideaPh)? L(G.ideaPh) : (L(OT.detailsPh)||d.dataset.def||d.placeholder); lk.placeholder=on? 'example.com' : lk.dataset.vid;
+    var ms=((C.payments&&C.payments.methods)||[]).filter(function(x){return x.enabled!==false}); oid('f-pay').closest('.ow-row').hidden=on||O.askPay===false||!ms.length;
+    oid('priceNote').textContent=on? L(G.fine)||'' : L(P.note)||'';
+    [].forEach.call(document.querySelectorAll('#olb .ow-totk'),function(k){ put(k,L(G.priceL)); }); [].forEach.call(document.querySelectorAll('#olb .curhost'),function(h){ h.hidden=on; });
+    var noD=O.ask_deadline===false, wl=oid('owRWhenL'); oid('owRWhenRow').hidden=pl.hidden&&noD; wl.textContent=wl.dataset[pl.hidden?'date':noD?'plat':'both'];
+    [['Feat','rFeat'],['Lang','rLang'],['Bud','rBudget']].forEach(function(k){ oid('owR'+k[0]+'Row').hidden=!on; oid('owR'+k[0]+'L').textContent=L(G[k[1]])||''; }); }
   function pick(id,open){
     if(selected!==id){ qty=1; }
     selected=id;
-    [].forEach.call(document.querySelectorAll('[data-list="packages"] .pkg'),function(b){ var on=b.dataset.id===id; b.setAttribute('aria-pressed',on); var pk=b.querySelector('.pick'); if(pk) pk.textContent=on?UI.chosen:(b.classList.contains('wide')?UI.choosePkg:UI.choose); });
+    [].forEach.call(document.querySelectorAll('[data-list="packages"] .pkg'),function(b){ var on=b.dataset.id===id; b.setAttribute('aria-pressed',on); var pk=b.querySelector('.pick'), bp=((C.packages||{}).items||[]).filter(function(x){ return x.id===b.dataset.id; })[0]; if(pk) pk.textContent=on?UI.chosen:(b.classList.contains('wide')?UI.choosePkg:bp&&pmode(bp)==='quote'?UI.chooseQuote:UI.choose); });
     var p=item(), P=C.packages||{}, cur=P.currency||'$'; [].forEach.call(document.querySelectorAll('.olb .curhost'),function(h){ curPicker(h); });
     if(p){
-      var sel={name:L(p.name), desc:L(p.desc)||'', kind:isPack(p)?'PACKAGE':((C.services||[]).filter(function(s){return s.id===p.service})[0]||{}).label||'SERVICE'};
+      var sel={name:L(p.name), desc:L(p.desc)||'', kind:isPack(p)?'PACKAGE':p.service==='digital'?'EYEBLINK DIGITAL':((C.services||[]).filter(function(s){return s.id===p.service})[0]||{}).label||'SERVICE'};
       oall('[data-sel]',function(e){ e.textContent=sel[e.dataset.sel]; }); oid('selName').textContent=sel.name;
       var pm=pmode(p); oid('selPrice').innerHTML=pm==='quote'? esc(L(p.priceText)||UI.quote) : (pm==='from'?'<small class="pfrom">'+esc(UI.from)+'</small> ':'')+'<bdi>'+esc(money(cur,p.price))+'</bdi>'+(+p.oldPrice>+p.price?' <s><bdi>'+esc(money(cur,p.oldPrice))+'</bdi></s>':'');
       oid('selUnit').textContent=L(p.unit)||'';
       oid('qtyRow').hidden=isPack(p)||pm==='quote'||(C.order||{}).askQty===false;
     }
+    digMode(!!p&&p.service==='digital');
     calc();
     if(!oid('orderDone').hidden) showForm();
     if(open) openOrder();
@@ -886,6 +918,8 @@
   function recap(){ var f=oid('orderForm'), E=f.elements, m=/^(\d{4})-(\d\d)-(\d\d)/.exec(E.deadline.value||'');
     var set=function(id,v,empty){ var e=oid(id); e.textContent=v||empty; e.classList.toggle('ph',!v); };
     set('owRIdea',E.details.value.trim().replace(/\s+/g,' '),'—');
+    if(oid('order').classList.contains('dg')){ var one=function(n){ var i=f.querySelector('input[name='+n+']:checked'); return i?i.value:''; };
+      set('owRFeat',[].map.call(f.querySelectorAll('#addons input:checked'),function(i){ return i.value; }).join(AR?'، ':', '),UI.notSet); set('owRLang',one('olang'),UI.notSet); set('owRBud',one('obudget'),UI.notSet); }
     var pv=[].map.call(f.querySelectorAll('input[name=platform]:checked'),function(i){return i.value}).join(AR?'، ':', '), dv=m?new Intl.DateTimeFormat(AR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long'}).format(new Date(+m[1],m[2]-1,+m[3])):'', parts=[];
     if(!oid('platforms').hidden) parts.push(pv||UI.notSet); if(!E.deadline.closest('.ow-row').hidden) parts.push(dv||UI.later);
     var w=oid('owRWhen'); w.innerHTML=parts.map(function(x){ return '<bdi>'+esc(x)+'</bdi>'; }).join(' · '); w.classList.toggle('ph',!pv&&!dv); }
@@ -901,8 +935,8 @@
     var P=C.packages||{}, cur=P.currency||'$', p=item(), qo=oid('qty');
     if(qo&&qo.textContent!==String(qty)){ qo.textContent=qty; oblink(qo); }
     if(!p){ ototal('—'); return; }
-    var pm=pmode(p), q=isPack(p)?1:qty, base=pm==='quote'?0:+p.price*q, fixed=0, pct=0;
-    var lines=[[L(p.name)+(q>1&&pm!=='quote'?' × '+q:''), pm==='quote'?UI.quote:money(cur,base)]];
+    var pm=pmode(p), q=isPack(p)?1:qty, base=pm==='quote'?0:+p.price*q, fixed=0, pct=0, QT=(p.service==='digital'&&L(DGO().priceV))||UI.quote;
+    var lines=[[L(p.name)+(q>1&&pm!=='quote'?' × '+q:''), pm==='quote'?QT:money(cur,base)]];
     var on=[].map.call(document.querySelectorAll('#addons input:checked'),function(i){ return (P.addons||[]).filter(function(x){return x.id===i.value})[0]; }).filter(Boolean);
     on.forEach(function(a){ if(a.type!=='percent'){ fixed+=+a.price; lines.push([L(a.name),(pm==='quote'?'+':'')+money(cur,a.price)]); } });
     on.forEach(function(a){ if(a.type==='percent'){ pct+=+a.price; lines.push([L(a.name),pm==='quote'?'+'+a.price+'%':money(cur,Math.round((base+fixed)*a.price/100))]); } });
@@ -910,7 +944,7 @@
     oall('[data-quote]',function(e){ if(e.innerHTML!==qh) e.innerHTML=qh; });
     // «from»: the word sits beside the number (an attribute, so the total sent with the order stays a plain amount)
     oall('[data-total]',function(e){ if(pm==='from') e.setAttribute('data-pre',UI.from); else e.removeAttribute('data-pre'); e.classList.toggle('w',pm==='quote'); });
-    ototal(pm==='quote'?UI.quote:money(cur,Math.round((base+fixed)*(1+pct/100))));
+    ototal(pm==='quote'?QT:money(cur,Math.round((base+fixed)*(1+pct/100))));
   }
   function ototal(v){ oall('[data-total]',function(e){ if(e.textContent===v) return; e.textContent=v; oblink(e);
     var l=e.parentNode.querySelector('.ow-lid'); if(l){ l.classList.remove('draw'); void l.getBoundingClientRect(); l.classList.add('draw'); } }); }
@@ -922,12 +956,12 @@
   }
   window.EBWho=who;
   // after sending: the window itself answers (the tick, the request number, the road ahead); offline, the details to copy
-  function showDone(ok,code,summary){ var box=oid('orderDone'), ta=oid('orderText'), pn=oid('payNote'), steps=L((C.order||{}).next)||[];
+  function showDone(ok,code,summary){ var box=oid('orderDone'), ta=oid('orderText'), pn=oid('payNote'), it=item(), dg=!!it&&it.service==='digital', steps=L((dg&&DGO().next)||(C.order||{}).next)||[];
     olb.querySelector('.ow-sum').hidden=true; oid('orderForm').hidden=true; box.hidden=false;
     oid('owDoneT').textContent=ok?UI.sent:UI.offline; oid('owDoneP').textContent=ok?'':UI.offlineP; oid('owDoneP').hidden=ok;
     oid('owCode').querySelector('b').textContent=code;
     oid('oNext').innerHTML='<li class="done"><i>'+OCK+'</i><div><b>'+esc(UI.gotStep)+'</b><span>'+esc(UI.now)+'</span></div></li>'+steps.map(function(s,i){ return '<li'+(i?'':' class="act"')+'><i>'+(i+2)+'</i><div><b>'+esc(s)+'</b></div></li>'; }).join('');
-    oid('owWay').hidden=!ok; pn.hidden=!ok||!pn.textContent;
+    oid('owWay').hidden=!ok; pn.hidden=!ok||!pn.textContent||dg;
     ta.value=code+'\n'+summary; ta.hidden=ok; box.querySelector('.copy').hidden=ok; oid('owIg').hidden=ok;
     oid('owTrack').hidden=!ok; oid('owTrack').setAttribute('href','account#'+code);
     if(!ok){ try{ navigator.clipboard.writeText(ta.value).catch(function(){}); }catch(_){} }
@@ -948,8 +982,10 @@
       pcts.forEach(function(a){ items.push({name:L(a.name)+' ('+a.price+'%)',qty:1,unit:Math.round(run*a.price)/100}); }); }
     var visit=null; try{ visit=JSON.parse(localStorage.getItem('eb-src')||'null'); }catch(_){}
     E.contact.value=contactValue();
+    var dgx=''; if(p.service==='digital'){ var G=DGO(), ck=function(n){ var i=f.querySelector('input[name='+n+']:checked'); return i?i.value:''; };
+      dgx=[adds.length?L(G.rFeat)+': '+adds.join(AR?'، ':', '):'', ck('olang')?L(G.rLang)+': '+ck('olang'):'', ck('obudget')?L(G.rBudget)+': '+ck('obudget'):''].filter(Boolean).join('\n'); }
     var data={package:p.id, packageName:L(p.name), addons:adds, items:items, cur:cur, visit:visit, total:oid('total').textContent, qty:isPack(p)?1:qty, platforms:plats, payPref:pm, ccy:VC,
-      contact:E.contact.value.trim(), details:E.details.value.trim(), link:E.link.value.trim(), deadline:E.deadline.value, deadlineAt:E.deadline.dataset.at||'', deadlineTz:E.deadline.dataset.tz||'', lang:lang, website:E.website?E.website.value:''};
+      contact:E.contact.value.trim(), details:E.details.value.trim()+(dgx?'\n\n'+dgx:''), link:E.link.value.trim(), deadline:E.deadline.value, deadlineAt:E.deadline.dataset.at||'', deadlineTz:E.deadline.dataset.tz||'', lang:lang, website:E.website?E.website.value:''};
     var btn=oid('owGo'), lab=oid('owGoSend'), old=lab.textContent, idle=function(){ btn.disabled=false; lab.textContent=old; centreBtns(); };
     btn.disabled=true; lab.textContent=UI.sending; centreBtns();
     var summary=[UI.pkg+': '+data.packageName+(data.qty>1?' × '+data.qty:''), UI.addons+': '+(adds.join('، ')||UI.none), plats.length?UI.platform+': '+plats.join('، '):'', UI.total+': '+data.total, '—', data.contact, data.details, data.link, data.deadline].filter(Boolean).join('\n');
@@ -960,7 +996,7 @@
         .then(function(j){ if(j==='login'){ idle(); window.EBAcct.require(function(u){ if(u){ btn.disabled=true; lab.textContent=UI.sending; send(); } else if(u===false) offline(); }); return; }
           idle(); showDone(true,j.code,summary);
           // the next request starts clean: this project's own fields, the add-ons and the count
-          E.details.value=''; E.details.style.height=''; E.link.value=''; E.deadline.value=''; [].forEach.call(f.querySelectorAll('#addons input,input[name=platform]'),function(i){ i.checked=false; }); qty=1; calc(); })
+          E.details.value=''; E.details.style.height=''; E.link.value=''; E.deadline.value=''; [].forEach.call(f.querySelectorAll('#addons input,input[name=platform],input[name=olang],input[name=obudget]'),function(i){ i.checked=false; }); qty=1; calc(); })
         .catch(offline);
     };
     if(!/^https?:/.test(location.protocol) || !window.EBAcct) return offline();
@@ -1020,6 +1056,7 @@
         for(var k in sd) if(!(k in j)) j[k]=sd[k];                 // sections added after the last publish keep their defaults
         if(j.digital&&sd.digital&&sd.digital.case&&(!j.digital.case||(j.digital.case.v||1)<(sd.digital.case.v||1))) j.digital.case=sd.digital.case;   // a case study published in an older shape
         if(j.digital&&sd.digital) for(var q in sd.digital) if(!(q in j.digital)) j.digital[q]=sd.digital[q];   // and the wing, inside a section published before it
+        if(j.packages&&sd.packages&&sd.packages.dSeeded&&!j.packages.dSeeded){ var hv={}; (j.packages.items||[]).forEach(function(x){ hv[x.id]=1; }); j.packages.items=(j.packages.items||[]).concat((sd.packages.items||[]).filter(function(x){ return x.service==='digital'&&!hv[x.id]; })); j.packages.dSeeded=true; }   // the digital packages join a list published before them, once
         if(JSON.stringify(j)!==JSON.stringify(C)){ C=j; renderAll(); } }
       window.EBLive=true; document.dispatchEvent(new Event('eb:content'));
     }).catch(function(){});

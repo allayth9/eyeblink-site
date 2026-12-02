@@ -810,6 +810,158 @@
       "Production plan and schedule"
      ]
     }
+   },
+   {
+    "id": "d-site",
+    "kind": "service",
+    "service": "digital",
+    "featured": false,
+    "pricing": "quote",
+    "price": null,
+    "priceText": {
+     "ar": "السعر عند التواصل",
+     "en": "Price on request"
+    },
+    "unit": {
+     "ar": "",
+     "en": ""
+    },
+    "name": {
+     "ar": "موقع شركة",
+     "en": "Company website"
+    },
+    "desc": {
+     "ar": "موقع يقدّمك كما أنت، بالعربية والإنجليزية، وتديره من لوحتك",
+     "en": "A site that presents you as you are, in Arabic and English, run from your console"
+    },
+    "features": {
+     "ar": [
+      "حتى 8 صفحات بلغتين",
+      "لوحة تحكم بكل النصوص والصور",
+      "سرعة وتهيئة لمحركات البحث",
+      "نموذج تواصل أو طلب"
+     ],
+     "en": [
+      "Up to 8 pages in two languages",
+      "A console for every word and image",
+      "Speed and search optimisation",
+      "A contact or order form"
+     ]
+    }
+   },
+   {
+    "id": "d-store",
+    "kind": "service",
+    "service": "digital",
+    "featured": false,
+    "pricing": "quote",
+    "price": null,
+    "priceText": {
+     "ar": "السعر عند التواصل",
+     "en": "Price on request"
+    },
+    "unit": {
+     "ar": "",
+     "en": ""
+    },
+    "name": {
+     "ar": "متجر إلكتروني",
+     "en": "Online store"
+    },
+    "desc": {
+     "ar": "متجر لسوق الخليج بدفع محلي وشحن وفواتير",
+     "en": "A store for the Gulf market with local payments, shipping and invoices"
+    },
+    "features": {
+     "ar": [
+      "Salla أو Zid أو Shopify، أو متجر خاص",
+      "دفع محلي: مدى وApple Pay",
+      "واجهة بهوية علامتك",
+      "تقارير الطلبات والمبيعات"
+     ],
+     "en": [
+      "Salla, Zid or Shopify, or a custom store",
+      "Local payments: mada and Apple Pay",
+      "A front in your brand's identity",
+      "Order and sales reports"
+     ]
+    }
+   },
+   {
+    "id": "d-platform",
+    "kind": "service",
+    "service": "digital",
+    "featured": false,
+    "pricing": "quote",
+    "price": null,
+    "priceText": {
+     "ar": "السعر عند التواصل",
+     "en": "Price on request"
+    },
+    "unit": {
+     "ar": "",
+     "en": ""
+    },
+    "name": {
+     "ar": "منصة أو بوابة عملاء",
+     "en": "Platform or client portal"
+    },
+    "desc": {
+     "ar": "حسابات وحجوزات وأنظمة داخلية يُدار بها العمل كل يوم",
+     "en": "Accounts, bookings and internal systems a business runs on every day"
+    },
+    "features": {
+     "ar": [
+      "حسابات للعملاء والفريق",
+      "قاعدة بيانات وتخزين خاص",
+      "لوحة إدارة وصلاحيات",
+      "إشعارات وأتمتة"
+     ],
+     "en": [
+      "Accounts for clients and the team",
+      "A database and private storage",
+      "An admin console and permissions",
+      "Notifications and automation"
+     ]
+    }
+   },
+   {
+    "id": "d-app",
+    "kind": "service",
+    "service": "digital",
+    "featured": false,
+    "pricing": "quote",
+    "price": null,
+    "priceText": {
+     "ar": "السعر عند التواصل",
+     "en": "Price on request"
+    },
+    "unit": {
+     "ar": "",
+     "en": ""
+    },
+    "name": {
+     "ar": "تطبيق ويب",
+     "en": "Web app"
+    },
+    "desc": {
+     "ar": "تطبيق يُثبَّت على الهاتف من المتصفح، بإشعارات",
+     "en": "An app that installs on the phone from the browser, with notifications"
+    },
+    "features": {
+     "ar": [
+      "يُثبَّت على iPhone وAndroid",
+      "إشعارات فورية",
+      "يفتح بملء الشاشة كتطبيق",
+      "تحديثات دون متجر تطبيقات"
+     ],
+     "en": [
+      "Installs on iPhone and Android",
+      "Instant notifications",
+      "Opens full screen, like an app",
+      "Updates without an app store"
+     ]
+    }
    }
   ],
   "addons": [
@@ -866,7 +1018,8 @@
   "note": {
    "ar": "الأسعار تقديرية للبدء، والسعر النهائي يُؤكَّد بعد مراجعة البريف.",
    "en": "Prices are starting estimates; the final quote is confirmed after we review your brief."
-  }
+  },
+  "dSeeded": true
  },
  "about": {
   "h1": {
@@ -2384,6 +2537,132 @@
      "ar": "اكتشف Eyeblink Digital",
      "en": "Discover Eyeblink Digital"
     }
+   }
+  },
+  "order": {
+   "tabVideo": {
+    "ar": "الإنتاج المرئي",
+    "en": "Visual production"
+   },
+   "step0": {
+    "ar": "المشروع",
+    "en": "The project"
+   },
+   "needs": {
+    "ar": "ماذا يحتاج مشروعك؟",
+    "en": "What does your project need?"
+   },
+   "features": {
+    "ar": [
+     "لوحة تحكم بالمحتوى",
+     "نموذج حجز أو طلب",
+     "دفع إلكتروني",
+     "حسابات للعملاء",
+     "ربط واتساب",
+     "تطبيق يُثبَّت على الهاتف"
+    ],
+    "en": [
+     "A content console",
+     "A booking or order form",
+     "Online payments",
+     "Client accounts",
+     "WhatsApp",
+     "Installable on the phone"
+    ]
+   },
+   "langs": {
+    "ar": "اللغات",
+    "en": "Languages"
+   },
+   "langOpts": {
+    "ar": [
+     "العربية",
+     "الإنجليزية",
+     "العربية والإنجليزية"
+    ],
+    "en": [
+     "Arabic",
+     "English",
+     "Arabic and English"
+    ]
+   },
+   "ideaH": {
+    "ar": "حدّثنا عن مشروعك",
+    "en": "Tell us about your project"
+   },
+   "ideaL": {
+    "ar": "الفكرة والهدف",
+    "en": "The idea and the goal"
+   },
+   "ideaPh": {
+    "ar": "مثال: موقع لعيادتنا بالعربية والإنجليزية، بحجز مواعيد ولوحة نعدّل منها الخدمات والأسعار…",
+    "en": "Example: a site for our clinic in Arabic and English, with bookings and a console to edit services and prices…"
+   },
+   "budget": {
+    "ar": "الميزانية التقريبية (اختياري)",
+    "en": "Approximate budget (optional)"
+   },
+   "budgets": {
+    "ar": [
+     "أقل من 1,000$",
+     "1,000 إلى 3,000$",
+     "3,000 إلى 8,000$",
+     "أكثر من 8,000$",
+     "لم أحدد بعد"
+    ],
+    "en": [
+     "Under $1,000",
+     "$1,000–3,000",
+     "$3,000–8,000",
+     "Over $8,000",
+     "Not decided yet"
+    ]
+   },
+   "link": {
+    "ar": "موقعك أو هويتك الحالية",
+    "en": "Your current site or brand"
+   },
+   "priceL": {
+    "ar": "السعر",
+    "en": "Price"
+   },
+   "priceV": {
+    "ar": "عند التواصل",
+    "en": "On request"
+   },
+   "rFeat": {
+    "ar": "الميزات",
+    "en": "Features"
+   },
+   "rLang": {
+    "ar": "اللغات",
+    "en": "Languages"
+   },
+   "rBudget": {
+    "ar": "الميزانية",
+    "en": "Budget"
+   },
+   "fine": {
+    "ar": "لا دفع الآن. بعد جلسة التعارف نرسل لك ملخصاً مكتوباً لما فهمناه، ثم عرض السعر",
+    "en": "No payment now. After a short first conversation we send a written summary of what we understood, then the quote"
+   },
+   "next": {
+    "ar": [
+     "جلسة تعارف قصيرة",
+     "ملخص مكتوب لما فهمناه",
+     "عرض السعر والاتفاقية"
+    ],
+    "en": [
+     "A short first conversation",
+     "A written summary of what we understood",
+     "The quote and the agreement"
+    ]
+   }
+  },
+  "home": {
+   "by": {
+    "ar": "صُمّم وبُني في",
+    "en": "Designed and built at"
    }
   }
  }
