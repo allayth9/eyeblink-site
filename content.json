@@ -831,18 +831,18 @@
      "en": "Company website"
     },
     "desc": {
-     "ar": "موقع مؤسسي بالعربية والإنجليزية، مبني على بنية حديثة، وتديره بالكامل من لوحتك",
-     "en": "A bilingual corporate site on a modern architecture, run entirely from your console"
+     "ar": "موقع مؤسسي بالعربية والإنجليزية مع قابلية تعدد اللغات، مبني على بنية حديثة، وتديره بالكامل من لوحتك",
+     "en": "A corporate site in Arabic and English, multilingual-ready, built on a modern architecture and run entirely from your console"
     },
     "features": {
      "ar": [
-      "هندسة محتوى وتجربة على قياس عملك",
+      "تصميم وتطوير تجربة رقمية متكاملة",
       "نظام إدارة محتوى بأدوار وصلاحيات",
       "أداء عالٍ وتهيئة متقدمة لمحركات البحث",
       "تكامل مع أنظمتك: حجوزات ونماذج وCRM"
      ],
      "en": [
-      "Content and experience architecture fitted to your business",
+      "Design and development of a complete digital experience",
       "A content management system with roles and permissions",
       "High performance and advanced search optimisation",
       "Integrated with your systems: bookings, forms and CRM"
@@ -950,14 +950,14 @@
     },
     "features": {
      "ar": [
-      "هندسة كاملة: واجهة وخادم وقاعدة بيانات",
-      "تجربة أصلية على iPhone وAndroid",
+      "تطوير متكامل (Full-Stack) من الواجهة إلى قواعد البيانات",
+      "أداء عالٍ وتجربة سلسة على iOS وAndroid",
       "حسابات ومدفوعات وإشعارات فورية",
       "لوحة تحكم وتكامل مع أنظمتك"
      ],
      "en": [
-      "Full architecture: interface, backend and database",
-      "A native experience on iPhone and Android",
+      "Full-stack development, from the interface to the databases",
+      "High performance and a seamless experience on iOS and Android",
       "Accounts, payments and push notifications",
       "An admin console, integrated with your systems"
      ]
@@ -2596,13 +2596,11 @@
     "ar": [
      "العربية",
      "الإنجليزية",
-     "العربية والإنجليزية",
      "متعدد اللغات"
     ],
     "en": [
      "Arabic",
      "English",
-     "Arabic and English",
      "Multilingual"
     ]
    },
@@ -2639,8 +2637,8 @@
     ]
    },
    "link": {
-    "ar": "موقعك أو هويتك أو مراجعك",
-    "en": "Your site, brand or references"
+    "ar": "رفع ملفات أو هوية أو مراجع",
+    "en": "Upload files, brand or references"
    },
    "priceL": {
     "ar": "السعر",
@@ -2682,7 +2680,7 @@
     "ar": "الصق رابطاً",
     "en": "Paste a link"
    },
-   "v": 2
+   "v": 3
   },
   "home": {
    "by": {
