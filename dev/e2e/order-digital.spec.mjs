@@ -32,9 +32,9 @@ test("the digital side of the price list and its order window", async ({ page })
   await expect(page.locator("#order")).toHaveClass(/\bdg\b/);
   await expect(page.locator("#qtyRow")).toBeHidden();
   await expect(page.locator("#addons li")).toHaveCount(6);
-  await expect(page.locator("#owLang input"), "four languages, the last «متعدد اللغات»").toHaveCount(4);
+  await expect(page.locator("#owLang input"), "three languages, chosen together: Arabic, English, multilingual").toHaveCount(3);
   await page.locator("#addons label").first().click();
-  await page.locator("#owLang label").nth(2).click();
+  await page.locator("#owLang label").nth(0).click(); await page.locator("#owLang label").nth(1).click();
   // ② the idea: no platforms, the budget ranges; the idea is still the one thing it insists on
   await page.click("#owGo");
   await expect(page.locator("#platforms")).toBeHidden();
@@ -54,6 +54,7 @@ test("the digital side of the price list and its order window", async ({ page })
   for (const k of ["Feat", "Lang", "Bud", "Ref"]) await expect(page.locator("#owR" + k + "Row")).toBeVisible();
   await expect(page.locator("#owRRef")).toContainText("clinic.com");
   await expect(page.locator("#owRRef")).toContainText("logo.png");
+  await expect(page.locator("#owRLang"), "both languages").toHaveText("العربية، الإنجليزية");
   await expect(page.locator(".ow-pay")).toBeHidden();
   await page.evaluate(() => { window.EBAcct = Object.assign(window.EBAcct || {}, { require: cb => cb({ user: { email: "e2e@example.com" } }) }); });
   await page.click("#owGo");
@@ -64,7 +65,7 @@ test("the digital side of the price list and its order window", async ({ page })
   expect(sent[0].addons.length).toBe(1);
   expect(sent[0].link, "the request's own link: the first web address among the references").toBe("https://clinic.com");
   expect(sent[0].details.split("\n\n").length, "the answers follow the idea in the brief").toBe(2);
-  expect(sent[0].details).toContain("https://clinic.com"); expect(sent[0].details).toContain("logo.png");
+  expect(sent[0].details).toContain("https://clinic.com"); expect(sent[0].details).toContain("logo.png"); expect(sent[0].details).toContain("العربية، الإنجليزية");
   expect(files, "the file went up into the request it belongs to").toEqual([{ code: "EB-DIG1", name: "logo.png", type: "image/png" }]);
   expect(thread.length).toBe(1); expect(thread[0].code).toBe("EB-DIG1"); expect(thread[0].files.map(f => f.url)).toEqual(["/api/files/a1b2c3d4e5f6-logo.png"]);
 
