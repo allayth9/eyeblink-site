@@ -25,6 +25,8 @@ test("the digital side of the price list and its order window", async ({ page })
   await page.click('.pt-tabs [data-tab="digital"]');
   expect(await shown('.pkgs .pkg[data-svc="digital"]')).toBe(4);
   expect(await shown('.pkgs .pkg:not([data-svc="digital"])')).toBe(0);
+  // a digital package starts with a meeting, so its button asks for one (Laith, 3 Dec)
+  expect(await page.$$eval('.pkgs .pkg[data-svc="digital"] .pick', b => b.map(x => x.textContent.trim()))).toEqual(Array(4).fill("اطلب اجتماعاً"));
 
   // ① the project
   await page.click('.pkg[data-id="d-site"]');
@@ -76,6 +78,7 @@ test("the digital side of the price list and its order window", async ({ page })
   await page.click('.pt-tabs [data-tab="video"]');
   await page.locator('.pkgs .pkg:not([data-svc="digital"])').first().click();
   await expect(page.locator("#order")).not.toHaveClass(/\bdg\b/);
+  expect((await page.textContent('.pkg[data-id="d-site"] .pick')).trim(), "the digital card asks for a meeting again").toBe("اطلب اجتماعاً");
   await expect(page.locator("#owLang")).toBeHidden();
   await expect(page.locator("#owAtt")).toBeHidden();
   expect(errors, "no script errors").toEqual([]);
