@@ -2893,7 +2893,7 @@ button.eb-metal{font-family:inherit}
 .x .curhost.mini .dsel-btn{height:32px;min-height:32px}
 .x .wcard.glass.x-sum .eb-metal.x-cta{margin-inline-start:auto}
 .x-note .x-in{display:inline;font:400 15px var(--latin);color:var(--light)}
-.x-irow{grid-template-columns:minmax(0,1fr) 108px 96px auto;cursor:pointer}
+.x-irow{grid-template-columns:minmax(0,1fr) 108px 96px 112px auto;cursor:pointer}
 .x-irow .t .num{font:400 15px/1.5 var(--latin);letter-spacing:.04em}
 .x-irow .st-m{display:none}
 .x-tag{flex:none;padding:0 6px;border-radius:6px;font-size:11px;line-height:18px;color:var(--dim);box-shadow:inset 0 0 0 1px var(--hair2)}
@@ -2901,6 +2901,9 @@ button.eb-metal{font-family:inherit}
 .x-due{font-size:13.5px;color:var(--mist);white-space:nowrap}
 .x-due small{display:block;font-size:11px;line-height:1.3;color:var(--dim)}
 .x-ia{display:flex;align-items:center;gap:8px}
+.x-amt{font:400 15px/1.4 var(--latin);color:var(--light);text-align:end;white-space:nowrap}
+.x-amt small{display:block;font-size:11px;line-height:1.3;color:var(--dim)}
+.x-two .x-irow .x-ia{min-width:72px;justify-content:flex-end}   /* an earlier invoice carries two pills: every row keeps room for two, so the columns line up */
 /* ---- the notifications ---- */
 .x-nrow{grid-template-columns:minmax(0,1fr) auto}
 .x-nrow .t{color:var(--mist)}
@@ -2924,7 +2927,7 @@ button.eb-metal{font-family:inherit}
 .x .wh{font:400 13px/1.6 var(--body);color:var(--dim)}
 .x .wh::before{content:none}
 @media (max-width:860px){
-  .x-irow{grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
+  .x-irow{grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px}
   .x-irow .x-st,.x-irow .x-due,.x-irow .st-d{display:none}
   .x-irow .st-m{display:inline}
   .x .wcard.glass.x-sum{flex-wrap:wrap;gap:14px 16px;padding:18px}
