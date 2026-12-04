@@ -1117,7 +1117,8 @@
   function money(n,c){ var a=Math.abs(+n||0), v=(Math.round(a*100)/100).toFixed(a%1?2:0), eq=c==='$'&&a&&window.EBCur?EBCur.conv(a):''; return ((+n||0)<0?'−':'')+(c==='$'||c==='€'||c==='£'?c+v:v+' '+c)+(eq?' ≈ '+eq:''); }
   var INVJ=null; window.addEventListener('eb:cur',function(){ if(INVJ&&host.querySelector('.curhost')) invoices(null,1); });
   // the invoices (30 Nov), the calm page's way: the state of the payments in words, the prepaid credit, then a row for each invoice
-  // that opens it. No amount on the page (1 Dec): the client opens the invoice to see it
+  // that opens it. The panel names no amount; each row carries its own invoice's amount (5 Dec, Laith: the currency picker needs it), with the picked
+  // currency's equivalent under it
   var XB=AR?{none:'لا توجد دفعات مستحقة حالياً',noneP:'حين تصدر فاتورة جديدة تظهر هنا، ويصلك إشعار بها.',all:'كل الفواتير',issued:'صدرت في',orig:'الفاتورة الأصلية',earlier:'سابقة',
       say:function(n,late){ return n===1?(late?'لديك فاتورة تجاوزت موعد استحقاقها':'لديك فاتورة بانتظار الدفع'):'لديك '+(n===2?'فاتورتان':n<=10?n+' فواتير':n+' فاتورة')+' بانتظار الدفع'; },
       work:function(w){ return w.complete?'اكتمل الشغل':'الشغل '+w.done+' من '+w.n; }}
@@ -1130,13 +1131,14 @@
     (cached?Promise.resolve(INVJ):api('?view=invoices')).then(function(j){ if(!j.ok) return fail(j); INVJ=j; var L2=j.invoices||[];
       setTimeout(function(){ var h=host.querySelector('.curhost'); if(h&&window.EBCur) EBCur.pick(h); },0);
       var due=L2.filter(function(x){ return OWE.indexOf(x.state)>=0; }), late=due.filter(function(x){ return x.state==='overdue'; }), top=late[0]||due[0];
-      var row=function(x){ var w=OWE.indexOf(x.state)>=0, st=x.state==='overdue'?HX.late:(T.bl.st[x.state]||x.state), dd=x.due_date?d6(x.due_date):'—';
+      var row=function(x){ var am=money(x.total,x.currency).split(' ≈ '), w=OWE.indexOf(x.state)>=0, st=x.state==='overdue'?HX.late:(T.bl.st[x.state]||x.state), dd=x.due_date?d6(x.due_date):'—';
         var more=[].concat(x.title||x.period?[[x.title,x.period].filter(Boolean).join(' · ')]:[],x.project_name?[x.project_name]:[],x.work?[XB.work(x.work)]:[]).map(function(m){ return ' · <bdi>'+esc(m)+'</bdi>'; }).join('');
         return '<div class="x-row x-irow" data-id="'+esc(x.id)+'"><span><span class="t">'+(w?'<i class="x-dot" aria-hidden="true"></i>':'')+'<span class="num"><bdi dir="ltr">'+esc(x.no)+'</bdi></span>'+(x.source&&x.source.pdf?'<small class="x-tag">'+XB.earlier+'</small>':'')+'</span>'+
           '<span class="p"><span class="st-m'+(w?' due':'')+'">'+esc(st)+' · </span>'+(w?'<span class="st-m">'+HX.due+' '+esc(dd)+'</span><span class="st-d">':'<span>')+XB.issued+' '+esc(d6(x.issue_date))+'</span>'+more+'</span></span>'+
           '<span class="x-st'+(w?' due':x.state==='cancelled'||x.state==='refunded'?' off':'')+'">'+esc(st)+'</span><span class="x-due"><small>'+T.bl.due+'</small>'+esc(dd)+'</span>'+
+          '<span class="x-amt"><bdi dir="ltr">'+esc(am[0])+'</bdi>'+(am[1]?'<small><bdi dir="ltr">≈ '+esc(am[1])+'</bdi></small>':'')+'</span>'+
           '<span class="x-ia">'+(x.source&&x.source.pdf?'<button type="button" class="x-ip" data-invpdf="'+esc(x.id)+'" title="'+XB.orig+'">'+iconPill('doc')+'<span class="sr-only">'+XB.orig+'</span></button>':'')+'<button type="button" class="x-ip" data-inv="'+esc(x.id)+'" title="'+esc(T.bl.view)+'">'+openPill(T.bl.view)+'</button></span></div>'; };
-      host.innerHTML='<div class="x x-col"><header class="x-hd"><h2 class="x-h">'+T.bl.h+'</h2><span class="x-ht x-end2"><span class="curhost mini"></span></span></header>'+
+      host.innerHTML='<div class="x x-col'+(L2.some(function(x){ return x.source&&x.source.pdf; })?' x-two':'')+'"><header class="x-hd"><h2 class="x-h">'+T.bl.h+'</h2><span class="x-ht x-end2"><span class="curhost mini"></span></span></header>'+
         (top?'<section class="wcard glass x-sum"><i class="x-dot" aria-hidden="true"></i><div class="x-say"><b>'+XB.say(due.length,!!late.length&&due.length===1)+'</b><span><bdi dir="ltr">'+esc(top.no)+'</bdi>'+(top.due_date?' · '+(top.state==='overdue'?HX.was:HX.due)+' '+esc(d6(top.due_date)):'')+'</span></div><button type="button" class="eb-metal x-cta" data-inv="'+esc(top.id)+'">'+HM.act.bill+'</button></section>'
           :calmPanel(XB.none,XB.noneP))+
         (j.credit>0?'<p class="x-note">'+(AR?'رصيدك المقدّم لدى الاستوديو ':'Your prepaid credit with the studio is ')+'<b class="x-in" dir="ltr">'+esc(money(j.credit,j.creditCur))+'</b>'+(AR?'، ويُخصم تلقائياً من فاتورتك القادمة':', taken off your next invoice automatically')+'</p>':'')+
