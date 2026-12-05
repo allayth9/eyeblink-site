@@ -262,7 +262,7 @@
 
   var PAGES=[['index','الرئيسية','Eyeblink Studio | آيبلينك استوديو','Eyeblink Studio | آيبلينك استوديو'],['services','الخدمات','الخدمات | Eyeblink Studio','Services | Eyeblink Studio'],
     ['service-editing','خدمة المونتاج','المونتاج | Eyeblink Studio','Video Editing | Eyeblink Studio'],['service-motion','خدمة الموشن','الموشن جرافيك | Eyeblink Studio','Motion Graphics | Eyeblink Studio'],
-    ['service-social','خدمة السوشال','إعلانات السوشال ميديا | Eyeblink Studio','Social Media Ads | Eyeblink Studio'],['service-films','خدمة الأفلام','الإنتاج السينمائي | Eyeblink Studio','Film Production | Eyeblink Studio'],
+    ['service-films','خدمة الأفلام','الإنتاج السينمائي | Eyeblink Studio','Film Production | Eyeblink Studio'],
     ['work','أعمالنا','أعمالنا | Eyeblink Studio','Our Work | Eyeblink Studio'],['pricing','الأسعار','الباقات والأسعار | Eyeblink Studio','Packages & Pricing | Eyeblink Studio'],
     ['about','من نحن','من نحن | Eyeblink Studio','About | Eyeblink Studio'],['contact','تواصل','تواصل | Eyeblink Studio','Contact | Eyeblink Studio'],['account','حساب العميل','حسابي — Eyeblink Studio','My account — Eyeblink Studio'],['privacy','سياسة الخصوصية','سياسة الخصوصية — Eyeblink Studio','Privacy policy — Eyeblink Studio']];
 

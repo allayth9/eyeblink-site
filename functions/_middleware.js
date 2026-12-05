@@ -1,7 +1,7 @@
 import { reportError } from "./_lib/errors.js";
 // Page titles set in the admin (settings → tab titles) are written into the HTML itself on the way out,
 // so link previews (WhatsApp, Telegram, X…) show the same title as the browser tab — not the build-time one.
-const PAGES = ["index","services","service-editing","service-motion","service-social","service-films","work","pricing","about","contact","account","privacy"];
+const PAGES = ["index","services","service-editing","service-motion","service-films","work","pricing","about","contact","account","privacy"];
 let memo = { at: 0, titles: null };
 async function titles(env) {
   if (Date.now() - memo.at < 60000) return memo.titles;
@@ -67,6 +67,9 @@ async function handle(ctx) {
   if (/^\/(dev(\/|$)|functions(\/|$)|guard(\/|$)|tools(\/|$)|\.|%D8%A7%D9%82%D8%B1%D8%A3%D9%86%D9%8A-README)/i.test(new URL(ctx.request.url).pathname)) return secure(new Response("Not found", { status: 404 }));
   // the panel is one page: /admin/orders, /admin/clients/<email>… all open /admin/ (its own files keep their paths)
   const p = new URL(ctx.request.url).pathname;
+  // the social ads service was folded into the others (6 Dec 2026): its old pages lead to the services page
+  const gone = p.match(/^\/(en\/)?service-social(\.html)?\/?$/i);
+  if (gone) return secure(Response.redirect(new URL("/" + (gone[1] || "") + "services", ctx.request.url).href, 301));
   if (ctx.request.method === "GET" && /^\/admin\/./.test(p) && !/\.(js|css|webmanifest|png|svg|ico|json|map|woff2?)$/i.test(p))
     return secure(await ctx.env.ASSETS.fetch(new Request(new URL("/admin/", ctx.request.url), ctx.request)));
   return secure(await withTitles(ctx));

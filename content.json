@@ -45,9 +45,10 @@
    "en": "Four services, one rhythm."
   },
   "p": {
-   "ar": "كل خدمة تبدأ من نفس السؤال: ماهي اللحظة التي تجعل المشاهد يكمل؟",
-   "en": "Every service starts from the same question: What is the moment that compels a viewer to keep watching?"
-  }
+   "ar": "كل خدمة تبدأ من السؤال نفسه: ما اللحظة التي تجعل جمهورك يكمل، مشاهداً كان أو مستخدماً؟",
+   "en": "Every service starts from the same question: what is the moment that keeps your audience with you, whether they watch or use what we make?"
+  },
+  "v": 2
  },
  "services": [
   {
@@ -152,58 +153,6 @@
     "Illustrator",
     "Photoshop",
     "Premiere Pro"
-   ]
-  },
-  {
-   "id": "social",
-   "label": "SOCIAL ADS",
-   "name": {
-    "ar": "إعلانات السوشال ميديا",
-    "en": "Social Media Ads"
-   },
-   "short": {
-    "ar": "خطاف بصري يوقف التمرير، ورسالة واضحة تُسلَّم في ثوانٍ.",
-    "en": "A visual hook that stops the scroll, and a clear message delivered in seconds."
-   },
-   "body": {
-    "ar": "مقاطع قصيرة مؤثرة مصمَّمة لمنصات التواصل: خطاف بصري يوقف التمرير، رسالة واضحة تُسلَّم في ثوانٍ، ودعوة لاتخاذ خطوة. لكل منصة أسلوبها وإيقاعها.",
-    "en": "Short, high-impact cuts built for social platforms: a visual hook that stops the scroll, a clear message delivered in seconds, and a call to act. Each platform gets its own style and rhythm."
-   },
-   "tags": {
-    "ar": [
-     "ريلز",
-     "مقاطع قصيرة",
-     "قصص",
-     "إعلانات ممولة"
-    ],
-    "en": [
-     "Reels",
-     "Short-form",
-     "Stories",
-     "Paid ads"
-    ]
-   },
-   "deliverables": {
-    "ar": [
-     "فكرة وخطاف للثواني الأولى",
-     "مونتاج عمودي 9:16",
-     "نصوص متحركة وترجمة",
-     "نسخ بمقاسات مختلفة",
-     "غلاف للمنشور"
-    ],
-    "en": [
-     "Idea and a hook for the first seconds",
-     "Vertical 9:16 edit",
-     "Animated text and captions",
-     "Versions in several sizes",
-     "Post cover"
-    ]
-   },
-   "tools": [
-    "Premiere Pro",
-    "After Effects",
-    "Photoshop",
-    "ElevenLabs"
    ]
   },
   {
@@ -677,7 +626,7 @@
   "items": [
    {
     "id": "reel",
-    "service": "social",
+    "service": "editing",
     "featured": false,
     "price": 35,
     "unit": {
@@ -1143,8 +1092,8 @@
    "en": "Have an idea worth seeing?"
   },
   "p": {
-   "ar": "أرسل تفاصيل مشروعك عبر إنستغرام أو من صفحة الباقات: طبيعة الفيديو، المدة التقريبية، والموعد المستهدف، وسنعود إليك بخطة واضحة وخطوات محددة.",
-   "en": "Send your project details on Instagram or through the packages page: the type of video, approximate length, and target date. We'll come back with a clear plan and concrete next steps."
+   "ar": "أرسل لنا فكرتك عبر إنستغرام أو البريد أو واتساب، أو اطلبها مباشرة من صفحة الباقات، فيديو كانت أو موقعاً أو تطبيقاً، وسنعود إليك بخطة واضحة وخطوات محددة.",
+   "en": "Send us your idea on Instagram, by email or on WhatsApp, or order it straight from the packages page, whether it is a video, a website or an app. We'll come back with a clear plan and concrete next steps."
   },
   "briefH": {
    "ar": "ماذا ترسل لنا",
@@ -1154,23 +1103,34 @@
    {
     "k": "TYPE",
     "h": {
-     "ar": "طبيعة الفيديو",
-     "en": "Type of video"
+     "ar": "نوع المشروع",
+     "en": "Type of project"
     },
     "p": {
-     "ar": "إعلان، ريلز، موشن، فيلم قصير…",
-     "en": "Ad, reel, motion piece, short film…"
+     "ar": "مونتاج، موشن، فيلم، أو موقع وتطبيق ومنصة",
+     "en": "Editing, motion, a film, or a website, app or platform"
     }
    },
    {
-    "k": "LENGTH",
+    "k": "GOAL",
     "h": {
-     "ar": "المدة التقريبية",
-     "en": "Approximate length"
+     "ar": "الفكرة والهدف",
+     "en": "The idea and the goal"
     },
     "p": {
-     "ar": "15 ثانية، دقيقة، أو أطول؟",
-     "en": "15 seconds, a minute, or longer?"
+     "ar": "ما الذي تريد أن يحققه، ولمن؟",
+     "en": "What should it achieve, and for whom?"
+    }
+   },
+   {
+    "k": "SCOPE",
+    "h": {
+     "ar": "الحجم والنطاق",
+     "en": "Size and scope"
+    },
+    "p": {
+     "ar": "مدة الفيديو، أو الصفحات والميزات التي تحتاجها",
+     "en": "The video's length, or the pages and features you need"
     }
    },
    {
@@ -1180,11 +1140,12 @@
      "en": "Target date"
     },
     "p": {
-     "ar": "متى تحتاج التسليم النهائي؟",
-     "en": "When do you need the final delivery?"
+     "ar": "متى تحتاج التسليم أو الإطلاق؟",
+     "en": "When do you need delivery, or the launch?"
     }
    }
-  ]
+  ],
+  "v": 2
  },
  "titles": {
   "index": {
@@ -1210,8 +1171,8 @@
      "en": "How long does delivery take?"
     },
     "a": {
-     "ar": "يختلف حسب الخدمة: الريل خلال 3 أيام، فيديو الموشن خلال 5 أيام، والأفلام حسب خطة الإنتاج التي نتفق عليها. التسليم المستعجل خلال 48 ساعة متاح كإضافة.",
-     "en": "It depends on the service: a reel in 3 days, a motion video in 5 days, and films follow the production plan we agree on. Rush delivery within 48 hours is available as an add-on."
+     "ar": "يختلف حسب الخدمة: الريل خلال 3 أيام، وفيديو الموشن خلال 5 أيام، والأفلام حسب خطة الإنتاج التي نتفق عليها، ومشاريع المواقع والتطبيقات حسب نطاقها وخطتها التنفيذية. التسليم المستعجل للفيديو خلال 48 ساعة متاح كإضافة.",
+     "en": "It depends on the service: a reel in 3 days, a motion video in 5 days, films follow the production plan we agree on, and website and app projects follow their scope and delivery plan. Rush delivery for video, within 48 hours, is available as an add-on."
     }
    },
    {
@@ -1230,8 +1191,8 @@
      "en": "What do I need to send you?"
     },
     "a": {
-     "ar": "فكرة الفيديو، المواد المتوفرة لديك (لقطات، شعار، خطوط، ألوان)، أمثلة تعجبك، والموعد المطلوب. ترفع الملفات مباشرة داخل محادثة طلبك، أو ترسل رابطاً لها.",
-     "en": "The idea, any material you have (footage, logo, fonts, colours), examples you like, and your deadline. Upload files straight into your request conversation, or send a link."
+     "ar": "فكرة مشروعك وهدفه، والمواد المتوفرة لديك (لقطات، شعار، هوية، محتوى)، وأمثلة تعجبك، والموعد المطلوب. ولمشاريع المواقع والتطبيقات: الميزات الأساسية التي تحتاجها، وموقعك الحالي إن وُجد. ترفع الملفات مباشرة داخل محادثة طلبك، أو ترسل رابطاً لها.",
+     "en": "Your project's idea and goal, the material you have (footage, logo, identity, content), examples you like, and your deadline. For websites and apps, the core features you need and your current site, if there is one. Upload files straight into your request conversation, or send a link."
     }
    },
    {
@@ -1260,11 +1221,12 @@
      "en": "Do you work with clients in other countries?"
     },
     "a": {
-     "ar": "نعم، نعمل عن بُعد مع عملاء في الخليج والمنطقة العربية، والتواصل كله يتم عبر الموقع أو إنستغرام.",
-     "en": "Yes. We work remotely with clients across the Gulf and the Arab region; everything happens through the site or Instagram."
+     "ar": "نعم، نعمل عن بُعد مع عملاء في الخليج والمنطقة العربية، والتواصل كله يتم عبر الموقع، أو إنستغرام، أو البريد، أو واتساب.",
+     "en": "Yes. We work remotely with clients across the Gulf and the Arab region; everything happens through the site, Instagram, email or WhatsApp."
     }
    }
-  ]
+  ],
+  "v": 2
  },
  "layout": {
   "home": [

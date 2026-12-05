@@ -1,7 +1,7 @@
 // Every public page opens, runs without a script error, stays inside the page policy (CSP), and never scrolls sideways (desktop and phone)
 import { test, expect } from "@playwright/test";
 
-const PAGES = ["/", "/services", "/service-editing", "/service-motion", "/service-social", "/service-films", "/work", "/pricing", "/about", "/contact", "/privacy", "/join",
+const PAGES = ["/", "/services", "/service-editing", "/service-motion", "/service-films", "/digital", "/work", "/pricing", "/about", "/contact", "/privacy", "/join",
   "/en/", "/en/services", "/en/work", "/en/pricing", "/en/about", "/en/contact"];
 
 for (const path of PAGES) {
