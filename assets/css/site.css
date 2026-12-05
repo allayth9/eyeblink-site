@@ -218,7 +218,7 @@ section.block{padding-block:clamp(56px,8vw,110px)}
 .cta p{color:var(--mist);max-width:50ch;margin:0}
 .handle{display:grid;gap:14px;justify-items:start}
 .handle .at{font-family:var(--latin);font-size:clamp(24px,3vw,34px);font-weight:300;letter-spacing:.04em;direction:ltr;user-select:all}
-.brief{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;padding:0;margin:0}
+.brief{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;padding:0;margin:0}
 .brief li{padding:24px}
 .brief .k{font-family:var(--latin);font-size:12px;letter-spacing:.24em;color:var(--horizon);direction:ltr;display:inline-block;margin-bottom:8px}
 .brief h3{font-size:22px;margin-bottom:6px}
@@ -3515,7 +3515,8 @@ main.dc h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw
    The line first, then «الطبقات»: five glass layers on a sticky stage beside their words, closed and floating at first, open while
    the words are read, the one being read lit and lifted (assets/js/layers.js sets .open and data-on; the movement is transform
    transitions plus one slow float, no var() in any keyframes). Then what we build, the nine stages, the case study and the call.
-   On a phone the stage holds the layers in the upper half and the words pass over them in glass. Words from the panel
+   On a phone the stack opens in its own screen, and the five layers below it are a deck: glass cards that settle on each other as
+   they are read, each covered one keeping a strip with its number and name, until the five lie stacked (6 Dec). Words from the panel
    (digital.wing), colours from the --k- palette. Source: notes/wing-2026-12-02/wing.css (css-in.cjs puts it here). */
 .dw-top .wrap{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);grid-template-areas:"copy stage" "flow stage";column-gap:clamp(24px,5vw,80px)}
 .dw-copy{grid-area:copy;min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:24px 56px}
@@ -3647,16 +3648,34 @@ main.dw h1 .grad,.dwcard h3 .grad{color:var(--k-hour);background:none;-webkit-te
   .dw-stage[data-on="2"] .dw-sl:nth-child(3){transform:rotateX(58deg) rotateZ(-36deg) translateZ(16px)}
   .dw-stage[data-on="3"] .dw-sl:nth-child(4){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-26px)}
   .dw-stage[data-on="4"] .dw-sl:nth-child(5){transform:rotateX(58deg) rotateZ(-36deg) translateZ(-68px)}
-  /* one row to swipe: the intro card, then the five layers, as wide as the screen with the next card showing at the edge */
-  .dw-flow{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;align-items:start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
-    margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-left,0px)) 10px;scroll-padding-inline:max(16px,env(safe-area-inset-left,0px))}
-  .dw-flow::-webkit-scrollbar{display:none}
-  .dw-layers{display:contents}
-  .dw-intro,.dw-ly{min-height:0;max-width:none;align-content:start;justify-content:flex-start;scroll-snap-align:center;padding:22px 20px 24px;border-radius:24px;
-    background:linear-gradient(160deg,rgba(var(--k-card-rgb),.62),rgba(var(--k-night-rgb),.5));-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
-    box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.16),inset 0 0 0 1px var(--line),0 24px 60px -24px rgba(var(--k-black-rgb),.7)}
+  /* the deck: one column read downwards. Each layer is a glass card that sticks a strip lower than the one before, so the next card
+     settles on it and leaves its strip (number, name) showing; at the end the five lie stacked. layers.js sets .under (the next card has
+     come over this one's words: they fade, the glass stays), .on (the card being read) and a slight scale for each card under others */
+  .dw-flow{display:block;overflow:visible;margin:0;padding:0}
+  .dw-layers{display:block}
+  .dw-layers::after{content:"";display:block;height:46svh}   /* a sticky card stays inside its list: room for the finished stack to hold */
+  .dw-intro{min-height:0;max-width:none;padding:8px 0 30px}
   .dw-intro h2{font-size:clamp(26px,7.4vw,32px)}
+  .dw-ly{--strip:38px;position:sticky;top:calc(66px + env(safe-area-inset-top,0px) + var(--k) * var(--strip));min-height:0;max-width:none;margin:26svh 0 0;padding:0 20px 18px;
+    display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 12px;align-items:center;align-content:start;border-radius:24px;transform-origin:50% 0;
+    background:linear-gradient(160deg,rgba(var(--k-card-rgb),.86),rgba(var(--k-night-rgb),.8));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(var(--k-light-rgb),.18),inset 0 0 0 1px rgba(var(--k-light-rgb),.1),0 -18px 40px -22px rgba(var(--k-black-rgb),.9);
+    transition:transform .5s cubic-bezier(.22,.9,.24,1)}
+  .dw-ly:nth-child(1){--k:0} .dw-ly:nth-child(2){--k:1} .dw-ly:nth-child(3){--k:2} .dw-ly:nth-child(4){--k:3} .dw-ly:nth-child(5){--k:4}
+  .dw-ly:first-child{margin-top:0}   /* the gap sits above each card: a margin below would count against the sticky limit and push the strips up */
+  .dw-ly::before{content:"";position:absolute;inset-inline:0;top:var(--strip);height:1px;background:rgba(var(--k-light-rgb),.07)}
+  .dw-ly .dw-n{grid-column:1;grid-row:1;height:var(--strip);display:flex;align-items:center;font-size:20px;font-weight:300;color:var(--k-horizon);-webkit-text-stroke:0;letter-spacing:.04em;transition:color .5s ease}
+  .dw-ly h3{grid-column:2;grid-row:1;margin:0;font-size:17px;line-height:1}
+  .dw-ly .eyebrow{grid-column:3;grid-row:1;justify-self:end;font-size:10.5px;letter-spacing:.24em;opacity:.7}
+  :lang(en) .dw-ly .eyebrow{display:none}   /* in English it would only repeat the name */
+  .dw-ly>p{grid-column:1/-1;grid-row:2;padding-top:14px;transition:color .5s ease,opacity .5s ease}
+  .dw-ly ul{grid-column:1/-1;grid-row:3;margin-top:10px;transition:opacity .5s ease}
   .dw-ly li{font-size:14.5px}
+  .dw-top.live .dw-ly:not(.on) h3,.dw-top.live .dw-ly:not(.on)>p{color:var(--light)}
+  .dw-top.live .dw-ly:not(.on) li{color:var(--mist)}
+  .dw-ly.under>p,.dw-ly.under ul{opacity:0}
+  .dw-top.live .dw-ly.under h3{color:var(--mist)}
+  .dw-ly.under .dw-n{color:rgba(var(--k-horizon-rgb),.55)}
   .dw-n{font-size:34px}
   .dw-type-grid,.dw-promises,.dw-case-in,.grid3 .dwcard{grid-template-columns:minmax(0,1fr)}
   .dw-stages li{grid-template-columns:40px minmax(0,1fr);row-gap:8px}
@@ -3665,7 +3684,7 @@ main.dw h1 .grad,.dwcard h3 .grad{color:var(--k-hour);background:none;-webkit-te
   .dw-case-tx{padding:4px 6px 10px}
   .dwcard .dw-stk{margin-block:8px 36px}
 }
-@media (prefers-reduced-motion:reduce){ .dw-stk{animation:none} .dw-sl,.dw-sl b span,.dw-ly h3,.dw-ly>p,.dw-ly li{transition:none} }
+@media (prefers-reduced-motion:reduce){ .dw-stk{animation:none} .dw-sl,.dw-sl b span,.dw-ly,.dw-ly .dw-n,.dw-ly h3,.dw-ly>p,.dw-ly ul,.dw-ly li{transition:none} }
 /* ===== end of the Eyeblink Digital wing ===== */
 /* ===== Eyeblink Digital in the price list and the order window, and the home page's quiet line (2 Dec) =====
    The price list's switch (render.js pkgTabs sets data-tab on the packages' wrap): «الإنتاج المرئي» shows the video services and
@@ -3725,3 +3744,12 @@ main.dw h1 .grad,.dwcard h3 .grad{color:var(--k-hour);background:none;-webkit-te
 html:not([dir="rtl"]) .appad-pill:hover .arr{transform:translateX(3px)}
 .appad-pill:focus-visible{outline:2px solid var(--horizon);outline-offset:3px}
 /* ===== end of Eyeblink Digital in the price list ===== */
+/* ===== the ways to reach us, icons only (6 Dec) ===== */
+.cta-links.icons{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;min-width:0}
+.chip.ico{width:64px;height:64px;padding:0!important;border-radius:50%;justify-content:center;gap:0;flex:none}
+.chip.ico .bt{width:38px;height:38px;border-radius:12px}
+.chip.ico .bt svg{width:66%;height:66%}
+.chip.ico:focus-visible{outline:2px solid var(--horizon);outline-offset:3px}
+/* on a phone the icons sit in the middle of the band (Laith, 6 Dec), under the right-aligned words */
+@media (max-width:560px){.chip.ico{width:58px;height:58px}.chip.ico .bt{width:34px;height:34px;border-radius:11px}}
+/* ===== end of the ways to reach us ===== */

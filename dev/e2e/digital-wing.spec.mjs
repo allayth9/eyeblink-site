@@ -18,10 +18,11 @@ test("the wing and its card on the services page", async ({ browser }) => {
       const stage = page.locator(".dw-stage");
       await expect(stage).not.toHaveClass(/open/);
       if (vp.width > 760) await page.evaluate(() => document.querySelectorAll(".dw-ly")[2].scrollIntoView({ block: "center" }));
-      else await page.evaluate(() => { const s = document.querySelector(".dw-stage"); scrollTo(0, s.getBoundingClientRect().top + scrollY - 64);
-        const row = document.querySelector(".dw-flow"), li = document.querySelectorAll(".dw-ly")[2], a = li.getBoundingClientRect(), b = row.getBoundingClientRect();
-        row.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), behavior: "instant" }); });
+      // a phone reads the five as a deck (6 Dec): the third card stuck in its place, the two before it reduced to their strips
+      else await page.evaluate(() => { const li = document.querySelectorAll(".dw-ly")[2], pin = parseFloat(getComputedStyle(li).top);
+        li.style.position = "relative"; const y = li.getBoundingClientRect().top + scrollY - pin; li.style.position = ""; scrollTo({ top: y, behavior: "instant" }); });
       await expect(stage).toHaveClass(/open/); await expect(stage).toHaveAttribute("data-on", "2");
+      if (vp.width <= 760) await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".dw-ly")].slice(0, 2).every(li => li.classList.contains("under") && getComputedStyle(li.querySelector("p")).opacity === "0")), { message: "the cards under it keep only their strips (their words fade in half a second)" }).toBe(true);
       expect(errs, "no page errors").toEqual([]); await ctx.close();
     }
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 860 } }), page = await ctx.newPage();
