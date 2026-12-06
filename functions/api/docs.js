@@ -13,6 +13,7 @@ const NO_PREFIX = { quote: "Q", agreement: "AG", team: "TA" };
 const TYPE_AR = { quote: "عرض السعر", agreement: "الاتفاقية", team: "اتفاقية التعاون" };
 const PATH = { quote: "quote", agreement: "agreement", team: "team-agreement" };
 const TOKEN = /^[a-f0-9]{32}$/;
+const DKINDS = ["site", "store", "platform", "app"];
 const MAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const INVITE_DAYS_DOC = 30;
 
@@ -70,6 +71,12 @@ function clean(type, d){
   if (type !== "quote") b.clauses = (Array.isArray(d.clauses) ? d.clauses : []).slice(0, 40)
     .map(x => ({ h: S(x && x.h, 140), p: S(x && x.p, 4000) })).filter(x => x.h || x.p);
   if (type === "team") b.kind = d.kind === "staff" ? "staff" : "freelance";   // a staff contract or a freelance agreement (same signing flow)
+  // Eyeblink Digital: the agreement's kind, its payment schedule (each stage named, adding up to 100%), the warranty and the testing days
+  if (type === "agreement" && DKINDS.includes(d.dkind)) {
+    b.dkind = d.dkind; b.warranty = INT(d.warranty, 0, 365, 60); b.testDays = INT(d.testDays, 1, 60, 7);
+    b.schedule = (Array.isArray(d.schedule) ? d.schedule : []).slice(0, 12)
+      .map(x => ({ h: S(x && x.h, 120), pct: Math.round(Math.max(0, Math.min(100, num(x && x.pct))) * 100) / 100 })).filter(x => x.h && x.pct > 0);
+  }
   return b;
 }
 function summaryOf(doc){ return { token: doc.token, type: doc.type, no: doc.no, ver: doc.ver, at: doc.updatedAt, status: doc.status,
@@ -85,6 +92,7 @@ async function issue(env, d){
   if (!body.title) return json({ ok: false, error: "title" }, 400);
   if (d.type === "quote" && !body.items.length) return json({ ok: false, error: "items" }, 400);
   if (d.type === "agreement" && !body.clauses.length) return json({ ok: false, error: "clauses" }, 400);
+  if (body.dkind && Math.abs(body.schedule.reduce((a, x) => a + x.pct, 0) - 100) > 0.01) return json({ ok: false, error: "schedule" }, 400);
   const now = new Date().toISOString();
   let doc = TOKEN.test(d.token || "") ? JSON.parse(await env.EB.get("doc:" + d.token) || "null") : null;
   if (doc && doc.orderKey !== o.key) doc = null;
