@@ -33,6 +33,9 @@ test("a digital agreement: the kind from the package, Laith's payment schedule, 
   expect(heads).toContain("الدفع الإلكتروني");
   expect(heads).not.toContain("الملفات المفتوحة");
   await expect(sheet.locator('[data-dp="includes"]')).toHaveValue(/السلة وإتمام الطلب/);
+  // the stages clause names the life cycle and the stages as the standards do, and what the store adds in its place
+  await expect(sheet.locator('textarea[data-dp^="clauses."]').filter({ hasText: "دورة حياة تطوير البرمجيات الآمنة (SSDLC)" })).toHaveValue(/ثم معمارية النظام ونمذجة التهديدات، ثم التطوير البرمجي بدورات قصيرة \(Sprints\) ويشمل كتالوج المنتجات.*اختبار عمليات الدفع في البيئة التجريبية لبوابة الدفع \(Sandbox\)، ثم اختبار قبول المستخدم \(UAT\)/);
+  expect(heads).toContain("اختبار قبول المستخدم (UAT)");
 
   await sheet.locator('[data-dp="title"]').fill("متجر لمسة");
   await sheet.locator('[data-dp="items.0.unit"]').fill("6000");
@@ -44,12 +47,12 @@ test("a digital agreement: the kind from the package, Laith's payment schedule, 
   await expect(pct(1)).toHaveValue("33"); await expect(pct(2)).toHaveValue("32");
   await expect(amt).toHaveText(["$2100", "$1980", "$1920"]);
   await expect(sum).toHaveText("المجموع 100%");
-  await expect(valueClause).toHaveValue(/قيمة المشروع الإجمالية \$6000، تُدفع على مراحل: 35% عند توقيع الاتفاقية، و33% عند اعتماد التصميم، و32% قبل الإطلاق/);
+  await expect(valueClause).toHaveValue(/قيمة المشروع الإجمالية \$6000، تُدفع على مراحل: 35% عند توقيع الاتفاقية، و33% عند اعتماد تصاميم واجهة المستخدم \(UI\)، و32% قبل الإطلاق/);
   // a longer project: a fourth stage; the first payment stays and the rest is shared again
   await sheet.locator("[data-dschadd]").click();
   await expect(sheet.locator(".dsch .dirow")).toHaveCount(4);
   await expect(pct(0)).toHaveValue("35"); await expect(pct(1)).toHaveValue("22"); await expect(pct(2)).toHaveValue("22"); await expect(pct(3)).toHaveValue("21");
-  await expect(sheet.locator('[data-dp="schedule.2.h"]')).toHaveValue("عند اكتمال مرحلة البناء");
+  await expect(sheet.locator('[data-dp="schedule.2.h"]')).toHaveValue("عند اكتمال التطوير البرمجي");
   // the last stage has nothing after it: a wrong total shows, and the agreement is not issued
   await pct(3).fill("40");
   await expect(sum).toHaveClass(/bad/);

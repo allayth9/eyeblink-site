@@ -13,7 +13,10 @@ test("the wing and its card on the services page", async ({ browser }) => {
       await page.goto(base + "digital");
       await expect(page.locator(".dw-copy h1")).toHaveText(h1);
       expect(await page.evaluate(() => [...document.querySelectorAll('[data-t^="digital"]')].filter(e => !e.textContent.trim()).map(e => e.dataset.t))).toEqual([]);
-      expect(await page.evaluate(() => [".dw-sl", ".dw-ly", ".dw-type", ".dw-stages li", ".dw-promises>div"].map(s => document.querySelectorAll(s).length).join(","))).toBe("5,5,4,9,3");
+      expect(await page.evaluate(() => [".dw-sl", ".dw-ly", ".dw-type", ".dw-stages li", ".dw-promises>div"].map(s => document.querySelectorAll(s).length).join(","))).toBe("5,5,4,10,3");
+      // the stages carry their engineering terms (7 Dec): the Latin term above each name, the life cycle named as the NCA names it
+      expect(await page.locator(".dw-stages .dw-sh .eyebrow").allTextContents()).toEqual(["DISCOVERY CALL", "REQUIREMENTS & SCOPE", "UX DESIGN", "UI DESIGN", "SYSTEM ARCHITECTURE", "DEVELOPMENT", "SECURITY TESTING", "QA & UAT", "DEPLOYMENT & GO-LIVE", "OPERATIONS & MAINTENANCE"]);
+      await expect(page.locator("main")).toContainText("SSDLC");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll").toBe(true);
       const stage = page.locator(".dw-stage");
       await expect(stage).not.toHaveClass(/open/);
