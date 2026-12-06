@@ -59,6 +59,20 @@ const T = {
     wsBtn: "Activate the workspace", wsIn: "Open the workspace", wsDone: "Workspace active" },
 };
 
+// Eyeblink Digital (7 Dec): an agreement for a website, a store, a platform or an app
+const TD = {
+  ar: { agreement: "اتفاقية تصميم وتطوير", latin: "Design & Development Agreement", svc: "Eyeblink Digital · المواقع والتطبيقات والمنصات",
+    days: "مدة التنفيذ التقديرية", rev: "جولات مراجعة التصميم", revV: n => ["بلا جولات", "جولة واحدة", "جولتان"][n] || n + " جولات",
+    pay: "الدفع", payV: n => n === 1 ? "دفعة واحدة" : n === 2 ? "على مرحلتين" : n <= 10 ? "على " + n + " مراحل" : "على " + n + " مرحلة",
+    war: "الضمان بعد الإطلاق", warV: n => !n ? "بلا فترة ضمان" : n === 1 ? "يوم واحد" : n === 2 ? "يومان" : n <= 10 ? n + " أيام" : n + " يوماً",
+    sched: "جدول الدفعات", stage: "المرحلة", share: "النسبة" },
+  en: { agreement: "Design & Development Agreement", latin: "Design & Development Agreement", svc: "Eyeblink Digital · Websites, apps and platforms",
+    days: "Estimated timeline", rev: "Design review rounds", revV: n => ["No review rounds", "One round", "Two rounds"][n] || n + " rounds",
+    pay: "Payment", payV: n => n === 1 ? "Single payment" : "In " + n + " stages",
+    war: "Warranty after launch", warV: n => !n ? "No warranty period" : n === 1 ? "1 day" : n + " days",
+    sched: "Payment schedule", stage: "Stage", share: "Share" },
+};
+
 export async function onRequestGet({ env, params }) {
   const t = String([].concat(params.path || [])[0] || "").toLowerCase();
   const v = /^[a-f0-9]{32}$/.test(t) && await env.EB.get("doc:" + t);
@@ -75,6 +89,8 @@ function dateOf(iso, en, time){ const d = new Date(iso);
 function page(status, lang, title, main, doc){
   const en = lang === "en"; let L = T[en ? "en" : "ar"];
   let head = title, body = main, og = "";
+  const dg = doc && doc.type === "agreement" && doc.body && doc.body.dkind ? TD[en ? "en" : "ar"] : null;
+  if (dg) L = { ...L, agreement: dg.agreement, latin: { ...L.latin, agreement: dg.latin }, svc: dg.svc };
   if (doc && doc.type === "team" && doc.body && doc.body.kind === "staff") { const k = en ? "Employment Contract" : "عقد عمل";
     L = { ...L, team: k, latin: { ...L.latin, team: "Employment Contract" }, btn: { ...L.btn, team: en ? "Sign contract" : "أوقّع العقد" } }; }
   if (doc) {
@@ -87,7 +103,9 @@ function page(status, lang, title, main, doc){
     const party = (lab, name, lines) => `<div class="party"><div class="lab">${h(lab)}</div><div class="pname">${h(name)}</div>${lines.filter(Boolean).map(x => `<div class="pline">${x}</div>`).join("")}</div>`;
     const studioLines = [h(L.svc), b.studio.place && h(b.studio.place), b.studio.contact && `<bdi>${nl(b.studio.contact)}</bdi>`, `<bdi>eyeblinkstudio.com</bdi>`];
     const clientLines = [b.client.company && h(b.client.company), b.client.place && h(b.client.place), b.client.contact && `<bdi>${h(b.client.contact)}</bdi>`, b.client.email && `<bdi>${h(b.client.email)}</bdi>`];
-    const facts = `<div class="facts"><div><span>${h(L.days)}</span><b>${h(L.daysV(b.days))}</b></div><div><span>${h(L.rev)}</span><b>${h(L.revV(b.revisions))}</b></div><div><span>${h(L.pay)}</span><b>${h(L.payV(b.plan, b.pct))}</b></div></div>`;
+    const sc = dg ? (b.schedule || []) : [];
+    const sched = dg && sc.length ? `<section class="block"><div class="lab sec">${h(dg.sched)}</div><table class="items"><thead><tr><th class="n">#</th><th>${h(dg.stage)}</th><th class="c">${h(dg.share)}</th><th class="e">${h(L.amount)}</th></tr></thead><tbody>${sc.map((x, i) => `<tr><td class="n">${String(i + 1).padStart(2, "0")}</td><td class="it"><b>${h(x.h)}</b></td><td class="c"><bdi class="num">${x.pct}%</bdi></td><td class="e"><bdi class="num">${fmt(b.total * x.pct / 100, b.cur)}</bdi></td></tr>`).join("")}</tbody></table></section>` : "";
+    const facts = dg ? `<div class="facts f4"><div><span>${h(dg.days)}</span><b>${h(L.daysV(b.days))}</b></div><div><span>${h(dg.rev)}</span><b>${h(dg.revV(b.revisions))}</b></div><div><span>${h(dg.pay)}</span><b>${h(dg.payV(sc.length))}</b></div><div><span>${h(dg.war)}</span><b>${h(dg.warV(b.warranty))}</b></div></div>` : `<div class="facts"><div><span>${h(L.days)}</span><b>${h(L.daysV(b.days))}</b></div><div><span>${h(L.rev)}</span><b>${h(L.revV(b.revisions))}</b></div><div><span>${h(L.pay)}</span><b>${h(L.payV(b.plan, b.pct))}</b></div></div>`;
     const lines = (b.items || []).map((x, i) => `<tr><td class="n">${String(i + 1).padStart(2, "0")}</td><td class="it"><b>${h(x.name)}</b>${x.desc ? `<span>${nl(x.desc)}</span>` : ""}</td><td class="c"><bdi class="num">${x.qty}</bdi></td>${q ? `<td class="e mute u"><bdi class="num">${fmt(x.unit, b.cur)}</bdi></td><td class="e"><bdi class="num">${fmt(x.unit * x.qty, b.cur)}</bdi></td>` : ""}</tr>`).join("");
     const table = lines ? `<table class="items"><thead><tr><th class="n">#</th><th>${h(L.item)}</th><th class="c">${h(L.qty)}</th>${q ? `<th class="e u">${h(L.unit)}</th><th class="e">${h(L.amount)}</th>` : ""}</tr></thead><tbody>${lines}</tbody></table>` : "";
     const totals = `<div class="totals">${b.discount ? `<div><span>${h(L.sub)}</span><b class="num">${fmt(b.sub, b.cur)}</b></div><div><span>${h(L.disc)}</span><b class="num">−${fmt(b.discount, b.cur)}</b></div>` : ""}<div class="grand"><span>${h(q ? L.total : L.value)}</span><b class="num">${fmt(b.total, b.cur)}</b></div></div>`;
@@ -117,7 +135,7 @@ function page(status, lang, title, main, doc){
  <section class="parties">${party(q ? L.from : tm ? L.p1t : L.p1, b.studio.name, studioLines)}${party(q ? L.to : tm ? L.p2t : L.p2, b.client.name || "—", clientLines)}</section>
  ${q ? `<section class="block">${table}${totals}</section>${facts}${incexc}${methods}${notes}${accBlock}${sigs}`
      : tm ? `<div class="lab sec">${h(L.terms)}</div>${clauses}${notes}${sigs}${accBlock}${doc.accepted ? `<div class="next"><a class="go" href="/team/">${h(L.portal)}</a></div>` : ""}`
-     : `<section class="block"><div class="lab sec">${h(L.scope)}</div>${table}${totals}</section>${facts}${incexc}${methods}<div class="lab sec">${h(L.terms)}</div>${clauses}${notes}${sigs}${accBlock}`}
+     : `<section class="block"><div class="lab sec">${h(L.scope)}</div>${table}${totals}</section>${sched}${facts}${incexc}${methods}<div class="lab sec">${h(L.terms)}</div>${clauses}${notes}${sigs}${accBlock}`}
  <footer class="foot"><span>Eyeblink Studio</span><span class="num">${h(doc.no)}${doc.ver > 1 ? " · v" + doc.ver : ""}</span><span>support@eyeblinkstudio.com · eyeblinkstudio.com</span></footer>
 </main>
 <script>(function(){var t=${JSON.stringify(doc.token)},E=${JSON.stringify(L.err)};
@@ -212,6 +230,7 @@ html[dir=rtl] .totals{margin:14px auto 0 0}
 .facts span{font-size:11.5px;color:var(--grey)}
 html[lang=en] .facts span{font:500 10px/1.4 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .facts b{font-weight:500;font-size:13.5px;line-height:1.6}
+.facts.f4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:30px 0 0}
 .list ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
 .list li{display:flex;gap:10px;font-size:13px;line-height:1.7}
@@ -279,7 +298,7 @@ html[lang=en] .next h4{font:600 17px Manrope,sans-serif}
  .bin{padding:10px 14px;gap:10px}.home span{display:none}.bno{display:none}
  .hero h1{font-size:25px}
  .parties,.cols,.sigs{grid-template-columns:1fr;gap:22px}
- .facts{grid-template-columns:1fr}
+ .facts{grid-template-columns:1fr}.facts.f4{grid-template-columns:1fr 1fr}
  .meta{grid-template-columns:1fr 1fr}
  .items .u{display:none}
  .frow{flex-direction:column}.frow button{padding:13px 20px}
