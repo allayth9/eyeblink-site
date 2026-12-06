@@ -1582,7 +1582,7 @@
       "key": "architecture",
       "eyebrow": "SYSTEM ARCHITECTURE",
       "name": {
-       "ar": "هندسة النظام",
+       "ar": "معمارية النظام",
        "en": "System architecture"
       },
       "p": {
@@ -1602,7 +1602,8 @@
        "en": "Built in short cycles, with automated tests on every update, and connected to the services the studio works with"
       }
      }
-    ]
+    ],
+    "v": 2
    },
    "built": {
     "h": {
@@ -2030,10 +2031,14 @@
     "items": [
      {
       "key": "face",
-      "eyebrow": "INTERFACE",
+      "eyebrow": "FRONTEND",
       "name": {
-       "ar": "الواجهة",
-       "en": "Interface"
+       "ar": "الواجهة الأمامية",
+       "en": "Front end"
+      },
+      "short": {
+       "ar": "الواجهة الأمامية",
+       "en": "Front end"
       },
       "p": {
        "ar": "أول ما يراه عملاؤك، وأول ما يحكمون به عليك",
@@ -2043,75 +2048,57 @@
        "ar": [
         "نظام تصميم واحد بهوية علامتك: ألوان وخطوط ومكوّنات وحركة",
         "عربي وإنجليزي من الأساس، ولكل لغة اتجاهها الصحيح",
-        "سريع على الهواتف المتوسطة، لا على أجهزتنا فقط",
-        "حركة هادئة تخدم المعنى، ولا تُثقل الصفحة"
+        "أداء مُقاس بمؤشرات Core Web Vitals على الهواتف المتوسطة",
+        "إمكانية وصول وفق معايير WCAG، ليستخدمه الجميع"
        ],
        "en": [
         "One design system in your brand's identity: colour, type, components and motion",
         "Arabic and English from the ground up, each in its own direction",
-        "Fast on average phones, not only on ours",
-        "Quiet motion that serves the meaning and never weighs the page down"
-       ]
-      }
-     },
-     {
-      "key": "flow",
-      "eyebrow": "EXPERIENCE",
-      "name": {
-       "ar": "التجربة",
-       "en": "Experience"
-      },
-      "p": {
-       "ar": "كيف يصل كل شخص إلى ما جاء من أجله، بأقل الخطوات",
-       "en": "How each person reaches what they came for, in the fewest steps"
-      },
-      "list": {
-       "ar": [
-        "مسارات واضحة من أول زيارة إلى الطلب أو الحجز أو الشراء",
-        "نموذج تفاعلي تجرّبه على هاتفك قبل أي تصميم نهائي",
-        "لوحة تحكم يدير منها فريقك المحتوى والطلبات دون مبرمج",
-        "إمكانية وصول وفق معايير WCAG، ليستخدمه الجميع"
-       ],
-       "en": [
-        "Clear paths from the first visit to the order, the booking or the purchase",
-        "An interactive prototype you try on your phone before any final design",
-        "A console your team runs content and orders from, without a developer",
+        "Performance measured by Core Web Vitals on average phones",
         "Accessibility to WCAG, so everyone can use it"
        ]
       }
      },
      {
-      "key": "guard",
-      "eyebrow": "SECURITY",
+      "key": "flow",
+      "eyebrow": "BACKEND & APIs",
       "name": {
-       "ar": "الأمان",
-       "en": "Security"
+       "ar": "الخدمات الخلفية وواجهات البرمجة",
+       "en": "Back end and APIs"
+      },
+      "short": {
+       "ar": "الخدمات الخلفية",
+       "en": "Back end & APIs"
       },
       "p": {
-       "ar": "طبقات حول البيانات من اليوم الأول، لا إضافة في النهاية",
-       "en": "Layers around the data from day one, not an add-on at the end"
+       "ar": "المنطق الذي يدير عملك خلف الشاشة، وما يربطه بكل خدمة أخرى",
+       "en": "The logic that runs your business behind the screen, and what connects it to every other service"
       },
       "list": {
        "ar": [
-        "اتصال مشفّر، وحماية من هجمات الإغراق، وحدود لعدد المحاولات",
-        "تحقق بخطوتين ببصمة الوجه أو الإصبع، وصلاحيات لكل دور",
-        "تحقق من كل مدخل، ومراجعة لأشهر عشر ثغرات (OWASP Top 10)",
-        "بناء على نظام حماية البيانات الشخصية السعودي (PDPL) من البداية"
+        "منطق العمل وواجهات البرمجة (API) لكل ما يجري في الموقع والتطبيق",
+        "تكاملات مع الدفع وواتساب والخرائط والبريد",
+        "تحديد معدل الطلبات (Rate Limiting) والحماية من الإغراق",
+        "أتمتة للمهام المتكررة: رسائل وتذكيرات وتقارير في وقتها"
        ],
        "en": [
-        "Encrypted connections, protection from flood attacks, and limits on attempts",
-        "Two-step sign-in with face or fingerprint, and permissions for every role",
-        "Every input checked, and a review against the ten most common flaws (OWASP Top 10)",
-        "Built to Saudi Arabia's Personal Data Protection Law (PDPL) from the start"
+        "Business logic and APIs for everything the site and the app do",
+        "Integrations with payments, WhatsApp, maps and email",
+        "Rate limiting and protection from floods",
+        "Automation for repeated work: messages, reminders and reports on time"
        ]
       }
      },
      {
       "key": "data",
-      "eyebrow": "DATA",
+      "eyebrow": "DATA & STORAGE",
       "name": {
-       "ar": "البيانات",
-       "en": "Data"
+       "ar": "قواعد البيانات والتخزين",
+       "en": "Databases and storage"
+      },
+      "short": {
+       "ar": "قواعد البيانات",
+       "en": "Data & storage"
       },
       "p": {
        "ar": "ذاكرة عملك: منظّمة، ومحمية، وملكك",
@@ -2121,44 +2108,79 @@
        "ar": [
         "قاعدة بيانات علائقية مصمّمة لعملك، لا قالب جاهز",
         "تخزين خاص للملفات لا يُفتح إلا لأصحابها",
-        "نسخ احتياطية مشفّرة، مع تجربة استعادة فعلية",
+        "تخزين مؤقت (Caching) لما يُطلب كثيراً، فيصل أسرع",
         "سجل للعملاء والطلبات (CRM)، وتقارير تقرأ منها ما يحدث"
        ],
        "en": [
         "A relational database designed for your business, not a template",
         "Private file storage that opens only for its owners",
-        "Encrypted backups, with real restore drills",
+        "Caching for what is asked for often, so it arrives faster",
         "A record of customers and orders (CRM), and reports that show what is happening"
        ]
       }
      },
      {
-      "key": "core",
-      "eyebrow": "INFRASTRUCTURE",
+      "key": "guard",
+      "eyebrow": "AUTH & SECURITY",
       "name": {
-       "ar": "البنية",
-       "en": "Infrastructure"
+       "ar": "الهوية والصلاحيات والأمان",
+       "en": "Identity, access and security"
+      },
+      "short": {
+       "ar": "الهوية والأمان",
+       "en": "Identity & security"
       },
       "p": {
-       "ar": "ما يحمل كل ما سبق، ويبقيه يعمل في كل ساعة",
-       "en": "What carries all of the above, and keeps it running every hour"
+       "ar": "طبقات حول البيانات من اليوم الأول، لا إضافة في النهاية",
+       "en": "Layers around the data from day one, not an add-on at the end"
       },
       "list": {
        "ar": [
-        "استضافة على الحافة، من أقرب نقطة إلى زائرك",
-        "ربط بالدفع وواتساب والخرائط والبريد عبر واجهات برمجية (API)",
-        "أتمتة للمهام المتكررة: رسائل وتذكيرات وتقارير في وقتها",
-        "مراقبة مستمرة وتنبيه فوري، واختبارات آلية مع كل تحديث"
+        "مصادقة ثنائية ببصمة الوجه أو الإصبع (Passkeys)",
+        "صلاحيات لكل دور، تُفحص مع كل طلب",
+        "اتصال مشفّر، وتحقق من كل مدخل، ومراجعة وفق OWASP Top 10",
+        "بناء على نظام حماية البيانات الشخصية السعودي (PDPL) من البداية"
        ],
        "en": [
-        "Hosting at the edge, from the point nearest your visitor",
-        "Connections to payments, WhatsApp, maps and email through APIs",
-        "Automation for repeated work: messages, reminders and reports on time",
-        "Constant monitoring with instant alerts, and automated tests with every update"
+        "Two-factor authentication with face or fingerprint (passkeys)",
+        "Permissions for every role, checked on every request",
+        "Encrypted connections, every input validated, and a review against the OWASP Top 10",
+        "Built to Saudi Arabia's Personal Data Protection Law (PDPL) from the start"
+       ]
+      }
+     },
+     {
+      "key": "core",
+      "eyebrow": "CLOUD & OPERATIONS",
+      "name": {
+       "ar": "البنية السحابية والتشغيل",
+       "en": "Cloud and operations"
+      },
+      "short": {
+       "ar": "السحابة والتشغيل",
+       "en": "Cloud & operations"
+      },
+      "p": {
+       "ar": "ما يحمل كل ما سبق، ويبقيه يعمل دائماً",
+       "en": "What carries all of the above, and keeps it running at all times"
+      },
+      "list": {
+       "ar": [
+        "استضافة ونشر على الحافة، مع شبكة توصيل المحتوى (CDN) من أقرب نقطة إلى زائرك",
+        "التكامل والتسليم المستمر (CI/CD)، واختبارات آلية مع كل تحديث",
+        "توسّع تلقائي مع الضغط، ومراقبة وسجلات وتنبيه فوري",
+        "نسخ احتياطية مشفّرة، واسترداد عند الحاجة"
+       ],
+       "en": [
+        "Hosting and deployment at the edge, with a CDN serving from the point nearest your visitor",
+        "Continuous integration and delivery (CI/CD), with automated tests on every update",
+        "Automatic scaling under load, with monitoring, logs and instant alerts",
+        "Encrypted backups, and recovery when needed"
        ]
       }
      }
-    ]
+    ],
+    "v": 2
    },
    "types": {
     "h": {
@@ -2262,12 +2284,12 @@
    },
    "journey": {
     "h": {
-     "ar": "تسع مراحل، ترى كل واحدة منها",
-     "en": "Nine stages, and you see every one"
+     "ar": "عشر مراحل، ترى كل واحدة منها",
+     "en": "Ten stages you see one by one"
     },
     "p": {
-     "ar": "لكل مرحلة عمل واضح، وتسليم ملموس، ونقطة موافقة، وتتابعها كلها من مساحة عملك",
-     "en": "Every stage has clear work, a tangible delivery and a point of approval, and you follow all of it from your workspace"
+     "ar": "نعمل وفق دورة حياة تطوير البرمجيات الآمنة (SSDLC) بمنهجية Agile: لكل مرحلة عمل واضح، وتسليم ملموس، ونقطة موافقة، وتتابعها كلها من مساحة عملك",
+     "en": "We work to the secure software development life cycle (SSDLC), in Agile sprints: every stage has clear work, a tangible delivery and a point of approval, and you follow all of it from your workspace"
     },
     "get": {
      "ar": "ما تستلمه",
@@ -2279,9 +2301,10 @@
     },
     "items": [
      {
+      "term": "DISCOVERY CALL",
       "name": {
        "ar": "الاجتماع الأولي",
-       "en": "Initial meeting"
+       "en": "Discovery call"
       },
       "do": {
        "ar": "اجتماع نفهم فيه الهدف والجمهور والميزانية والموعد، ونقول بصراحة إن كان المشروع مناسباً لنا",
@@ -2289,7 +2312,7 @@
       },
       "get": {
        "ar": "مسودة أولى للمشروع",
-       "en": "A first draft of the project"
+       "en": "A first project brief"
       },
       "ok": {
        "ar": "أننا فهمناك كما تريد",
@@ -2297,17 +2320,18 @@
       }
      },
      {
+      "term": "REQUIREMENTS & SCOPE",
       "name": {
-       "ar": "الاستكشاف والنطاق",
-       "en": "Discovery and scope"
+       "ar": "تحليل المتطلبات وتحديد النطاق",
+       "en": "Requirements and scope"
       },
       "do": {
-       "ar": "رحلات المستخدمين، والمتطلبات، والمحتوى، والمخاطر، ومقاييس النجاح",
-       "en": "User journeys, requirements, content, risks and measures of success"
+       "ar": "المتطلبات الوظيفية وغير الوظيفية، وقصص المستخدمين، والمحتوى، والمخاطر، ومؤشرات النجاح",
+       "en": "Functional and non-functional requirements, user stories, content, risks and success metrics"
       },
       "get": {
-       "ar": "وثيقة النطاق، وعرض السعر، والاتفاقية بتوقيع إلكتروني",
-       "en": "The scope document, the quote, and the agreement with an electronic signature"
+       "ar": "وثيقة المتطلبات (SRS)، وعرض السعر، والاتفاقية بتوقيع إلكتروني",
+       "en": "The requirements specification (SRS), the quote, and the agreement with an electronic signature"
       },
       "ok": {
        "ar": "النطاق والسعر والجدول، والدفعة الأولى",
@@ -2315,89 +2339,94 @@
       }
      },
      {
+      "term": "UX DESIGN",
       "name": {
-       "ar": "هندسة التجربة",
-       "en": "Experience architecture"
+       "ar": "تصميم تجربة المستخدم",
+       "en": "UX design"
       },
       "do": {
-       "ar": "خريطة الصفحات، ومسارات الاستخدام، والهياكل، ونموذج تفاعلي",
-       "en": "The page map, user flows, wireframes and an interactive prototype"
+       "ar": "بنية المعلومات، ومسارات المستخدم، والمخططات الهيكلية (Wireframes)، ونموذج أولي تفاعلي",
+       "en": "Information architecture, user flows, wireframes and an interactive prototype"
       },
       "get": {
-       "ar": "نموذجاً تجرّبه على هاتفك قبل أي تصميم",
-       "en": "A prototype you try on your phone before any design"
+       "ar": "نموذجاً أولياً تفاعلياً تجرّبه على هاتفك قبل أي تصميم نهائي",
+       "en": "An interactive prototype you try on your phone before any final design"
       },
       "ok": {
-       "ar": "النموذج التفاعلي",
-       "en": "The interactive prototype"
+       "ar": "النموذج الأولي",
+       "en": "The prototype"
       }
      },
      {
+      "term": "UI DESIGN",
       "name": {
-       "ar": "التصميم ونظام الواجهة",
-       "en": "Design and interface system"
+       "ar": "تصميم واجهة المستخدم ونظام التصميم",
+       "en": "UI design and design system"
       },
       "do": {
-       "ar": "اتجاهان بصريان، ثم نظام تصميم كامل: ألوان وخطوط ومكوّنات وحركة، بالعربية والإنجليزية",
+       "ar": "اتجاهان بصريان، ثم نظام تصميم كامل: الألوان والخطوط والمكوّنات والحركة، بالعربية والإنجليزية",
        "en": "Two visual directions, then a full design system: colour, type, components and motion, in Arabic and English"
       },
       "get": {
-       "ar": "كل الشاشات بشكلها النهائي على الهاتف والحاسوب",
-       "en": "Every screen in its final form, on phone and computer"
+       "ar": "تصاميم نهائية عالية الدقة لكل الشاشات، على الهاتف والحاسوب",
+       "en": "High-fidelity designs of every screen, on phone and computer"
       },
       "ok": {
-       "ar": "الاتجاه، ثم الشاشات",
-       "en": "The direction, then the screens"
+       "ar": "الاتجاه البصري، ثم الشاشات",
+       "en": "The visual direction, then the screens"
       }
      },
      {
+      "term": "SYSTEM ARCHITECTURE",
       "name": {
-       "ar": "البنية التقنية والبيانات",
-       "en": "Architecture and data"
+       "ar": "معمارية النظام",
+       "en": "System architecture"
       },
       "do": {
-       "ar": "اختيار التقنية والاستضافة، وتصميم قاعدة البيانات، والربط مع الدفع والخدمات، وبيئات التطوير والتجربة والإنتاج",
-       "en": "Choosing the stack and hosting, designing the database, connecting payments and services, and the development, staging and production environments"
+       "ar": "حزمة التقنيات والاستضافة، ونموذج البيانات، وتصميم واجهات البرمجة (API)، ونمذجة التهديدات، وبيئات التطوير والاختبار والإنتاج",
+       "en": "The tech stack and hosting, the data model, API design, threat modelling, and the development, staging and production environments"
       },
       "get": {
-       "ar": "ملخصاً للبنية بلغة بسيطة: أين تعيش بياناتك ومن يصل إليها",
-       "en": "A plain-language summary of the architecture: where your data lives and who can reach it"
+       "ar": "وثيقة معمارية مختصرة بلغة واضحة: أين تعيش بياناتك ومن يصل إليها",
+       "en": "A short architecture document in plain language: where your data lives and who can reach it"
       },
       "ok": {
-       "ar": "البنية والخدمات المرتبطة بها",
+       "ar": "المعمارية والخدمات المرتبطة بها",
        "en": "The architecture and the services it connects to"
       }
      },
      {
+      "term": "DEVELOPMENT",
       "name": {
-       "ar": "البناء",
-       "en": "Build"
+       "ar": "التطوير البرمجي",
+       "en": "Development"
       },
       "do": {
-       "ar": "نبني بدورات قصيرة، ومعها لوحة التحكم والمحتوى والترجمة",
-       "en": "We build in short cycles, together with the console, the content and the translation"
+       "ar": "الواجهة الأمامية والخدمات الخلفية والتكاملات ولوحة التحكم، بدورات تطوير قصيرة (Sprints)، ومراجعة للشفرة المصدرية في كل دورة",
+       "en": "Front end, back end, integrations and the console, in short sprints, with code review in every one"
       },
       "get": {
-       "ar": "رابط تجربة خاصاً يتحدّث كل أسبوع، مع ملخص لما أُضيف",
-       "en": "A private preview link updated every week, with a summary of what was added"
+       "ar": "رابط على بيئة الاختبار (Staging) يتحدّث مع كل دورة، وملخص لما أُنجز",
+       "en": "A staging link updated with every sprint, and a summary of what was done"
       },
       "ok": {
-       "ar": "ما أُنجز في كل دورة، من مساحة عملك",
-       "en": "Each cycle's work, from your workspace"
+       "ar": "مخرجات كل دورة، من مساحة عملك",
+       "en": "Each sprint's work, from your workspace"
       }
      },
      {
+      "term": "SECURITY TESTING",
       "name": {
-       "ar": "طبقات الأمان",
-       "en": "Security layers"
+       "ar": "الاختبارات الأمنية",
+       "en": "Security testing"
       },
       "do": {
-       "ar": "تشفير، وتحقق بخطوتين، وصلاحيات، وحماية من الإدخال الخبيث، ونسخ احتياطية مشفّرة، ومراقبة",
-       "en": "Encryption, two-step sign-in, permissions, protection from malicious input, encrypted backups and monitoring"
+       "ar": "اختبار أمن التطبيقات: التشفير، والمصادقة الثنائية، والصلاحيات حسب الدور، والتحقق من المدخلات، ومراجعة الثغرات وفق OWASP Top 10، والنسخ الاحتياطي المشفّر",
+       "en": "Application security testing: encryption, two-factor authentication, role-based access, input validation, a review against the OWASP Top 10, and encrypted backups"
       },
       "get": {
-       "ar": "تقرير أمان مختصراً بما طُبّق",
-       "en": "A short security report of what was applied"
+       "ar": "تقرير الاختبارات الأمنية: ما طُبّق، وما وجدناه وعالجناه",
+       "en": "The security testing report: what was applied, and what we found and fixed"
       },
       "ok": {
        "ar": "سياسة الخصوصية، ومن يملك كل صلاحية",
@@ -2405,17 +2434,37 @@
       }
      },
      {
+      "term": "QA & UAT",
       "name": {
-       "ar": "الجودة والإطلاق",
-       "en": "Quality and launch"
+       "ar": "ضمان الجودة واختبار القبول",
+       "en": "Quality assurance and acceptance testing"
       },
       "do": {
-       "ar": "اختبارات آلية، وسرعة مقاسة، وإمكانية وصول، وتجربة على أجهزة حقيقية، وتهيئة لمحركات البحث، ثم إطلاق بقائمة فحص",
-       "en": "Automated tests, measured speed, accessibility, real-device testing and search optimisation, then a launch by checklist"
+       "ar": "اختبار الوحدات (UT)، واختبار تكامل الأنظمة (SIT)، والاختبارات غير الوظيفية: الأداء، وإمكانية الوصول وفق WCAG، والتوافق مع الأجهزة والمتصفحات، ثم اختبار قبول المستخدم (UAT)",
+       "en": "Unit testing (UT), system integration testing (SIT) and non-functional testing: performance, WCAG accessibility, and device and browser compatibility, then user acceptance testing (UAT)"
       },
       "get": {
-       "ar": "كل المفاتيح والحسابات باسمك، ودليل استخدام، وفيديو تدريب، ومتابعة قريبة بعد الإطلاق",
-       "en": "Every key and account in your name, a user guide, a training video and close follow-up after launch"
+       "ar": "نسخة كاملة على بيئة الاختبار تجرّبها بنفسك، مع تقرير الاختبارات",
+       "en": "A complete version on staging to try yourself, with the test report"
+      },
+      "ok": {
+       "ar": "قبول المشروع",
+       "en": "Acceptance of the project"
+      }
+     },
+     {
+      "term": "DEPLOYMENT & GO-LIVE",
+      "name": {
+       "ar": "النشر والإطلاق",
+       "en": "Deployment and go-live"
+      },
+      "do": {
+       "ar": "النشر على بيئة الإنتاج، وربط النطاق وشهادة الأمان (SSL)، والتهيئة لمحركات البحث، ثم إطلاق بقائمة فحص",
+       "en": "Deployment to production, the domain and its SSL certificate, search-engine setup, then a launch by checklist"
+      },
+      "get": {
+       "ar": "كل المفاتيح والحسابات باسمك، ودليل استخدام، وفيديو تدريب",
+       "en": "Every key and account in your name, a user guide and a training video"
       },
       "ok": {
        "ar": "الإطلاق، والدفعة الأخيرة",
@@ -2423,13 +2472,14 @@
       }
      },
      {
+      "term": "OPERATIONS & MAINTENANCE",
       "name": {
-       "ar": "النمو",
-       "en": "Growth"
+       "ar": "التشغيل والصيانة",
+       "en": "Operations and maintenance"
       },
       "do": {
-       "ar": "عناية شهرية: تحديثات وتعديلات ومراقبة، وأفكار للتحسين من الأرقام",
-       "en": "Monthly care: updates, changes and monitoring, with ideas for improvement drawn from the numbers"
+       "ar": "مراقبة مستمرة ودعم قريب خلال فترة الضمان، ثم صيانة شهرية: تحديثات وتحسين مستمر من الأرقام",
+       "en": "Continuous monitoring and close support through the warranty period, then monthly maintenance: updates and continuous improvement from the numbers"
       },
       "get": {
        "ar": "تقريراً شهرياً: من زار، ومن طلب، وما الذي تحسّن",
@@ -2472,7 +2522,8 @@
        "en": "The domain, the accounts, the code and the designs, in your name"
       }
      }
-    ]
+    ],
+    "v": 2
    },
    "caseCard": {
     "btn": {
