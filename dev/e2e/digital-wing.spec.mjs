@@ -17,6 +17,8 @@ test("the wing and its card on the services page", async ({ browser }) => {
       // the stages carry their engineering terms (7 Dec): the Latin term above each name, the life cycle named as the NCA names it
       expect(await page.locator(".dw-stages .dw-sh .eyebrow").allTextContents()).toEqual(["DISCOVERY CALL", "REQUIREMENTS & SCOPE", "UX DESIGN", "UI DESIGN", "SYSTEM ARCHITECTURE", "DEVELOPMENT", "SECURITY TESTING", "QA & UAT", "DEPLOYMENT & GO-LIVE", "OPERATIONS & MAINTENANCE"]);
       await expect(page.locator("main")).toContainText("SSDLC");
+      // both «start your project» buttons open the price list on its Eyeblink Digital tab (7 Dec)
+      for (const sel of [".dw-copy .btn-primary", "a.eb-metal[data-t], a.eb-metal:has([data-t='digital.wing.cta.btn'])"]) await expect(page.locator(sel).first()).toHaveAttribute("href", "pricing#digital");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll").toBe(true);
       const stage = page.locator(".dw-stage");
       await expect(stage).not.toHaveClass(/open/);
