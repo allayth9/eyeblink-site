@@ -233,6 +233,18 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("invoiceSend", { action: "invoiceSend", id: I1 });
   await S("invoiceCover: list", { action: "invoiceCover", id: I1 });
   await S("invoiceCover: change", { action: "invoiceCover", id: I1, add: [tid("Poster A")], remove: [tid("Old teaser")], extra: [{ name: "Bonus teaser", n: 2, st: "wip" }] });
+  // an item beside the package units is added as a task, linked to the invoice (7 Dec); it keeps that task through a whole-list save,
+  // a tap on its state moves the task, and a deleted draft takes back the tasks its items made
+  const bonus = (await get("studio: the item's task", studio, "?admin=1")).tasks.filter(t => t.title === "Bonus teaser");
+  expect(bonus.length).toBe(1); expect(bonus[0].invoice_id).toBe(I1); expect(bonus[0].status).toBe("review");
+  await S("invoiceCover: the item done", { action: "invoiceCover", id: I1, xst: { id: "x1", st: "done" } });
+  await S("invoiceCover: no such item", { action: "invoiceCover", id: I1, xst: { id: "zz", st: "done" } }, 400);
+  expect((await get("studio: the task done", studio, "?admin=1")).tasks.find(t => t.title === "Bonus teaser").status).toBe("completed");
+  const IX = (await S("invoice: a draft with items", { action: "invoice", client_email: ALICE, items: [{ desc: "Promos", qty: 1, unit: 50 }], links: { extra: [{ name: "Promo on its own", n: 2, st: "todo" }, { name: "Linked one", n: 1, st: "todo", task: tid("Poster A"), auto: 1 }] } })).id;
+  expect((await get("studio: two promo tasks", studio, "?admin=1")).tasks.filter(t => /^Promo on its own [12]$/.test(t.title) && t.invoice_id === IX).length).toBe(2);
+  await S("invoiceDelete: the draft and its items' tasks", { action: "invoiceDelete", id: IX });
+  const after = (await get("studio: the promo tasks gone", studio, "?admin=1")).tasks;
+  expect(after.filter(t => /^Promo on its own/.test(t.title)).length).toBe(0); expect(after.some(t => t.title === "Poster A")).toBe(true);
   await S("invoice: edit", { action: "invoice", id: I1, client_email: ALICE, title: "November work", period: "Nov 2026", items: [{ desc: "Monthly package", qty: 1, unit: 900, group: "pkg" }, { desc: "Extra reel", qty: 2, unit: 120, project: P1 }], currency: "$", discount: 50,
     issue_date: day(-15), due_date: day(-12), note: "Thank you", no: "INV-E2E-1" });
   await S("invoiceDelete: sent", { action: "invoiceDelete", id: I1 }, 409);

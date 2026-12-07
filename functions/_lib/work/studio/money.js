@@ -3,11 +3,40 @@
 // at the end names each the way the panel sends it (studio/actions.js gathers the tables).
 import { json, randHex, newInvoice, later, kvEach } from "../../shared.js";
 import { table } from "../../db.js";
-import { now, today, isDate, clip, act, userOf, monthOf } from "../core.js";
-import { carryOf, monthBefore, amt, cleanTerms, agreementOf, usageOf, creditOf, unbilledOf, monthLines } from "../agreement.js";
-import { releaseInvoice, money, cleanItems, extraOf, coverOf, readInvoicePdf, invoiceOf } from "../billing.js";
+import { now, today, isDate, clip, act, userOf, monthOf, newRef } from "../core.js";
+import { carryOf, monthBefore, amt, cleanTerms, agreementOf, usageOf, creditOf, unbilledOf, monthLines, SINGLE, singlesOf } from "../agreement.js";
+import { releaseInvoice, money, cleanItems, extraOf, extraIds, NOT_BEGUN, coverOf, readInvoicePdf, invoiceOf } from "../billing.js";
 import { invoiceMail } from "../notify.js";
 import { isEmail, clientRow, ensureClients } from "../clients.js";
+// an item a payment covers beside the package units becomes real work (7 Dec, Laith: «it is added as a task», so the reports count it):
+// one task per unit, in the project it was given, else the project its name carries («شعار برنامج ركيزة» → «برنامج ركيزة»), else the
+// client's only package project, else their one-off work; linked to the invoice (never billed again) in the state chosen for the item.
+// The client is not told: the invoice is the message. Items already on a task keep it.
+const XTO = { todo: "review", wip: "progress", done: "completed" };
+async function extraTasks(D, x, list, at, studio){
+  const P = (await D.prepare("SELECT id, name, single, in_pkg, status FROM projects WHERE client_email=?").bind(x.client_email).all()).results, real = P.filter(p => !p.single);
+  const core = n => String(n || "").replace(/^(برنامج|مشروع|مسلسل)\s+/, "").trim();
+  const where = e => { if (e.project === SINGLE) return null; const own = real.find(p => p.id === e.project); if (own) return own;
+    const named = real.filter(p => core(p.name).length > 1 && String(e.name).includes(core(p.name))).sort((a, b) => b.name.length - a.name.length)[0]; if (named) return named;
+    const pk = real.filter(p => p.in_pkg !== 0 && p.status !== "archived"); return pk.length === 1 ? pk[0] : null; };
+  for (const e of list || []) { const asked = e.project; delete e.project; if (extraIds(e).length) { if (!e.tasks) delete e.auto; continue; }
+    const p = where({ ...e, project: asked }) || await singlesOf(D, x.client_email), to = XTO[e.st] || "review", ids = [];
+    for (let i = 0; i < e.n; i++) { const id = "t_" + randHex(8), ref = await newRef(D), title = e.n > 1 ? e.name + " " + (i + 1) : e.name;
+      await D.prepare("INSERT INTO tasks (id, ref, project_id, client_email, title, type, description, priority, confirmed_date, status, assignee, created_by, created_at, updated_at, completed_at, unit, invoice_id) VALUES (?,?,?,?,?,'','','normal',NULL,?,NULL,'studio',?,?,?,NULL,?)")
+        .bind(id, ref, p.id, x.client_email, title, to, at, at, to === "completed" ? at : null, x.id).run();
+      await act(D, { ...studio, client_email: x.client_email, project_id: p.id, task_id: id, kind: "task_created", data: { ref, title, by_studio: true, invoice: x.no } });
+      ids.push(id); }
+    await D.prepare("UPDATE projects SET updated_at=? WHERE id=?").bind(at, p.id).run();
+    e.tasks = ids; e.auto = 1; }
+  return list; }
+// the item's state chosen on the invoice card moves its tasks with it (each one that is not already there); quietly, like the item it was
+async function extraMove(D, x, e, at, studio){
+  for (const tid of extraIds(e)) { const t = await D.prepare("SELECT id, status, project_id FROM tasks WHERE id=? AND client_email=?").bind(tid, x.client_email).first();
+    if (!t || t.status === "cancelled" || t.status === "rejected") continue;
+    const was = t.status === "completed" ? "done" : NOT_BEGUN.includes(t.status) ? "todo" : "wip"; if (was === e.st) continue;
+    const to = XTO[e.st];
+    await D.prepare("UPDATE tasks SET status=?, updated_at=?, completed_at=? WHERE id=?").bind(to, at, to === "completed" ? at : null, t.id).run();
+    await act(D, { ...studio, client_email: x.client_email, project_id: t.project_id, task_id: t.id, kind: "status", data: { from: t.status, to, invoice: x.no } }); } }
 async function invoice({ ctx, d, env, D, at, studio }) {
   const email = clip(d.client_email, 254).toLowerCase(), u = await userOf(env, email); if (!u && !(await clientRow(D, email))) return json({ ok: false, error: "no account" }, 404);
   const items = cleanItems(d.items); if (!items.length) return json({ ok: false, error: "items" }, 400);
@@ -51,7 +80,7 @@ async function invoice({ ctx, d, env, D, at, studio }) {
   for (const x of pk) await D.prepare("INSERT INTO pkg_pay (invoice_id, email, month, amount, kind, created_at) VALUES (?,?,?,?,?,?)").bind(id, email, x.month, x.amount, x.kind, at).run();
   const annex = (Array.isArray(d.annex) ? d.annex : []).slice(0, 40).map(g => ({ k: clip(g.k, 80), items: (Array.isArray(g.items) ? g.items : []).slice(0, 200).map(x => x && typeof x === "object" ? { t: clip(x.t, 140), d: isDate(x.d) ? x.d : "" } : clip(x, 140)).filter(x => x && (x.t || typeof x === "string")) })).filter(g => g.items.length);
   let credit = Math.min(amt(d.credit), await creditOf(D, email), total); credit = credit > 0.009 ? amt(credit) : 0;
-  await D.prepare("UPDATE invoices SET annex=?, links=? WHERE id=?").bind(annex.length ? JSON.stringify(annex) : null, JSON.stringify({ tasks: tids, months, pkg: pk, credit, cover: await coverOf(D, email, L.cover), extra: extraOf(L.extra) }), id).run();
+  await D.prepare("UPDATE invoices SET annex=?, links=? WHERE id=?").bind(annex.length ? JSON.stringify(annex) : null, JSON.stringify({ tasks: tids, months, pkg: pk, credit, cover: await coverOf(D, email, L.cover), extra: await extraTasks(D, { id, no: n.no, client_email: email }, extraOf(L.extra), at, studio) }), id).run();
   const pays0 = [], rc = d.received && typeof d.received === "object" ? d.received : null, rest = amt(total - credit);
   if (credit) { const en0 = u && u.lang === "en";
     await D.prepare("INSERT INTO credits (id, email, amount, currency, method, note, date, invoice_id, created_at) VALUES (?,?,?,?,?,?,?,?,?)").bind("cr_" + randHex(6), email, -credit, cur, "invoice", n.no, issue, id, at).run();
@@ -98,17 +127,32 @@ async function invoiceStep({ ctx, d, env, D, at, studio }) {
     await act(D, { ...studio, client_email: x.client_email, project_id: x.project_id, kind: "invoice_reminded", data: { no: x.no } });
     later(ctx, invoiceMail(env, x, "invoiceDue", ctx)); return json({ ok: true, scheduled: !!(ctx.notify && ctx.notify.at) }); }
   if (d.action === "invoiceSend") { if (x.status === "cancelled") return json({ ok: false, error: "state" }, 409); const y = await save({ sent_at: x.sent_at || at }, "invoice_sent", {}); later(ctx, invoiceMail(env, y, y.status === "paid" ? "invoicePaid" : "invoice", ctx)); return json({ ok: true }); }
-  if (d.action === "invoiceDelete") { if (x.sent_at || x.payments.some(p => !p.credit)) return json({ ok: false, error: "sent" }, 409); await releaseInvoice(D, x.id); await D.prepare("DELETE FROM invoices WHERE id=?").bind(x.id).run(); return json({ ok: true }); }
+  if (d.action === "invoiceDelete") { if (x.sent_at || x.payments.some(p => !p.credit)) return json({ ok: false, error: "sent" }, 409);
+    // a draft takes back the tasks its own items made (nobody was told of them)
+    let LD = {}; try { LD = JSON.parse(x.links || "{}") || {}; } catch {}
+    const made = (extraOf(LD.extra) || []).filter(e => e.auto).flatMap(e => e.tasks || []);
+    await releaseInvoice(D, x.id);
+    for (const t of made) await D.batch([D.prepare("DELETE FROM deliverables WHERE task_id=?").bind(t), D.prepare("DELETE FROM comments WHERE task_id=?").bind(t), D.prepare("UPDATE files SET task_id=NULL WHERE task_id=?").bind(t), D.prepare("DELETE FROM tasks WHERE id=? AND client_email=?").bind(t, x.client_email)]);
+    await D.prepare("DELETE FROM invoices WHERE id=?").bind(x.id).run(); return json({ ok: true }); }
 }
 // the work an invoice covers, after it was made: list what is linked and what could be, add or remove links (the amount stays)
-async function invoiceCover({ d, D }) { const x = await invoiceOf(D, d.id); if (!x) return json({ ok: false }, 404);
+async function invoiceCover({ d, D, at, studio }) { const x = await invoiceOf(D, d.id); if (!x) return json({ ok: false }, 404);
   const add = (Array.isArray(d.add) ? d.add : []).map(v => clip(v, 40)).slice(0, 200), rem = (Array.isArray(d.remove) ? d.remove : []).map(v => clip(v, 40)).slice(0, 200);
   for (const t of add) await D.prepare("UPDATE tasks SET invoice_id=? WHERE id=? AND client_email=? AND invoice_id IS NULL").bind(x.id, t, x.client_email).run();
   for (const t of rem) await D.prepare("UPDATE tasks SET invoice_id=NULL WHERE id=? AND invoice_id=?").bind(t, x.id).run();
   const Q = "SELECT k.id, k.title, k.status, k.completed_at, p.name AS pname, p.single FROM tasks k JOIN projects p ON p.id=k.project_id WHERE ";
   const pick = r => ({ id: r.id, title: r.title, pname: r.single ? "أعمال منفردة" : r.pname, done: r.status === "completed", date: String(r.completed_at || "").slice(0, 10) });
   let LX = {}; try { LX = (typeof x.links === "string" ? JSON.parse(x.links || "{}") : x.links) || {}; } catch {}
-  if (Array.isArray(d.extra)) { LX.extra = extraOf(d.extra); await D.prepare("UPDATE invoices SET links=? WHERE id=?").bind(JSON.stringify(LX), x.id).run(); }
+  const old = extraOf(LX.extra) || [], save = () => D.prepare("UPDATE invoices SET links=? WHERE id=?").bind(JSON.stringify(LX), x.id).run();
+  // one item's state, from the invoice card: its tasks follow (an older item with none gets them now, in that state)
+  if (d.xst && typeof d.xst === "object") { const e = old.find(v => v.id === clip(d.xst.id, 12)), st = ["todo", "wip", "done"].includes(d.xst.st) ? d.xst.st : null;
+    if (!e || !st || x.status === "cancelled") return json({ ok: false }, 400);
+    e.st = st; if (extraIds(e).length) await extraMove(D, x, e, at, studio); else await extraTasks(D, x, [e], at, studio);
+    LX.extra = old; await save(); }
+  // the whole list (an older panel): an item keeps its tasks by its id or its name; a new one gets its own
+  else if (Array.isArray(d.extra)) { const E = extraOf(d.extra) || [];
+    for (const e of E) { const was = old.find(v => v.id === e.id) || old.find(v => v.name === e.name); if (was && !extraIds(e).length) { if (was.tasks) e.tasks = was.tasks; else if (was.task) e.task = was.task; if (was.auto) e.auto = 1; } }
+    LX.extra = E.length ? await extraTasks(D, x, E, at, studio) : undefined; await save(); }
   return json({ ok: true, extra: extraOf(LX.extra) || [], linked: (await D.prepare(Q + "k.invoice_id=? ORDER BY k.created_at").bind(x.id).all()).results.map(pick),
     open: (await D.prepare(Q + "k.client_email=? AND k.invoice_id IS NULL AND k.status NOT IN ('cancelled','rejected') ORDER BY k.created_at").bind(x.client_email).all()).results.map(pick) }); }
 async function invoiceImportRead({ d, env, at }) { const b64 = String(d.data || ""); if (b64.length > 14e6) return json({ ok: false, error: "size" }, 413);
