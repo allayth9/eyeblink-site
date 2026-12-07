@@ -14,7 +14,7 @@ export async function studioGet(request, env, q){
   const D = await db(env); if (!D) return json({ ok: false, error: "db" }, 503);
   if (q.get("view") === "billing") {
     const invoices = await workBadges(D, (await D.prepare("SELECT i.*, p.name AS project_name FROM invoices i LEFT JOIN projects p ON p.id=i.project_id ORDER BY COALESCE((SELECT MAX(json_extract(value,'$.date')) FROM json_each(i.payments)), i.issue_date) DESC, i.created_at DESC LIMIT 1000").all()).results.map(x => parseI(x)));
-    const projects = (await D.prepare("SELECT id, name, client_email, status, in_pkg FROM projects ORDER BY updated_at DESC").all()).results;
+    const projects = (await D.prepare("SELECT id, name, client_email, status, in_pkg, single FROM projects ORDER BY updated_at DESC").all()).results;
     return json({ ok: true, invoices, projects, agreements: await agreementsAll(D), clients: await clientsList(env), today: today() });
   }
   if (q.get("brandZip")) { const em = clip(q.get("brandZip"), 254).toLowerCase(), c = await clientRow(D, em), uu = await userOf(env, em);

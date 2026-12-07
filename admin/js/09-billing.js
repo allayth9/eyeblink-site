@@ -97,7 +97,7 @@
         // the units this payment covers: filled from the package by the share chosen above, editable
         ((o.pkgUnits||[]).length?'<div class="bow-cv"><h5>ما تغطيه هذه الدفعة</h5><div class="cv-rows">'+o.pkgUnits.map(function(u){ return '<label class="cv-u"><span>'+esc(u.name)+' <small>· في الباقة '+u.inc+'</small></span><input type="number" min="0" max="999" step="1" data-owu="'+esc(u.id)+'" value="'+u.inc+'" dir="ltr" aria-label="عدد '+esc(u.name)+'"></label>'; }).join('')+'</div>'+
           '<div class="cv-xs" data-owxs></div><button class="cv-add" type="button" data-owxadd>+ بند آخر ضمن الدفعة</button>'+
-          '<p class="cv-cap">ما لم يُنفَّذ بعد يظهر في الفاتورة «متبقياً»، ويُحتسب كل عمل عند تسليمه. البند الآخر (كشعار البرنامج) بلا سعر، ولا يغيّر المبلغ.</p></div>':'')+'</div>':'')+
+          '<p class="cv-cap">ما لم يُنفَّذ بعد يظهر في الفاتورة «متبقياً»، ويُحتسب كل عمل عند تسليمه. البند الآخر (كشعار البرنامج، أو حلقة أو برومو منفصل) بلا سعر ولا يغيّر المبلغ، ويُضاف مهمة في مشروعه تتبعها حالته، فيظهر في التقارير.</p></div>':'')+'</div>':'')+
       (o.pkgTasks&&o.pkgTasks.length?'<div class="bow-g"><span class="small muted">الشغل الذي تغطيه هذه الدفعة (ضمن الباقة، لم تذكره فاتورة بعد)</span>'+o.pkgTasks.map(function(x,i){ return ck('p'+i,x.done,esc(x.title)+' <small class="muted">· '+esc(x.pname)+' · '+(x.done?esc(wd(x.date)):'قيد التنفيذ')+'</small>'); }).join('')+'</div>':'')+
       (o.extras.length?'<div class="bow-g"><span class="small muted">إضافات وافق عليها العميل</span>'+o.extras.map(function(e,i){ var sum=e.items.reduce(function(a,x){ return a+x.amount; },0);
           return ck('x'+i,true,esc(e.title)+' <small class="muted">· '+esc(e.pname)+' · '+esc(e.items.map(function(x){ return x.name; }).join('، '))+'</small>','<b dir="ltr">'+esc($(sum))+'</b>'); }).join('')+'</div>':'')+
@@ -113,14 +113,22 @@
     var k=w==='full'?1:w==='half'?.5:w==='other'?Math.min(1,(+(x&&x.value)||0)/o.price):0;
     o.pkgUnits.forEach(function(u){ var i=f.querySelector('[data-owu="'+u.id+'"]'); if(i) i.value=Math.round(u.inc*k); }); }
   var XST=[['todo','لم يبدأ'],['wip','قيد التنفيذ'],['done','سُلّم']];
-  function bExtraRow(o,e,k){ var T=(o.pkgTasks||[]).concat(o.others||[]);
-    return '<div class="cv-x" data-owxi="'+k+'"><div class="cv-xh"><input data-xn dir="auto" placeholder="مثلاً: شعار البرنامج" value="'+esc(e.name||'')+'" aria-label="اسم البند"><input data-xc type="number" min="1" max="99" step="1" value="'+(e.n||1)+'" dir="ltr" aria-label="العدد"><button class="cv-del" type="button" data-owxdel="'+k+'" aria-label="احذف البند">×</button></div>'+
+  // where an item's task goes (7 Dec: each item is added as a task): the project its name carries, else the client's only package project, else the one-off work
+  function xProjects(em){ return ((BILL&&BILL.projects)||[]).filter(function(p){ return p.client_email===em&&!p.single&&p.status!=='archived'; }); }
+  function xGuess(em,name){ var P=xProjects(em), core=function(n){ return String(n||'').replace(/^(برنامج|مشروع|مسلسل)\s+/,'').trim(); };
+    var m=P.filter(function(p){ return core(p.name).length>1&&String(name||'').indexOf(core(p.name))>=0; }).sort(function(a,b){ return b.name.length-a.name.length; })[0]; if(m) return m.id;
+    var k=P.filter(function(p){ return p.in_pkg!==0; }); return k.length===1?k[0].id:'__single'; }
+  function bExtraRow(o,e,k,em){ var T=(o.pkgTasks||[]).concat(o.others||[]), guess=e.guess||(!e.task&&!e.project), cur=e.task||'p:'+(guess?xGuess(em,e.name):e.project);
+    var opt=function(v,l){ return '<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(l)+'</option>'; };
+    return '<div class="cv-x" data-owxi="'+k+'"><div class="cv-xh"><input data-xn dir="auto" placeholder="مثلاً: شعار البرنامج، حلقة أو برومو منفصل" value="'+esc(e.name||'')+'" aria-label="اسم البند"><input data-xc type="number" min="1" max="99" step="1" value="'+(e.n||1)+'" dir="ltr" aria-label="العدد"><button class="cv-del" type="button" data-owxdel="'+k+'" aria-label="احذف البند">×</button></div>'+
       '<div class="bow-a" role="radiogroup" aria-label="حالة البند">'+XST.map(function(s){ return '<label><input type="radio" name="owxs'+k+'" value="'+s[0]+'"'+((e.st||'todo')===s[0]?' checked':'')+'><span>'+s[1]+'</span></label>'; }).join('')+'</div>'+
-      (T.length?'<select data-xt aria-label="مهمة البند"><option value="">بلا مهمة (الحالة تختارها أنت)</option>'+T.map(function(t){ return '<option value="'+esc(t.id)+'"'+(e.task===t.id?' selected':'')+'>'+esc(t.title+' · '+t.pname)+'</option>'; }).join('')+'</select>':'')+'</div>'; }
+      '<select data-xt'+(guess?' data-auto':'')+' aria-label="مهمة البند"><optgroup label="يُضاف مهمة في">'+xProjects(em).map(function(p){ return opt('p:'+p.id,'مهمة في: '+p.name); }).join('')+opt('p:__single','مهمة في: أعمال منفردة')+'</optgroup>'+
+        (T.length?'<optgroup label="أو هو مهمة موجودة">'+T.map(function(t){ return opt(t.id,'المهمة: '+t.title+' · '+t.pname); }).join('')+'</optgroup>':'')+'</select></div>'; }
   function bExtraRead(f){ return [].map.call(f.querySelectorAll('[data-owxi]'),function(r){ var s=r.querySelector('input[type=radio]:checked'), t=r.querySelector('[data-xt]');
-    return {name:r.querySelector('[data-xn]').value.trim(),n:Math.max(1,Math.round(+r.querySelector('[data-xc]').value)||1),st:s?s.value:'todo',task:t&&t.value||undefined}; }); }
+    var v=t?t.value:'', np=/^p:/.test(v);
+    return {name:r.querySelector('[data-xn]').value.trim(),n:Math.max(1,Math.round(+r.querySelector('[data-xc]').value)||1),st:s?s.value:'todo',task:!np&&v||undefined,project:np?v.slice(2):undefined,guess:!!(t&&t.hasAttribute('data-auto'))||undefined}; }); }
   function bExtraDraw(f,list){ var o=OWE[f.elements.email.value], box=f.querySelector('[data-owxs]'); if(!o||!box) return;
-    box.innerHTML=list.map(function(e,k){ return bExtraRow(o,e,k); }).join(''); }
+    box.innerHTML=list.map(function(e,k){ return bExtraRow(o,e,k,f.elements.email.value); }).join(''); }
   function bOweApply(f){ var em=f.elements.email.value, o=OWE[em]; if(!o) return; var on=function(k){ var i=f.querySelector('[data-ow="'+k+'"]'); return i&&i.checked; };
     var items=[], tasks=[], pkg=[], annex={}, miss=false, parts=[];
     if(o.pkg&&o.price>0){ var r=f.querySelector('input[name="owa0"]:checked'), w=r?r.value:'none', x=f.querySelector('[data-owx="0"]');
@@ -198,12 +206,15 @@
   // the work an existing invoice covers: tick to link, untick to unlink (the amount stays, nothing is re-sent)
   var BCOV={};
   function workTag(x){ var w=x&&x.work; return w?'<span class="tag '+(w.complete?'ok':'wait')+'">'+(w.complete?'اكتمل الشغل':'الشغل '+w.done+' من '+w.n)+'</span>':''; }
-  // the items a payment covers beside the package units (a programme's logo, say): on the invoice card itself, each with its state,
-  // saved on a tap (7 Dec: the state was only behind «+ add covered work», so a delivered item stayed «not started» on the client's invoice)
+  // the items a payment covers beside the package units (a programme's logo, an episode or a promo on its own): on the invoice card itself,
+  // each with its tasks and their state; a tap moves them (7 Dec: the state was only behind «+ add covered work», so a delivered item stayed
+  // «not started» on the client's invoice; an older item with no task gets one on that tap)
   function xOf(x){ try{ var L=typeof x.links==='string'?JSON.parse(x.links||'{}'):(x.links||{}); return Array.isArray(L.extra)?L.extra:[]; }catch(_){ return []; } }
   function bExtras(x){ var E=xOf(x); if(!E.length||x.status==='cancelled') return '';
-    return '<div class="small muted" style="margin-top:10px">بنود أخرى ضمن الدفعة</div><div class="cv-xs bxs">'+E.map(function(e,k){ return '<div class="cv-x"><div class="cv-xh2"><b>'+esc(e.name)+'</b><small class="muted">· '+e.n+'</small></div>'+(e.task?'<span class="small muted">حالته تتبع مهمته</span>':
-      '<div class="bow-a" role="radiogroup" aria-label="حالة '+esc(e.name)+'">'+XST.map(function(s){ return '<label><input type="radio" name="bxs'+esc(x.id)+'-'+k+'" data-bxst="'+esc(x.id)+'" data-k="'+k+'" value="'+s[0]+'"'+((e.st||'todo')===s[0]?' checked':'')+'><span>'+s[1]+'</span></label>'; }).join('')+'</div>')+'</div>'; }).join('')+'</div>'; }
+    return '<div class="small muted" style="margin-top:10px">بنود أخرى ضمن الدفعة</div><div class="cv-xs bxs">'+E.map(function(e,k){ var w=(x.xs||{})[e.id]||{}, st=w.st||e.st||'todo', refs=w.refs||[];
+      return '<div class="cv-x"><div class="cv-xh2"><b>'+esc(e.name)+'</b><small class="muted">· '+e.n+'</small>'+(refs.length?'<small class="muted bx-ref" dir="ltr">'+esc(refs.join(' · '))+'</small>':'')+'</div>'+
+        (refs.length?'':'<span class="small muted">يُضاف مهمة عند اختيار حالته</span>')+
+        '<div class="bow-a" role="radiogroup" aria-label="حالة '+esc(e.name)+'">'+XST.map(function(s){ return '<label><input type="radio" name="bxs'+esc(x.id)+'-'+k+'" data-bxst="'+esc(x.id)+'" data-x="'+esc(e.id)+'" value="'+s[0]+'"'+(st===s[0]?' checked':'')+'><span>'+s[1]+'</span></label>'; }).join('')+'</div></div>'; }).join('')+'</div>'; }
   function bcovPick(id){ var P=BCOV[id]; if(!P) return ''; if(!P.linked) return '<p class="hint">جارٍ التحميل…</p>';
     var it=function(r){ return '<label class="bow"><input type="checkbox" data-bcv="'+esc(r.id)+'"'+(P.sel[r.id]?' checked':'')+'><span>'+esc(r.title)+' <small class="muted">· '+esc(r.pname)+'</small></span><span class="tag '+(r.done?'ok':'wait')+'">'+(r.done?'سُلّمت':'قيد التنفيذ')+'</span></label>'; };
     return '<div class="bcov" data-bcid="'+esc(id)+'">'+(P.linked.length?'<span class="small muted">مشمولة الآن</span>'+P.linked.map(it).join(''):'')+
@@ -248,13 +259,13 @@
       '<p class="hint bhint">الفوترة يدوية: لا بوابة دفع. تُصدر فاتورة للعميل المتعاقد، وتسجّل كل دفعة عند وصولها، فتتغيّر الحالة تلقائياً: بانتظار الدفع ← مدفوعة جزئياً ← مدفوعة، وتصبح «متأخرة» بعد تاريخ الاستحقاق ويصل العميلَ تذكير واحد. طلبات الموقع تظهر هنا للاطلاع فقط، ودفعاتها من تبويب الطلبات كما هي.</p>';
     var f=$('#panel').querySelector('.bform'); if(f){ if(!f.querySelector('.btk')){ var tk=document.createElement('aside'); tk.className='btk'; tk.setAttribute('aria-live','polite'); f.appendChild(tk); } bInit(f,BFORM&&BFORM.id?BILL.invoices.filter(function(x){return x.id===BFORM.id})[0]:null); }
   }
-  document.addEventListener('input',function(e){ if(TAB!=='billing') return; var f=e.target.closest&&e.target.closest('.bform'); if(f&&e.target.hasAttribute('data-owx')) return bOweUnits(f); if(f&&e.target.closest('[data-owu],[data-owxi]')) return; if(f) bformSync(f); });
+  document.addEventListener('input',function(e){ if(TAB!=='billing') return; var f=e.target.closest&&e.target.closest('.bform'); if(f&&e.target.hasAttribute('data-owx')) return bOweUnits(f); if(f&&e.target.hasAttribute('data-xn')){ var sx=e.target.closest('[data-owxi]').querySelector('[data-xt][data-auto]'); if(sx) sx.value='p:'+xGuess(f.elements.email.value,e.target.value); return; } if(f&&e.target.closest('[data-owu],[data-owxi]')) return; if(f) bformSync(f); });
   document.addEventListener('change',function(e){ if(TAB!=='billing') return; var s=e.target; if(s.hasAttribute('data-impc')){ IMP.email=s.value; IMP.files=[]; renderBilling(); return; } if(s.hasAttribute('data-impf')){ impRead(s.files); return; } if(s.dataset.bf){ BF[s.dataset.bf]=s.value; renderBilling(); return; }
     if(s.dataset.bcv){ var bp=BCOV[s.closest('.bcov').dataset.bcid]; if(bp) bp.sel[s.dataset.bcv]=s.checked; return; }
-    if(s.dataset.bxst){ var bx=BILL.invoices.filter(function(v){ return v.id===s.dataset.bxst; })[0]; if(!bx) return; var XE=xOf(bx).map(function(e){ return Object.assign({},e); }); XE[+s.dataset.k].st=s.value;
-      s.closest('.bxs').querySelectorAll('input').forEach(function(i){ i.disabled=true; }); bpost({action:'invoiceCover',id:bx.id,extra:XE},null,'حُدّثت حالة البند'); return; }
+    if(s.dataset.bxst){ s.closest('.bxs').querySelectorAll('input').forEach(function(i){ i.disabled=true; }); bpost({action:'invoiceCover',id:s.dataset.bxst,xst:{id:s.dataset.x,st:s.value}},null,'حُدّثت حالة البند ومهمته'); return; }
     if(s.name==='rcv'){ s.closest('.brcv').querySelector('.row').hidden=!s.checked; return; }
     if(/^owr\d+$/.test(s.name)){ var px=s.closest('.bow-a').querySelector('[data-owp]'); px.hidden=s.value!=='price'; var cb=s.closest('.bow-r').querySelector('[data-ow]'); cb.checked=true; if(!px.hidden) px.focus(); return; }
+    if(s.hasAttribute('data-xt')) s.removeAttribute('data-auto');
     if(s.closest&&s.closest('[data-owxi]')) return;
     if(/^owa\d+$/.test(s.name)){ var ox=s.closest('.bow-a').querySelector('[data-owx]'); ox.hidden=s.value!=='other'; if(!ox.hidden) ox.focus(); bOweUnits(s.closest('.bform')); return; }
     var f=s.closest&&s.closest('.bform'); if(f){ if(s.name==='email'){ if(BFORM) BFORM.items=null; f._sc={all:false,keys:{}}; f._init=[]; f.querySelector('.bgroups').innerHTML=''; bInit(f,null); return; } bformSync(f); } });

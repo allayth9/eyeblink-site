@@ -121,14 +121,26 @@ export async function invoiceWork(D, x, en){
   if (L.cover && Object.keys(L.cover).length) { const ag = await agreementOf(D, x.client_email), U = (ag && ag.terms.units) || [];
     cover = Object.entries(L.cover).map(([id, n]) => { const u = U.find(v => v.id === id), mine = T.filter(r => r.unit === id), done = mine.filter(r => r.status === "completed").length, wip = mine.length - done;
       return { name: u ? u.name : id, n: +n, done: Math.min(done, +n), wip: Math.max(0, Math.min(wip, +n - done)), left: Math.max(0, +n - done - wip) }; }).filter(c => c.n > 0); }
-  for (const e of extraOf(L.extra) || []) { const st = extraSt(e, T); (cover = cover || []).push({ name: e.name, n: e.n, done: st === "done" ? e.n : 0, wip: st === "wip" ? e.n : 0, left: st === "todo" ? e.n : 0 }); }
+  for (const e of extraOf(L.extra) || []) { const s = extraState(e, T); (cover = cover || []).push({ name: e.name, n: e.n, done: s.done, wip: s.wip, left: e.n - s.done - s.wip }); }
   const n = cover ? cover.reduce((a, c) => a + c.n, 0) : 0, done = cover ? cover.reduce((a, c) => a + c.done, 0) : 0;
   return { rows, cover, n, done, complete: !!cover && n > 0 && done >= n && rows.every(r => r.done) };
 }
-// an item the payment covers beside the package units (a programme's logo, say): no price, its own state, or its linked task's
-export function extraOf(a){ if (!Array.isArray(a)) return undefined; const out = a.slice(0, 10).map((e, i) => ({ id: clip(e && e.id, 12) || "x" + (i + 1), name: clip(e && e.name, 80), n: Math.max(1, Math.min(99, Math.round(+(e && e.n)) || 1)), st: ["todo", "wip", "done"].includes(e && e.st) ? e.st : "todo", ...(e && e.task ? { task: clip(e.task, 40) } : {}) })).filter(e => e.name);
+// an item the payment covers beside the package units (a programme's logo, an episode or a promo ordered on its own): no price.
+// Since 7 Dec each one is real work: its tasks (one per unit, made by the studio's money.js) carry its state and reach the reports;
+// «task» is an older item linked to one existing task, «project» only asks where its tasks go, «auto» marks tasks the invoice made
+export function extraOf(a){ if (!Array.isArray(a)) return undefined; const out = a.slice(0, 10).map((e, i) => ({ id: clip(e && e.id, 12) || "x" + (i + 1), name: clip(e && e.name, 80), n: Math.max(1, Math.min(99, Math.round(+(e && e.n)) || 1)), st: ["todo", "wip", "done"].includes(e && e.st) ? e.st : "todo",
+    ...(e && e.task ? { task: clip(e.task, 40) } : {}), ...(e && Array.isArray(e.tasks) && e.tasks.length ? { tasks: e.tasks.slice(0, 99).map(t => clip(t, 40)).filter(Boolean) } : {}),
+    ...(e && e.project ? { project: clip(e.project, 40) } : {}), ...(e && e.auto ? { auto: 1 } : {}) })).filter(e => e.name);
   return out.length ? out : undefined; }
-function extraSt(e, T){ const t = e.task && T.find(r => r.id === e.task); return t ? (t.status === "completed" ? "done" : "wip") : e.st; }
+export const extraIds = e => e.tasks || (e.task ? [e.task] : []);
+// a task not yet begun: asked, being looked at, waiting on the client, or agreed with a date
+export const NOT_BEGUN = ["new", "review", "info", "accepted"];
+// the item's state and its units done and under way, from its tasks (cancelled ones aside); an item with no task keeps the state chosen for it,
+// and one whose tasks do not match its count (an older item on a single task) moves all its units together
+function extraState(e, T){ const ids = extraIds(e), mine = T.filter(r => ids.includes(r.id) && r.status !== "cancelled" && r.status !== "rejected"), all = (st) => ({ st, done: st === "done" ? e.n : 0, wip: st === "wip" ? e.n : 0 });
+  if (!mine.length) return all(e.st);
+  const done = mine.filter(r => r.status === "completed").length, wip = mine.filter(r => r.status !== "completed" && !NOT_BEGUN.includes(r.status)).length, st = done === mine.length ? "done" : done || wip ? "wip" : "todo";
+  return mine.length === e.n ? { st, done, wip } : all(st); }
 // the lists: a small work state for each invoice that covers package units («work 10 of 18» / «work complete»)
 // «two videos and 5 posters»: Arabic number agreement for the usual unit names, «name: n» for any other
 const UNF = { "فيديو": ["فيديوان", "فيديوهات"], "بوستر": ["بوستران", "بوسترات"], "ستوري": ["ستوريان", "ستوريات"], "تصميم": ["تصميمان", "تصاميم"], "حلقة": ["حلقتان", "حلقات"], "ريل": ["ريلان", "ريلز"], "صورة": ["صورتان", "صور"], "إعلان": ["إعلانان", "إعلانات"], "منشور": ["منشوران", "منشورات"] };
@@ -141,10 +153,10 @@ export async function coverOf(D, email, c){ if (!c || typeof c !== "object") ret
 export async function workBadges(D, list){
   const withCover = list.filter(x => { if (x.status === "cancelled" || x.status === "refunded") return false; try { const L = typeof x.links === "string" ? JSON.parse(x.links || "{}") : (x.links || {}); x._cover = L.cover || {}; x._extra = extraOf(L.extra) || []; return Object.keys(x._cover).length || x._extra.length; } catch { return false; } });
   if (!withCover.length) return list;
-  const ids = withCover.map(x => x.id), R = (await D.prepare(`SELECT id, invoice_id, unit, status FROM tasks WHERE invoice_id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all()).results;
+  const ids = withCover.map(x => x.id), R = (await D.prepare(`SELECT id, ref, invoice_id, unit, status FROM tasks WHERE invoice_id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all()).results;
   for (const x of withCover) { const mine = R.filter(r => r.invoice_id === x.id); let n = 0, done = 0;
     for (const [id, c] of Object.entries(x._cover)) { n += +c; done += Math.min(+c, mine.filter(r => r.unit === id && r.status === "completed").length); }
-    for (const e of x._extra) { n += e.n; if (extraSt(e, mine) === "done") done += e.n; }
+    x.xs = {}; for (const e of x._extra) { const s = extraState(e, mine); n += e.n; done += s.done; x.xs[e.id] = { st: s.st, refs: mine.filter(r => extraIds(e).includes(r.id)).map(r => r.ref) }; }
     x.work = { n, done, complete: n > 0 && done >= n && mine.every(r => r.status === "completed") }; }
   for (const x of list) { delete x._cover; delete x._extra; }
   return list;
