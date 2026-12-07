@@ -2041,21 +2041,21 @@
        "en": "Front end"
       },
       "p": {
-       "ar": "أول ما يراه عملاؤك، وأول ما يحكمون به عليك",
-       "en": "The first thing your customers see, and the first thing they judge you by"
+       "ar": "الانطباع الأول عن علامتك، مصمَّم بدقة ومبنيّ بإتقان",
+       "en": "Your brand's first impression, precisely designed and carefully built"
       },
       "list": {
        "ar": [
-        "نظام تصميم واحد بهوية علامتك: ألوان وخطوط ومكوّنات وحركة",
-        "عربي وإنجليزي من الأساس، ولكل لغة اتجاهها الصحيح",
-        "أداء مُقاس بمؤشرات Core Web Vitals على الهواتف المتوسطة",
-        "إمكانية وصول وفق معايير WCAG، ليستخدمه الجميع"
+        "نظام تصميم (Design System) بهوية علامتك: ألوان وخطوط ومكوّنات وحركة",
+        "متجاوب (Responsive) مع كل شاشة، ومتعدد اللغات بالاتجاهين (RTL/LTR)",
+        "أداء مُقاس بمؤشرات Core Web Vitals (LCP وINP وCLS) على الهواتف المتوسطة",
+        "إمكانية الوصول وفق إرشادات WCAG 2.2، ليستخدمه الجميع"
        ],
        "en": [
-        "One design system in your brand's identity: colour, type, components and motion",
-        "Arabic and English from the ground up, each in its own direction",
-        "Performance measured by Core Web Vitals on average phones",
-        "Accessibility to WCAG, so everyone can use it"
+        "A design system in your brand's identity: colour, type, components and motion",
+        "Responsive on every screen, and multilingual in both directions (RTL/LTR)",
+        "Performance measured by Core Web Vitals (LCP, INP, CLS) on mid-range phones",
+        "Accessibility to WCAG 2.2, so everyone can use it"
        ]
       }
      },
@@ -2063,7 +2063,7 @@
       "key": "flow",
       "eyebrow": "BACKEND & APIs",
       "name": {
-       "ar": "الخدمات الخلفية وواجهات البرمجة",
+       "ar": "الخدمات الخلفية وواجهات برمجة التطبيقات",
        "en": "Back end and APIs"
       },
       "short": {
@@ -2071,21 +2071,21 @@
        "en": "Back end & APIs"
       },
       "p": {
-       "ar": "المنطق الذي يدير عملك خلف الشاشة، وما يربطه بكل خدمة أخرى",
-       "en": "The logic that runs your business behind the screen, and what connects it to every other service"
+       "ar": "المحرّك الذي يدير عملك خلف الشاشة، ويصله بكل خدمة يحتاجها",
+       "en": "The engine that runs your business behind the screen, linked to every service it needs"
       },
       "list": {
        "ar": [
-        "منطق العمل وواجهات البرمجة (API) لكل ما يجري في الموقع والتطبيق",
-        "تكاملات مع الدفع وواتساب والخرائط والبريد",
-        "تحديد معدل الطلبات (Rate Limiting) والحماية من الإغراق",
-        "أتمتة للمهام المتكررة: رسائل وتذكيرات وتقارير في وقتها"
+        "منطق الأعمال (Business Logic) وواجهات برمجة التطبيقات (API) لكل ما يجري في منصتك",
+        "تكامل مع خدمات خارجية: بوابات الدفع، وواتساب للأعمال، والخرائط، والبريد",
+        "تحديد معدل الطلبات (Rate Limiting) ضد الاستهلاك المفرط وإساءة الاستخدام",
+        "مهام مجدولة ووظائف في الخلفية (Background Jobs): رسائل وتذكيرات وتقارير في وقتها"
        ],
        "en": [
-        "Business logic and APIs for everything the site and the app do",
-        "Integrations with payments, WhatsApp, maps and email",
-        "Rate limiting and protection from floods",
-        "Automation for repeated work: messages, reminders and reports on time"
+        "Business logic and APIs for everything your platform does",
+        "Integrations with outside services: payment gateways, WhatsApp Business, maps and email",
+        "Rate limiting against excessive consumption and abuse",
+        "Scheduled tasks and background jobs: messages, reminders and reports on time"
        ]
       }
      },
@@ -2101,21 +2101,21 @@
        "en": "Data & storage"
       },
       "p": {
-       "ar": "ذاكرة عملك: منظّمة، ومحمية، وملكك",
-       "en": "Your business's memory: organised, protected and yours"
+       "ar": "ذاكرة عملك: منظّمة، ومشفّرة، وملكك وحدك",
+       "en": "Your business's memory: organised, encrypted and yours alone"
       },
       "list": {
        "ar": [
-        "قاعدة بيانات علائقية مصمّمة لعملك، لا قالب جاهز",
-        "تخزين خاص للملفات لا يُفتح إلا لأصحابها",
+        "قاعدة بيانات علائقية (SQL) بنموذج بيانات مصمّم لعملك، لا قالب جاهز",
+        "تخزين كائنات (Object Storage) خاص، لا يُفتح ملف فيه إلا برابط موقّع مؤقت",
         "تخزين مؤقت (Caching) لما يُطلب كثيراً، فيصل أسرع",
-        "سجل للعملاء والطلبات (CRM)، وتقارير تقرأ منها ما يحدث"
+        "تشفير البيانات المخزّنة (AES-256)، وترحيلات منضبطة لكل تغيير في البنية (Migrations)"
        ],
        "en": [
-        "A relational database designed for your business, not a template",
-        "Private file storage that opens only for its owners",
+        "A relational (SQL) database with a data model designed for your business, not a template",
+        "Private object storage: a file opens only through a temporary signed link",
         "Caching for what is asked for often, so it arrives faster",
-        "A record of customers and orders (CRM), and reports that show what is happening"
+        "Stored data encrypted (AES-256), and controlled migrations for every change to the structure"
        ]
       }
      },
@@ -2131,21 +2131,21 @@
        "en": "Identity & security"
       },
       "p": {
-       "ar": "طبقات حول البيانات من اليوم الأول، لا إضافة في النهاية",
-       "en": "Layers around the data from day one, not an add-on at the end"
+       "ar": "حماية تبدأ مع التصميم، لا بعد الإطلاق",
+       "en": "Protection that starts at design, not after launch"
       },
       "list": {
        "ar": [
-        "مصادقة ثنائية ببصمة الوجه أو الإصبع (Passkeys)",
-        "صلاحيات لكل دور، تُفحص مع كل طلب",
-        "اتصال مشفّر، وتحقق من كل مدخل، ومراجعة وفق OWASP Top 10",
-        "بناء على نظام حماية البيانات الشخصية السعودي (PDPL) من البداية"
+        "تحقق من الهوية متعدد العناصر (MFA)، ومفاتيح المرور (Passkeys) بالوجه أو البصمة",
+        "صلاحيات حسب الدور (RBAC) بالحد الأدنى اللازم، تُفحص مع كل طلب",
+        "اتصال مشفّر بـ TLS، وتحقق من صحة المدخلات، واختبار ضد ثغرات OWASP Top 10",
+        "خصوصية من التصميم (Privacy by Design)، تراعي أنظمة حماية البيانات ومنها PDPL السعودي"
        ],
        "en": [
-        "Two-factor authentication with face or fingerprint (passkeys)",
-        "Permissions for every role, checked on every request",
-        "Encrypted connections, every input validated, and a review against the OWASP Top 10",
-        "Built to Saudi Arabia's Personal Data Protection Law (PDPL) from the start"
+        "Multi-factor authentication (MFA), and passkeys by face or fingerprint",
+        "Role-based access (RBAC) on least privilege, checked on every request",
+        "TLS-encrypted connections, input validation, and testing against the OWASP Top 10",
+        "Privacy by design, mindful of data protection laws, Saudi PDPL among them"
        ]
       }
      },
@@ -2161,21 +2161,21 @@
        "en": "Cloud & operations"
       },
       "p": {
-       "ar": "ما يحمل كل ما سبق، ويبقيه يعمل دائماً",
-       "en": "What carries all of the above, and keeps it running at all times"
+       "ar": "تعمل دائماً، وتتّسع مع نموّك",
+       "en": "Always running, and growing as you grow"
       },
       "list": {
        "ar": [
         "استضافة ونشر على الحافة، مع شبكة توصيل المحتوى (CDN) من أقرب نقطة إلى زائرك",
         "التكامل والتسليم المستمر (CI/CD)، واختبارات آلية مع كل تحديث",
-        "توسّع تلقائي مع الضغط، ومراقبة وسجلات وتنبيه فوري",
-        "نسخ احتياطية مشفّرة، واسترداد عند الحاجة"
+        "توسّع تلقائي (Autoscaling)، ومراقبة مستمرة وسجلات وتنبيهات فورية",
+        "نسخ احتياطية دورية مشفّرة، واسترداد عند الحاجة"
        ],
        "en": [
         "Hosting and deployment at the edge, with a CDN serving from the point nearest your visitor",
         "Continuous integration and delivery (CI/CD), with automated tests on every update",
-        "Automatic scaling under load, with monitoring, logs and instant alerts",
-        "Encrypted backups, and recovery when needed"
+        "Autoscaling, with continuous monitoring, logs and instant alerts",
+        "Regular encrypted backups, and recovery when needed"
        ]
       }
      }
@@ -2383,7 +2383,7 @@
        "en": "System architecture"
       },
       "do": {
-       "ar": "حزمة التقنيات والاستضافة، ونموذج البيانات، وتصميم واجهات البرمجة (API)، ونمذجة التهديدات، وبيئات التطوير والاختبار والإنتاج",
+       "ar": "حزمة التقنيات والاستضافة، ونموذج البيانات، وتصميم واجهات برمجة التطبيقات (API)، ونمذجة التهديدات، وبيئات التطوير والاختبار والإنتاج",
        "en": "The tech stack and hosting, the data model, API design, threat modelling, and the development, staging and production environments"
       },
       "get": {
