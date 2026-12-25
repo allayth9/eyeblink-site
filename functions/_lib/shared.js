@@ -569,8 +569,8 @@ export function withCookie(res, c){ if (c) res.headers.append("set-cookie", c); 
 // one place for all of them: { subject, html }. x: { link, code, info:{when,device,place} }
 // ---- a client leaves with everything that hangs on them (moved here from work.js, 27 Nov, so a self-deletion can run from any request).
 // The rows go to R2 (backups/purge/…, kept 8 weeks) before anything is deleted; the client's uploads in R2 go too.
-// keepMoney (a client deleting their own account): invoices and paid site orders stay, for the accounts. ----
-const PURGE = [["deliverables","client_email"],["comments","client_email"],["files","client_email"],["tasks","client_email"],["recurring","client_email"],["invoices","client_email"],
+// keepMoney (a client deleting their own account): invoices, the digital projects they are installments of, and paid site orders stay, for the accounts. ----
+const PURGE = [["deliverables","client_email"],["comments","client_email"],["files","client_email"],["tasks","client_email"],["recurring","client_email"],["invoices","client_email"],["dprojects","client_email"],["dschedule","client_email"],
   ["project_members","email"],["projects","client_email"],["activity","client_email"],["notifications","recipient"],["notify_prefs","email"],["notify_log","recipient"],
   ["scheduled_sends","recipient"],["pending_sends","recipient"],["rule_log","recipient"],["push_subs","email"],["tg_links","email"],["client_tips","email"],
   ["brand_kits","email"],["brand_assets","email"],["report_cfg","email"],["client_reports","email"],["clients","email"]];
@@ -579,7 +579,7 @@ export async function kvEach(env, prefix, fn){ let c; do { const r = await env.E
 export function orderFileKeys(o){ return [].concat(...(o.messages || []).map(m => m.files || []), o.studioFiles || []).map(f => String((f && f.url) || ""))
   .filter(u => /^\/api\/files\/[a-z0-9][a-z0-9.\-_]{10,120}$/.test(u)).map(u => "file:" + u.slice(11)); }
 export async function purgeClient(env, D, email, keepMoney){
-  const snap = { email, at: new Date().toISOString(), rows: {}, kv: {} }, P = keepMoney ? PURGE.filter(([t]) => t !== "invoices") : PURGE;
+  const snap = { email, at: new Date().toISOString(), rows: {}, kv: {} }, P = keepMoney ? PURGE.filter(([t]) => !["invoices", "dprojects", "dschedule"].includes(t)) : PURGE;
   for (const [t, c] of P) snap.rows[t] = (await D.prepare(`SELECT * FROM ${t} WHERE ${c}=?`).bind(email).all()).results;
   snap.kv.user = await env.EB.get("user:" + email);
   await setAvatar(env, email, null).catch(() => {});   // the photo is public media: it goes first

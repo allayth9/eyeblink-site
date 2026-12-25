@@ -2929,7 +2929,7 @@ button.eb-metal{font-family:inherit}
 @media (max-width:860px){
   .x-irow{grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px}
   .x-irow .x-st,.x-irow .x-due,.x-irow .st-d{display:none}
-  .x-irow .st-m{display:inline}
+  .x-irow .st-m{display:inline}.x-irow .p{white-space:normal}   /* which installment it is stays readable */
   .x .wcard.glass.x-sum{flex-wrap:wrap;gap:14px 16px;padding:18px}
   .x-sum .x-say{flex-basis:calc(100% - 25px)}
   .x .wcard.glass.x-sum .eb-metal.x-cta{margin-inline-start:25px}

@@ -6,9 +6,10 @@ import { db } from "../../db.js";
 import { now } from "../core.js";
 import { actions as tasks } from "./tasks.js";
 import { actions as money } from "./money.js";
+import { actions as digital } from "./digital.js";
 import { actions as messages } from "./messages.js";
 import { actions as records } from "./records.js";
-const ACTIONS = { ...tasks, ...money, ...messages, ...records };
+const ACTIONS = { ...tasks, ...money, ...digital, ...messages, ...records };
 export const isStudioAction = name => typeof name === "string" && Object.hasOwn(ACTIONS, name);
 export async function studioPost(ctx, d){
   const { env, request } = ctx;

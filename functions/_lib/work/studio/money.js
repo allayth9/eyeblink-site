@@ -8,6 +8,7 @@ import { carryOf, monthBefore, amt, cleanTerms, agreementOf, usageOf, creditOf, 
 import { releaseInvoice, money, cleanItems, extraOf, extraIds, NOT_BEGUN, coverOf, readInvoicePdf, invoiceOf } from "../billing.js";
 import { invoiceMail } from "../notify.js";
 import { isEmail, clientRow, ensureClients } from "../clients.js";
+import { invoiceFor, stageTaken } from "./digital.js";
 // an item a payment covers beside the package units becomes real work (7 Dec, Laith: «it is added as a task», so the reports count it):
 // one task per unit, in the project it was given, else the project its name carries («شعار برنامج ركيزة» → «برنامج ركيزة»), else the
 // client's only package project, else their one-off work; linked to the invoice (never billed again) in the state chosen for the item.
@@ -52,12 +53,13 @@ async function invoice({ ctx, d, env, D, at, studio }) {
     const x = await invoiceOf(D, d.id); if (!x) return json({ ok: false }, 404);
     if (x.status === "cancelled" || x.status === "refunded") return json({ ok: false, error: "state" }, 409);
     if (total + 0.009 < x.paid) return json({ ok: false, error: "below paid" }, 400);
+    if (x.dstage_id && email === x.client_email && cur !== x.currency) return json({ ok: false, error: "dcur" }, 409);   // an installment is in its project's currency
     const no2 = clip(String(d.no || "").trim(), 40);   // a corrected number (one no other invoice carries)
     if (no2 && no2 !== x.no) { if (await D.prepare("SELECT 1 FROM invoices WHERE no=? AND id<>?").bind(no2, x.id).first()) return json({ ok: false, error: "no taken" }, 409);
       await D.batch([D.prepare("UPDATE invoices SET no=? WHERE id=?").bind(no2, x.id), D.prepare("UPDATE credits SET note=? WHERE invoice_id=?").bind(no2, x.id)]); }
     const st = x.paid > 0 ? (x.paid + 0.009 >= total ? "paid" : "partial") : "pending";
-    await D.prepare("UPDATE invoices SET client_email=?, project_id=?, title=?, period=?, items=?, currency=?, discount=?, total=?, status=?, issue_date=?, due_date=?, note=?, reminded_at=CASE WHEN due_date IS ? THEN reminded_at ELSE NULL END, updated_at=? WHERE id=?")
-      .bind(email, pid, title, period, JSON.stringify(items), cur, disc, total, st, issue, due, note, due, at, x.id).run();
+    await D.prepare("UPDATE invoices SET client_email=?, project_id=?, title=?, period=?, items=?, currency=?, discount=?, total=?, status=?, issue_date=?, due_date=?, note=?, reminded_at=CASE WHEN due_date IS ? THEN reminded_at ELSE NULL END, updated_at=?, dproject_id=CASE WHEN client_email=? THEN dproject_id END, dstage_id=CASE WHEN client_email=? THEN dstage_id END WHERE id=?")   // another client's: the digital project stays with the first
+      .bind(email, pid, title, period, JSON.stringify(items), cur, disc, total, st, issue, due, note, due, at, email, email, x.id).run();
     await D.prepare("UPDATE invoices SET scope=? WHERE id=?").bind(JSON.stringify(scope), x.id).run();
     await act(D, { ...studio, client_email: email, project_id: pid, kind: "invoice_updated", data: { no: x.no, total, cur } });
     if (d.send) { await D.prepare("UPDATE invoices SET sent_at=? WHERE id=?").bind(at, x.id).run(); later(ctx, invoiceMail(env, await invoiceOf(D, x.id), "invoice", ctx)); }
@@ -67,18 +69,20 @@ async function invoice({ ctx, d, env, D, at, studio }) {
   if (imp && !imp.no) return json({ ok: false, error: "no" }, 400);
   if (imp && (await D.prepare("SELECT 1 FROM invoices WHERE no=?").bind(imp.no).first())) return json({ ok: false, error: "no taken" }, 409);
   if (imp) d.send = false;
+  const dig = await invoiceFor(D, email, d.dproject, d.dstage, cur); if (dig.bad) return dig.bad;   // an installment of a digital project, extra work on one, or content
   const n = imp ? { no: imp.no } : await newInvoice(env, "bill", total), id = "i_" + randHex(6);
-  await D.prepare("INSERT INTO invoices (id, no, client_email, project_id, title, period, items, currency, discount, total, paid, refunded, status, issue_date, due_date, note, payments, sent_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,0,0,'pending',?,?,?,'[]',?,?,?)")
-    .bind(id, n.no, email, pid, title, period, JSON.stringify(items), cur, disc, total, issue, due, note, d.send ? at : null, at, at).run();
+  await D.prepare("INSERT INTO invoices (id, no, client_email, project_id, title, period, items, currency, discount, total, paid, refunded, status, issue_date, due_date, note, payments, sent_at, created_at, updated_at, dproject_id, dstage_id) VALUES (?,?,?,?,?,?,?,?,?,?,0,0,'pending',?,?,?,'[]',?,?,?,?,?)")
+    .bind(id, n.no, email, pid, title, period, JSON.stringify(items), cur, disc, total, issue, due, note, d.send ? at : null, at, at, dig.p, dig.s).run();
   await D.prepare("UPDATE invoices SET scope=? WHERE id=?").bind(JSON.stringify(scope), id).run();
   if (imp) await D.prepare("UPDATE invoices SET source=?, sent_at=? WHERE id=?").bind(JSON.stringify({ pdf: imp.key }), issue + "T12:00:00.000Z", id).run();   // already sent, back then
   // built from the work: the tasks and package months it covers can never be billed again; the annex lists the work inside the package
-  const L = d.links && typeof d.links === "object" ? d.links : {}, tids = (Array.isArray(L.tasks) ? L.tasks : []).map(x => clip(x, 40)).slice(0, 400), months = (Array.isArray(L.months) ? L.months : []).filter(m => /^\d{4}-\d{2}$/.test(m)).slice(0, 60);
+  // (never for a digital invoice: a site or an app takes nothing from the content package)
+  const L = !dig.p && d.links && typeof d.links === "object" ? d.links : {}, tids = (Array.isArray(L.tasks) ? L.tasks : []).map(x => clip(x, 40)).slice(0, 400), months = (Array.isArray(L.months) ? L.months : []).filter(m => /^\d{4}-\d{2}$/.test(m)).slice(0, 60);
   for (const tid of tids) await D.prepare("UPDATE tasks SET invoice_id=? WHERE id=? AND client_email=? AND invoice_id IS NULL").bind(id, tid, email).run();
   for (const m of months) await D.prepare("INSERT OR IGNORE INTO pkg_billed (email, month, invoice_id) VALUES (?,?,?)").bind(email, m, id).run();
   const pk = (Array.isArray(L.pkg) ? L.pkg : []).slice(0, 24).map(x => ({ month: String(x && x.month || ""), amount: amt(x && x.amount), kind: x && x.kind === "over" ? "over" : "pkg" })).filter(x => /^\d{4}-\d{2}$/.test(x.month) && x.amount > 0);
   for (const x of pk) await D.prepare("INSERT INTO pkg_pay (invoice_id, email, month, amount, kind, created_at) VALUES (?,?,?,?,?,?)").bind(id, email, x.month, x.amount, x.kind, at).run();
-  const annex = (Array.isArray(d.annex) ? d.annex : []).slice(0, 40).map(g => ({ k: clip(g.k, 80), items: (Array.isArray(g.items) ? g.items : []).slice(0, 200).map(x => x && typeof x === "object" ? { t: clip(x.t, 140), d: isDate(x.d) ? x.d : "" } : clip(x, 140)).filter(x => x && (x.t || typeof x === "string")) })).filter(g => g.items.length);
+  const annex = (!dig.p && Array.isArray(d.annex) ? d.annex : []).slice(0, 40).map(g => ({ k: clip(g.k, 80), items: (Array.isArray(g.items) ? g.items : []).slice(0, 200).map(x => x && typeof x === "object" ? { t: clip(x.t, 140), d: isDate(x.d) ? x.d : "" } : clip(x, 140)).filter(x => x && (x.t || typeof x === "string")) })).filter(g => g.items.length);
   let credit = Math.min(amt(d.credit), await creditOf(D, email), total); credit = credit > 0.009 ? amt(credit) : 0;
   await D.prepare("UPDATE invoices SET annex=?, links=? WHERE id=?").bind(annex.length ? JSON.stringify(annex) : null, JSON.stringify({ tasks: tids, months, pkg: pk, credit, cover: await coverOf(D, email, L.cover), extra: await extraTasks(D, { id, no: n.no, client_email: email }, extraOf(L.extra), at, studio) }), id).run();
   const pays0 = [], rc = d.received && typeof d.received === "object" ? d.received : null, rest = amt(total - credit);
@@ -108,6 +112,12 @@ async function invoiceStep({ ctx, d, env, D, at, studio }) {
     if (y.sent_at) later(ctx, invoiceMail(env, y, "invoicePaid", ctx));
     return json({ ok: true, status: y.state, balance: y.balance });
   }
+  if (d.action === "invoicePayEdit") {   // a payment written down wrongly (its method, date or note): corrected quietly; the amount is changed by removing it
+    const i = +d.index, p = x.payments[i]; if (!p) return json({ ok: false }, 404); if (p.credit || x.status === "refunded") return json({ ok: false, error: "state" }, 409);
+    const method = clip(d.method, 80); if (!method) return json({ ok: false, error: "method" }, 400);
+    const y = await save({ payments: x.payments.map((v, k) => k === i ? { ...v, method, date: isDate(d.date) ? d.date : v.date, note: clip(d.note, 300) } : v) }, "invoice_payment_edited", { from: p.method, to: method });
+    return json({ ok: true, status: y.state });
+  }
   if (d.action === "invoiceUnpay") {
     const i = +d.index; if (!x.payments[i]) return json({ ok: false }, 404); if (x.status === "refunded") return json({ ok: false, error: "state" }, 409);
     const pays = x.payments.filter((_, k) => k !== i), paid = money(pays.reduce((a, p) => a + p.amount, 0));
@@ -119,7 +129,9 @@ async function invoiceStep({ ctx, d, env, D, at, studio }) {
       await releaseInvoice(D, x.id); const y = await save({ status: "cancelled", paid: 0, payments: [] }, "invoice_status", { to: "cancelled" }); return json({ ok: true, status: y.state }); }
     if (d.status === "refunded") { if (x.paid <= 0) return json({ ok: false, error: "nothing paid" }, 409); const amt = d.amount !== undefined && d.amount !== "" ? money(d.amount) : x.paid; if (amt <= 0 || amt > x.paid + 0.009) return json({ ok: false, error: "amount" }, 400);
       const y = await save({ status: "refunded", refunded: amt }, "invoice_status", { to: "refunded", amount: amt, cur: x.currency }); return json({ ok: true, status: y.state }); }
-    if (d.status === "reopen") { if (x.status !== "cancelled" && x.status !== "refunded") return json({ ok: false, error: "state" }, 409); const y = await save({ status: byPaid(x.paid), refunded: 0 }, "invoice_status", { to: "reopened" }); return json({ ok: true, status: y.state }); }
+    if (d.status === "reopen") { if (x.status !== "cancelled" && x.status !== "refunded") return json({ ok: false, error: "state" }, 409);
+      if (x.dstage_id && await stageTaken(D, x.dstage_id, x.id)) return json({ ok: false, error: "stage taken" }, 409);   // its installment was invoiced again meanwhile
+      const y = await save({ status: byPaid(x.paid), refunded: 0 }, "invoice_status", { to: "reopened" }); return json({ ok: true, status: y.state }); }
     return json({ ok: false }, 400);
   }
   if (d.action === "invoiceRemind") { if (!["pending","partial"].includes(x.status) || !x.sent_at) return json({ ok: false, error: "state" }, 409);
@@ -136,7 +148,7 @@ async function invoiceStep({ ctx, d, env, D, at, studio }) {
     await D.prepare("DELETE FROM invoices WHERE id=?").bind(x.id).run(); return json({ ok: true }); }
 }
 // the work an invoice covers, after it was made: list what is linked and what could be, add or remove links (the amount stays)
-async function invoiceCover({ d, D, at, studio }) { const x = await invoiceOf(D, d.id); if (!x) return json({ ok: false }, 404);
+async function invoiceCover({ d, D, at, studio }) { const x = await invoiceOf(D, d.id); if (!x) return json({ ok: false }, 404); if (x.dproject_id) return json({ ok: false, error: "state" }, 409);
   const add = (Array.isArray(d.add) ? d.add : []).map(v => clip(v, 40)).slice(0, 200), rem = (Array.isArray(d.remove) ? d.remove : []).map(v => clip(v, 40)).slice(0, 200);
   for (const t of add) await D.prepare("UPDATE tasks SET invoice_id=? WHERE id=? AND client_email=? AND invoice_id IS NULL").bind(x.id, t, x.client_email).run();
   for (const t of rem) await D.prepare("UPDATE tasks SET invoice_id=NULL WHERE id=? AND invoice_id=?").bind(t, x.id).run();
@@ -220,7 +232,7 @@ async function monthBill({ d, env, D }) {
 }
 // the actions this file answers, by the name the panel sends
 export const actions = {
-  invoice, invoicePay: invoiceStep, invoiceUnpay: invoiceStep, invoiceStatus: invoiceStep, invoiceSend: invoiceStep, invoiceRemind: invoiceStep,
+  invoice, invoicePay: invoiceStep, invoicePayEdit: invoiceStep, invoiceUnpay: invoiceStep, invoiceStatus: invoiceStep, invoiceSend: invoiceStep, invoiceRemind: invoiceStep,
   invoiceDelete: invoiceStep, invoiceCover, invoiceImportRead, unbilled, creditAdd, creditDel, clientTerms, carryInfo: carry, carrySave: carry,
   invoicesPurge, monthBill,
 };

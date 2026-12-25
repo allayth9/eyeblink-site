@@ -86,7 +86,7 @@
       return {title:'إرسال التقرير الشهري',rows:[['الشهر',m]],pv:{kind:'report',project:b.dataset.rsend,month:m}}; }],
     ['[data-bsend]',function(b){ var i=cfInv(b.dataset.bsend); if(!i) return null;
       return {title:i.x.sent_at?'إعادة إرسال الفاتورة':'إرسال الفاتورة',rows:i.rows,pv:{kind:i.x.status==='paid'?'invoicePaid':'invoice',invoice:i.x.id}}; }],
-    ['[data-bpay]',function(b){ var i=cfInv(b.dataset.bpay); if(!i||!i.x.sent_at) return null; var a=sndVal(b,'[data-pamt]');
+    ['[data-bpay]',function(b){ var i=cfInv(b.dataset.bpay); if(!i||!i.x.sent_at||!sndVal(b,'[data-pmeth]')) return null; var a=sndVal(b,'[data-pamt]');
       return {title:'تسجيل دفعة وإشعار العميل',rows:[['الفاتورة',i.x.no],['المبلغ',mny(nn(a),i.x.currency)],['الطريقة',sndVal(b,'[data-pmeth]')]],pv:{kind:'invoicePaid',invoice:i.x.id},nopv:true}; }],
     ['[data-bremind]',function(b){ var i=cfInv(b.dataset.bremind); if(!i) return null;
       return {title:'تذكير لطيف بالفاتورة',rows:i.rows.concat([['المتبقي',mny(i.x.balance,i.x.currency)]]),pv:{kind:'invoiceDue',invoice:i.x.id}}; }],
@@ -108,7 +108,7 @@
         pv:sc?{kind:st==='progress'?'progress':st==='completed'?'completed':'status',ref:t.ref,over:{status:st,confirmed_date:dt||t.confirmed_date}}:{kind:'date',ref:t.ref,over:{confirmed_date:dt}}}; }],
     ['[data-rrun]',function(b){ var r=((WSPACE&&WSPACE.d&&WSPACE.d.recurring)||[]).filter(function(x){ return x.id===b.dataset.rrun; })[0]; if(!r) return null;
       return {title:'تشغيل المهمة الدورية الآن',rows:[['المهمة',r.title]],pv:{kind:'recurring',client:r.client_email,title:r.title}}; }],
-    ['.bform [type=submit]',function(b){ var E=b.form.elements; if(!E.send.checked||!E.email.value) return null;
+    ['.bform [type=submit]',function(b){ var E=b.form.elements; if(!E.send.checked||!E.email.value||(E.rcv&&E.rcv.checked&&!E.rmeth.value)) return null;
       var f=b.form, items=[].map.call(f.querySelectorAll('.bitem'),function(r){ return {desc:r.children[0].value.trim(),qty:+r.children[1].value||1,unit:+r.children[2].value||0,project:r.closest('.bgrp').dataset.proj||'',group:r.dataset.grp||undefined}; }).filter(function(i){ return i.desc; });
       var nw=!f.dataset.bid;
       return {title:'حفظ الفاتورة وإرسالها',rows:[['البيان',E.title.value.trim()]],pv:{kind:'invoice',client:E.email.value,draft:{id:f.dataset.bid||undefined,title:E.title.value.trim(),period:E.period.value.trim(),currency:E.currency.value.trim()||'$',items:items,discount:E.discount.value,issue_date:E.issue.value,due_date:E.due.value,credit:E.credit?E.credit.value:0,

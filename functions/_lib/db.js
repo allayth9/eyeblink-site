@@ -64,6 +64,9 @@ const SCHEMA = [
      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS invoices_client ON invoices(client_email, issue_date)`,
   `CREATE INDEX IF NOT EXISTS invoices_status ON invoices(status, due_date)`,
+  // Eyeblink Digital (26 Dec): a client's site, store, platform or app with its agreed value, and the installments it is paid in
+  `CREATE TABLE IF NOT EXISTS dprojects (id TEXT PRIMARY KEY, client_email TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, value REAL NOT NULL, currency TEXT NOT NULL DEFAULT '$', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS dschedule (id TEXT PRIMARY KEY, dproject_id TEXT NOT NULL, client_email TEXT NOT NULL, pos INTEGER NOT NULL, label TEXT NOT NULL, amount REAL NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS recurring (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, client_email TEXT NOT NULL, title TEXT NOT NULL, type TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
      every TEXT NOT NULL DEFAULT 'month', dow INTEGER, dom INTEGER, due_days INTEGER NOT NULL DEFAULT 5, next_run TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, runs INTEGER NOT NULL DEFAULT 0, last_ref TEXT,
      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
@@ -129,6 +132,11 @@ const MIGRATIONS = [
   "ALTER TABLE tasks ADD COLUMN requested_tz TEXT",
   // a project file's size in bytes (1 Dec): the file center shows it on the file's row
   "ALTER TABLE files ADD COLUMN size INTEGER",
+  // 26 Dec: what an invoice is for: an installment of a digital project (dstage_id), extra work on one (dproject_id alone), or content (neither);
+  // an installment never has two live invoices
+  "ALTER TABLE invoices ADD COLUMN dproject_id TEXT",
+  "ALTER TABLE invoices ADD COLUMN dstage_id TEXT",
+  "CREATE UNIQUE INDEX IF NOT EXISTS invoices_dstage ON invoices(dstage_id) WHERE dstage_id IS NOT NULL AND status<>'cancelled'",
 ];
 let READY = false;
 export async function db(env){

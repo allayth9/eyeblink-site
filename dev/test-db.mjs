@@ -14,7 +14,7 @@ function d1(sq, opt = {}) {
   return { ran, prepare: sql => stmt(sql), batch: async list => { sq.exec("BEGIN"); try { const out = []; for (const s of list) out.push(await s.run()); sq.exec("COMMIT"); return out; } catch (e) { sq.exec("ROLLBACK"); throw e; } } };
 }
 let n = 0; const instance = () => import(new URL("../functions/_lib/db.js?instance=" + (++n), import.meta.url).href);   // a new worker instance: its own "ready" flags
-const changes = ran => ran.filter(s => !/^CREATE (TABLE|INDEX|UNIQUE INDEX) IF NOT EXISTS|meta \(k, v\) VALUES \('schema'|^SELECT v FROM meta/.test(s));
+const changes = ran => ran.filter(s => !/^CREATE (TABLE|INDEX|UNIQUE INDEX) IF NOT EXISTS (?!invoices_dstage)|meta \(k, v\) VALUES \('schema'|^SELECT v FROM meta/.test(s));
 const version = sq => +(sq.prepare("SELECT v FROM meta WHERE k='schema'").get() || {}).v || 0;
 const columns = (sq, t) => sq.prepare(`PRAGMA table_info(${t})`).all().map(c => c.name);
 
@@ -23,7 +23,7 @@ const sq = new DatabaseSync(":memory:"); let D = d1(sq);
 assert.equal(await (await instance()).db({ DB: D }), D, "db(env) hands back the database");
 const N = version(sq), first = changes(D.ran);
 assert.ok(N >= 31 && first.length === N, "every change ran once, and the count says so (" + N + ")");
-for (const [t, c] of [["tasks", "requested_tz"], ["tasks", "invoice_id"], ["projects", "in_pkg"], ["clients", "terms"], ["invoices", "source"], ["notify_prefs", "tg_cats"]]) assert.ok(columns(sq, t).includes(c), t + "." + c + " is there");
+for (const [t, c] of [["tasks", "requested_tz"], ["tasks", "invoice_id"], ["projects", "in_pkg"], ["clients", "terms"], ["invoices", "source"], ["invoices", "dstage_id"], ["notify_prefs", "tg_cats"]]) assert.ok(columns(sq, t).includes(c), t + "." + c + " is there");
 assert.ok(sq.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table'").get().n >= 27, "the workspace tables are there");
 
 // the same worker instance asks again: nothing is sent to the database at all

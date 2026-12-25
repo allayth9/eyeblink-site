@@ -1,6 +1,6 @@
 /* Eyeblink admin · billing — loaded after the files before it; all of admin/js shares one scope */
   /* ---------------- billing: workspace invoices (six statuses) + order payments, one list ---------------- */
-  var BILL=null, BF={status:'',source:'',client:''}, BOPEN=null, BFORM=null, BPREV={};
+  var BILL=null, BF={status:'',source:'',client:'',kind:''}, BOPEN=null, BFORM=null, BPREV={};
   var BST={pending:'بانتظار الدفع',partial:'مدفوعة جزئياً',paid:'مدفوعة',overdue:'متأخرة',cancelled:'ملغاة',refunded:'مستردة',draft:'مسودة'};
   var CURS=['$','€','£','SAR','AED','OMR','QAR','KWD','BHD','JOD','EGP','TRY','SYP'];
   function nn(v){ var n=parseFloat(String(v==null?'':v).replace(/,/g,'').replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:0; }
@@ -10,7 +10,8 @@
       .catch(function(){ BILL={err:'net'}; if(TAB==='billing') renderBilling(); }); }
   function bpost(body,btn,ok){ if(btn) btn.disabled=true; if(NEXT_NOTIFY){ body.notify=NEXT_NOTIFY; ok=sndSay(NEXT_NOTIFY,ok); }   // the send sheet's choice
     return fetch(API+'/work',{method:'POST',headers:headers({'content-type':'application/json'}),body:JSON.stringify(body)}).then(function(r){ return r.json().then(function(j){ j._s=r.status; return j; }); })
-      .then(function(j){ if(btn) btn.disabled=false; if(j.ok){ if(ok) toast(ok); BPREV={}; loadBilling(); } else toast(({items:'أضف بنداً واحداً على الأقل','no account':'لا يوجد حساب بهذا البريد',project:'المشروع لا يخص هذا العميل',due:'تاريخ الاستحقاق قبل تاريخ الإصدار','too much':'المبلغ أكبر من المتبقي',amount:'اكتب مبلغاً صحيحاً',paid:'لا يمكن إلغاء فاتورة عليها دفعات — استخدم الاسترداد',state:'لا يمكن تنفيذ ذلك في حالتها الحالية','below paid':'الإجمالي أقل من المدفوع',sent:'لا يمكن حذف فاتورة أُرسلت أو عليها دفعات'})[j.error]||'تعذّر التنفيذ',true); return j; })
+      .then(function(j){ if(btn) btn.disabled=false; if(j.ok){ if(ok) toast(ok); BPREV={}; loadBilling(); } else toast(({items:'أضف بنداً واحداً على الأقل','no account':'لا يوجد حساب بهذا البريد',project:'المشروع لا يخص هذا العميل',due:'تاريخ الاستحقاق قبل تاريخ الإصدار','too much':'المبلغ أكبر من المتبقي',amount:'اكتب مبلغاً صحيحاً',paid:'لا يمكن إلغاء فاتورة عليها دفعات — استخدم الاسترداد',state:'لا يمكن تنفيذ ذلك في حالتها الحالية','below paid':'الإجمالي أقل من المدفوع',sent:'لا يمكن حذف فاتورة أُرسلت أو عليها دفعات',
+        'stage taken':'لهذه الدفعة فاتورة قائمة. ألغِها أولاً أو اختر دفعة أخرى',dproject:'المشروع الرقمي لم يعد موجوداً',dfields:'اكتب اسم المشروع والقيمة المتفق عليها',schedule:'أكمل جدول الدفعات: لكل دفعة مرحلتها ونسبتها، والمجموع 100%','stage used':'لا تُحذف دفعة صدرت فاتورتها','below invoiced':'القيمة أقل من الدفعات التي صدرت فواتيرها',link:'الفاتورة المختارة مرتبطة بدفعة أخرى','content work':'تشمل هذه الفاتورة أعمال محتوى، فتبقى فاتورة محتوى','stage amount':'مبلغ الفاتورة يختلف عن مبلغ هذه الدفعة. افتح «تعديل المشروع» واربطها من هناك',dcur:'عملة الفاتورة تختلف عن عملة المشروع','project used':'لهذا المشروع فواتير قائمة، فلا يُحذف'})[j.error]||'تعذّر التنفيذ',true); return j; })
       .catch(function(){ if(btn) btn.disabled=false; toast('تعذّر التنفيذ',true); return {ok:false}; }); }
   // the order flow keeps its own invoices; here we only read where each order stands
   function orderTotal(o){ return nn(o.price)||(o.items||[]).reduce(function(a,x){ return a+nn(x.unit)*(nn(x.qty)||1); },0)||nn(o.total); }
@@ -18,17 +19,17 @@
       var c=o.cur||(String(o.price||o.total||'').match(/[^\d\s.,]+/)||['$'])[0], t=orderTotal(o), dep=o.deposit&&o.deposit.paid?nn(o.deposit.amount):0, fin=o.invoice?nn(o.invoice.amount):0, paid=o.paid?Math.max(t,dep+fin):dep+fin;
       var st=o.status==='cancelled'?'cancelled':o.paid?'paid':dep>0?'partial':(o.payInfo||o.status==='awaiting-payment')?'pending':null; if(!st||(st==='cancelled'&&!paid&&!o.payInfo)) return null;
       var pays=[]; if(dep) pays.push({amount:dep,date:o.deposit.at}); if(fin) pays.push({amount:fin,date:o.invoice.at}); else if(o.paid&&!dep) pays.push({amount:t,date:o.updatedAt||o.createdAt});
-      return {src:'order',id:o.code,code:o.code,no:[o.deposit&&o.deposit.invoice&&o.deposit.invoice.no,o.invoice&&o.invoice.no].filter(Boolean).join(' · ')||'—',name:o.name,email:o.email,title:o.packageName||o.package||'',
+      return {src:'order',kind:dkindOf(o),id:o.code,code:o.code,no:[o.deposit&&o.deposit.invoice&&o.deposit.invoice.no,o.invoice&&o.invoice.no].filter(Boolean).join(' · ')||'—',name:o.name,email:o.email,title:o.packageName||o.package||'',
         issue:((o.payInfo&&o.payInfo.at)||o.createdAt||'').slice(0,10),due:null,total:t,paid:paid,balance:st==='cancelled'?0:Math.max(0,t-paid),currency:c,state:st,payments:pays}; }).filter(Boolean); }
   function billRows(){ var B=BILL||{}, names={}; (B.clients||[]).forEach(function(c){ names[c.email]=c.name; }); (USERS||[]).forEach(function(u){ names[u.email]=names[u.email]||u.name; });
-    var ws=(B.invoices||[]).map(function(x){ return {src:'ws',id:x.id,no:x.no,name:names[x.client_email]||x.client_email,email:x.client_email,title:[x.title,x.period].filter(Boolean).join(' · '),project:x.project_name,issue:x.issue_date,due:x.due_date,total:x.total,paid:x.paid,balance:x.balance,currency:x.currency,state:x.sent_at?x.state:'draft',x:x,payments:x.payments}; });
+    var ws=(B.invoices||[]).map(function(x){ return {src:'ws',kind:(dpOf(x.dproject_id)||{}).kind||'',id:x.id,no:x.no,name:names[x.client_email]||x.client_email,email:x.client_email,title:[x.title,x.period].filter(Boolean).join(' · '),project:x.project_name,issue:x.issue_date,due:x.due_date,total:x.total,paid:x.paid,balance:x.balance,currency:x.currency,state:x.sent_at?x.state:'draft',x:x,payments:x.payments}; });
     var dk=function(r){ return (r.payments||[]).reduce(function(m,p){ var d=String(p.date||p.at||'').slice(0,10); return d>m?d:m; },'')||r.issue||''; };
     return ws.concat(orderBills()).sort(function(a,b){ return dk(b)<dk(a)?-1:dk(b)>dk(a)?1:0; }); }
   function bform(x){ var B=BILL, cl=B.clients||[], f=BFORM||{}, it=(x&&x.items)||f.items||[{desc:'',qty:1,unit:''}], em=(x&&x.client_email)||f.email||'';
     var td=B.today, due=(x&&x.due_date)||f.due||new Date(Date.now()+7*864e5).toISOString().slice(0,10), imp=!x&&f.imported, rc=!x&&f.received;
     return '<form class="bform" data-bid="'+esc(x?x.id:'')+'" novalidate>'+(x?(function(){ var m=/^INV-(\d{4})-0*(\d+)$/.exec(x.no||''), yr=m?m[1]:String(x.issue_date||'').slice(0,4)||new Date().getFullYear(), n=m?m[2]:((/(\d+)\s*$/.exec(x.no||'')||[])[1]||'');
       return '<div class="row"><div class="field"><label>رقم الفاتورة</label><div class="bno" dir="ltr"><span>INV-'+esc(yr)+'-</span><input name="no" type="number" min="1" step="1" inputmode="numeric" data-yr="'+esc(yr)+'" value="'+esc(n)+'" aria-label="رقم الفاتورة"></div>'+(m?'':'<p class="hint">الرقم الحالي '+esc(x.no)+'. عند الحفظ يصبح بالصيغة المعتادة</p>')+'</div></div>'; })():'')+'<div class="row"><div class="field"><label>العميل</label><select name="email">'+(cl.length?'':'<option value="">لا يوجد عملاء متعاقدون</option>')+cl.map(function(c){ return '<option value="'+esc(c.email)+'"'+(c.email===em?' selected':'')+'>'+esc(clLabel(c,cl))+'</option>'; }).join('')+(em&&!cl.some(function(c){return c.email===em})?'<option value="'+esc(em)+'" selected>'+esc(em)+'</option>':'')+'</select></div>'+
-      '<div class="field bscope-f"><label>ما تشمله الفاتورة</label><div class="bscope" role="group" aria-label="ما تشمله الفاتورة"></div></div></div><div class="bagree"></div>'+
+      '<div class="field bscope-f"><label>ما تشمله الفاتورة</label><div class="bscope" role="group" aria-label="ما تشمله الفاتورة"></div></div></div><div class="bkind"></div><div class="bagree"></div>'+
       '<div class="row"><div class="field"><label>العنوان</label><input name="title" dir="auto" value="'+esc(x?x.title:(f.title||''))+'" placeholder="مثلاً: باقة المحتوى الشهرية"></div><div class="field"><label>الفترة (اختياري)</label><input name="period" dir="auto" value="'+esc(x?x.period:'')+'" placeholder="نوفمبر 2026"></div>'+
         '<div class="field"><label>العملة</label><input name="currency" dir="ltr" list="bcurs" value="'+esc(x?x.currency:(f.currency||'$'))+'"><datalist id="bcurs">'+CURS.map(function(c){ return '<option value="'+c+'">'; }).join('')+'</datalist></div></div>'+
       (imp?impStrip(f):'')+'<div class="small muted">البنود</div><div class="bgroups"></div>'+
@@ -40,11 +41,11 @@
   /* what the invoice covers: one project, several, all of them, or general lines; each group holds its own lines */
   // the group of lines without a project: «الباقة الشهرية» when it holds package lines, «بنود أخرى» otherwise
   function noProj(f){ var g=f.querySelector('.bgrp[data-proj=""]'); if(!g) return 'بنود أخرى'; var r=[].filter.call(g.querySelectorAll('.bitem'),function(x){ return x.children[0].value.trim(); }), p=r.filter(function(x){ return x.dataset.grp==='pkg'; }).length;
-    var l=p&&p===r.length?'الباقة':p?'الباقة وبنود أخرى':'بنود أخرى', h=g.querySelector('.bgh b'); if(h) h.textContent=l; return l; }
+    var l=f._dn||(p&&p===r.length?'الباقة':p?'الباقة وبنود أخرى':'بنود أخرى'), h=g.querySelector('.bgh b'); if(h) h.textContent=l; return l; }
   function bPN(f){ var em=f.elements.email.value; return (BILL.projects||[]).filter(function(p){ return p.client_email===em&&p.status!=='archived'; }); }
   function bRow(i){ var d=document.createElement('div'); d.className='bitem'; i=i||{}; if(i.group) d.dataset.grp=i.group;
     d.innerHTML='<input name="desc" dir="auto" placeholder="البيان" value="'+esc(i.desc||'')+'"><input name="qty" type="number" min="0" step="any" placeholder="الكمية" value="'+esc(i.qty||1)+'"><input name="unit" type="number" min="0" step="any" placeholder="سعر الوحدة" value="'+esc(i.unit===''||i.unit==null?'':i.unit)+'"><button type="button" class="linkbtn" data-brm aria-label="حذف البند">×</button>'; return d; }
-  function bInit(f,x){ var P=bPN(f), ids={}, s=null; P.forEach(function(p){ ids[p.id]=1; }); try{ s=x&&x.scope?JSON.parse(x.scope):null; }catch(_){}
+  function bInit(f,x){ bKind(f); var P=bPN(f), ids={}, s=null; P.forEach(function(p){ ids[p.id]=1; }); try{ s=x&&x.scope?JSON.parse(x.scope):null; }catch(_){}
     var it=((x&&x.items)||(!x&&BFORM&&BFORM.items)||[]).map(function(i){ var k=i.project||(x&&x.project_id&&!(x.items||[]).some(function(y){ return y.project; })?x.project_id:''); return {desc:i.desc,qty:i.qty,unit:i.unit,project:ids[k]?k:'',group:i.group}; });
     f._sc={all:s==='all',keys:{}}; it.forEach(function(i){ f._sc.keys[i.project]=1; });
     if(!it.length){ var pj=(BFORM&&BFORM.project&&ids[BFORM.project])?BFORM.project:(P.length===1?P[0].id:''); f._sc.keys[pj]=1; }
@@ -53,10 +54,15 @@
   /* ---- billing from the work itself: everything this client owes that no invoice covers yet (package months, what went past them,
      extras they approved, work outside the package), what is still in progress, and their prepaid credit. Tick, then put it on the invoice:
      the tasks and months it covers can never be billed twice. ---- */
-  // how a payment arrived: the site's payment methods, with a bank transfer always among them (no vague «other»)
+  // how a payment arrived: the site's payment methods, with a bank transfer always among them (no vague «other»); nothing is picked for the
+  // studio (26 Dec: the list opened on its first line, so a bank transfer was saved as PayPal)
   function payOpts(sel){ var L=(typeof payList==='function'?payList():[]).map(function(m){ return m.name; }); if(!L.some(function(n){ return /بنك|bank/i.test(n); })) L.push('تحويل بنكي');
     var pick=sel?L.filter(function(n){ return n===sel; })[0]||L.filter(function(n){ return /بنك|bank|تحويل|transfer/i.test(sel)&&/بنك|bank/i.test(n); })[0]:'';   // the method as read, matched to the site's list
-    return L.map(function(n){ return '<option'+(n===pick?' selected':'')+'>'+esc(n)+'</option>'; }).join(''); }
+    return (pick?'':'<option value="" selected disabled>اختر الطريقة</option>')+L.map(function(n){ return '<option'+(n===pick?' selected':'')+'>'+esc(n)+'</option>'; }).join(''); }
+  function noMeth(s){ if(!s||s.value) return false; s.focus(); toast('اختر طريقة الدفع',true); return true; }
+  var BPE='';   // the payment being corrected, 'invoice:index'
+  function bPayEdit(x,p,i){ return '<div class="bpay bpe"><div class="row"><div class="field"><select data-emeth aria-label="طريقة الدفع">'+payOpts(p.method)+'</select></div><div class="field"><input data-edate type="date" value="'+esc(p.date||'')+'" aria-label="تاريخ الدفعة"></div><div class="field"><input data-enote dir="auto" placeholder="ملاحظة (اختياري)" value="'+esc(p.note||'')+'"></div>'+
+    '</div><div class="actions"><button class="btn sm primary" type="button" data-bpes="'+esc(x.id)+'" data-i="'+i+'">حفظ</button><button class="btn sm" type="button" data-bpe="">إلغاء</button></div></div>'; }
   /* ---- past invoices from PDF: upload, read, review beside the original, save with its own number (no message to the client) ---- */
   var IMP=null, IMPST={read:['جارٍ القراءة','n'],ready:['جاهزة للمراجعة','ok'],warn:['حقل يحتاج انتباهك','w'],hand:['لا نص فيها: عبّئها من الأصل','w'],saved:['حُفظت','ok'],err:['تعذّر رفع الملف','w']};
   function impPanel(){ var cl=(BILL.clients||[]);
@@ -85,7 +91,7 @@
       '<p class="hint">تُحفظ بالرقم الأصلي ليطابق ما لدى العميل، ولا يصله إشعار. يجب أن يساوي مجموعُ البنود الإجماليَّ في الأصل.</p></div></div>'; }
   var OWE={};
   var MN=function(m){ return new Date(m+'-15T12:00:00Z').toLocaleDateString('ar-u-nu-latn',{month:'long',year:'numeric'}); };
-  function bAgree(f,x){ var box=f.querySelector('.bagree'); if(!box) return; var em=f.elements.email.value; if(x||!em){ box.innerHTML=''; return; }
+  function bAgree(f,x){ var box=f.querySelector('.bagree'); if(!box) return; var em=f.elements.email.value; if(x||!em||(BFORM&&(BFORM.dp||BFORM.id))){ box.innerHTML=''; return; }
     if(BFORM&&BFORM.built&&BFORM.email===em){ box.innerHTML='<div class="bag"><div><b>عُبّئت من الشغل غير المفوتر</b><div class="small muted">'+esc(BFORM.built)+'</div></div><button class="btn sm" type="button" data-bowe-redo>اختر من جديد</button></div>'; return; }
     var o=OWE[em]; if(!o){ box.innerHTML='<p class="hint">جارٍ جمع الشغل غير المفوتر…</p>'; wpost({action:'unbilled',email:em}).then(function(j){ if(!j.ok) return; OWE[em]=j; if(f.isConnected&&f.elements.email.value===em) bAgree(f,null); }); return; }
     var c=o.cur||'$', $=function(v){ return pfmt(v,c); }, ck=function(k,on,lab,side){ return '<label class="bow"><input type="checkbox" data-ow="'+esc(k)+'"'+(on?' checked':'')+'><span>'+lab+'</span>'+(side||'')+'</label>'; };
@@ -185,9 +191,9 @@
   function bdetail(r){ var x=r.x, c=r.currency;
     if(r.src==='order') return '<div class="bdet"><div class="small muted">طلب من الموقع — تُدار دفعاته وفواتيره من تبويب الطلبات (مسار الدفع الحالي كما هو).</div><div class="actions"><button class="btn sm" type="button" data-bord="'+esc(r.code)+'">افتح الطلب</button></div></div>';
     var closed=x.status==='cancelled'||x.status==='refunded';
-    return '<div class="bdet"><div class="bgrid"><div>'+
+    return '<div class="bdet"><div class="bgrid"><div>'+bKindLine(x)+
         '<div class="small muted">البنود</div><table class="btab">'+x.items.map(function(i){ return '<tr><td>'+esc(i.desc)+'</td><td dir="ltr">'+i.qty+' × '+esc(mny(i.unit,c))+'</td><td dir="ltr">'+esc(mny(i.qty*i.unit,c))+'</td></tr>'; }).join('')+(x.discount?'<tr><td>خصم</td><td></td><td dir="ltr">−'+esc(mny(x.discount,c))+'</td></tr>':'')+'<tr class="t"><td>الإجمالي</td><td></td><td dir="ltr">'+esc(mny(x.total,c))+'</td></tr></table>'+bExtras(x)+
-        '<div class="small muted" style="margin-top:10px">الدفعات</div>'+(x.payments.length?'<div class="bpays">'+x.payments.map(function(p,i){ return '<div><b dir="ltr">'+esc(mny(p.amount,c))+'</b> · '+esc(p.date)+(p.method?' · '+esc(p.method):'')+(p.note?' · <span class="muted">'+esc(p.note)+'</span>':'')+(x.status!=='refunded'?' <button class="linkbtn small" type="button" data-bunpay="'+esc(x.id)+'" data-i="'+i+'">حذف</button>':'')+'</div>'; }).join('')+'</div>':'<div class="small muted">لا توجد دفعات بعد.</div>')+
+        '<div class="small muted" style="margin-top:10px">الدفعات</div>'+(x.payments.length?'<div class="bpays">'+x.payments.map(function(p,i){ return '<div><b dir="ltr">'+esc(mny(p.amount,c))+'</b> · '+esc(p.date)+(p.method?' · '+esc(p.method):'')+(p.note?' · <span class="muted">'+esc(p.note)+'</span>':'')+(x.status!=='refunded'?(p.credit?'':' <button class="linkbtn small" type="button" data-bpe="'+esc(x.id)+':'+i+'">تعديل</button>')+' <button class="linkbtn small" type="button" data-bunpay="'+esc(x.id)+'" data-i="'+i+'">حذف</button>':'')+'</div>'+(BPE===x.id+':'+i?bPayEdit(x,p,i):''); }).join('')+'</div>':'<div class="small muted">لا توجد دفعات بعد.</div>')+
         (x.refunded?'<div class="small">المسترد: <b dir="ltr">'+esc(mny(x.refunded,c))+'</b></div>':'')+
         (!closed&&x.balance>0?'<div class="bpay"><div class="small muted">تسجيل دفعة وصلت</div><div class="row"><div class="field"><input data-pamt type="number" min="0" step="any" value="'+x.balance+'"></div><div class="field"><select data-pmeth aria-label="طريقة الدفع">'+payOpts()+'</select></div><div class="field"><input data-pdate type="date" value="'+esc(BILL.today)+'"></div></div>'+
           '<div class="row"><div class="field"><input data-pnote dir="auto" placeholder="ملاحظة (اختياري)"></div><div class="field"><button class="btn sm primary" type="button" data-bpay="'+esc(x.id)+'">سجّل الدفعة</button></div></div></div>':'')+
@@ -196,7 +202,7 @@
         (x.status!=='cancelled'?'<button class="btn sm" type="button" data-bsend="'+esc(x.id)+'">'+(x.sent_at?'أعد الإرسال':'أرسل للعميل')+'</button>':'')+
         (x.sent_at&&(x.status==='pending'||x.status==='partial')&&x.balance>0?'<button class="btn sm" type="button" data-bremind="'+esc(x.id)+'"'+(x.reminded_at?' title="آخر تذكير: '+esc(wd(x.reminded_at))+'"':'')+'>تذكير لطيف</button>':'')+
         (!closed?'<button class="btn sm" type="button" data-bedit="'+esc(x.id)+'">تعديل</button>':'')+
-        (x.status!=='cancelled'?'<button class="btn sm'+(BCOV[x.id]?' primary':'')+'" type="button" data-bcov="'+esc(x.id)+'">+ أضف أعمالاً مشمولة</button>':'')+
+        (x.status!=='cancelled'&&!x.dproject_id?'<button class="btn sm'+(BCOV[x.id]?' primary':'')+'" type="button" data-bcov="'+esc(x.id)+'">+ أضف أعمالاً مشمولة</button>':'')+
         (!closed&&!x.paid?'<button class="btn sm danger" type="button" data-bst="cancelled" data-id="'+esc(x.id)+'">إلغاء الفاتورة</button>':'')+
         (x.paid>0&&x.status!=='refunded'?'<span class="brf"><input data-ramt type="number" min="0" step="any" value="'+x.paid+'" hidden aria-label="المبلغ المسترد"><button class="btn sm" type="button" data-bst="refunded" data-id="'+esc(x.id)+'">تسجيل استرداد</button></span>':'')+
         (closed?'<button class="btn sm" type="button" data-bst="reopen" data-id="'+esc(x.id)+'">إعادة فتح</button>':'')+
@@ -227,10 +233,11 @@
     return '<li><button type="button" class="orow st tf-'+fam+(BOPEN===r.src+':'+r.id?' on':'')+'" data-bopen="'+esc(r.src+':'+r.id)+'">'+
       '<span class="orow-m"><b>'+esc(r.name||r.email)+'</b><small dir="ltr">'+esc(r.no)+'</small></span>'+
       '<span class="orow-v" dir="ltr">'+esc(mny(r.total,r.currency))+'</span>'+
-      '<span class="orow-p">'+esc(r.title||'')+(r.project?' · '+esc(r.project):'')+(r.src==='order'?' · طلب '+esc(r.code):'')+'</span>'+
+      '<span class="orow-p">'+kdTag(r.kind)+' '+esc(r.title||'')+(r.project?' · '+esc(r.project):'')+(r.src==='order'?' · طلب '+esc(r.code):'')+'</span>'+
       '<span class="tag">'+esc(BST[r.state]||r.state)+'</span>'+
       '<span class="orow-x">'+(r.x&&r.x.work?'<span class="'+(r.x.work.complete?'c-ok':'c-soon')+'">'+(r.x.work.complete?'اكتمل الشغل':'الشغل '+r.x.work.done+' من '+r.x.work.n)+'</span>':'')+(r.due&&open?'<span class="'+(soon?'c-soon':'')+'">يستحق '+esc(wd(r.due))+'</span>':r.state==='overdue'&&r.due?'<em class="lt">استحقت '+esc(wd(r.due))+'</em>':'')+(r.balance&&r.balance!==r.total?'<span>متبقٍ <span dir="ltr">'+esc(mny(r.balance,r.currency))+'</span></span>':'')+'</span></button></li>'; }
   function renderBilling(){ var B=BILL;
+    if(dpOf(DPN)){ BFORM=dpForm(dpOf(DPN)); DPN=''; }   // the project just written down from the invoice form is picked there
     if(!B){ $('#panel').innerHTML='<section class="sec"><div class="empty">…</div></section>'; loadBilling(); return; }
     if(B.err){ $('#panel').innerHTML='<section class="sec"><h3>الفوترة</h3><div class="empty">'+(B.err==='db'?'قاعدة البيانات غير مربوطة.':B.err==='live'?'يعمل هذا القسم على الموقع المنشور.':'تعذّر التحميل.')+'</div></section>'; return; }
     var rows=billRows(), m=B.today.slice(0,7), out={}, paidM={}, nOver=0, nDraft=0;
@@ -238,7 +245,7 @@
       if(['pending','partial','overdue'].indexOf(r.state)>=0) out[c]=(out[c]||0)+r.balance;
       (r.payments||[]).forEach(function(p){ if(String(p.date||'').slice(0,7)===m) paidM[c]=(paidM[c]||0)+nn(p.amount); }); });
     var fmtMap=function(o){ var k=Object.keys(o); return k.length?k.map(function(c){ return '<span dir="ltr">'+esc(mny(o[c],c))+'</span>'; }).join(' · '):'0'; };
-    var list=rows.filter(function(r){ return (!BF.status||r.state===BF.status)&&(!BF.source||r.src===BF.source)&&(!BF.client||r.email===BF.client); });
+    var list=rows.filter(function(r){ return (!BF.status||r.state===BF.status)&&(!BF.source||r.src===BF.source)&&(!BF.client||r.email===BF.client)&&(!BF.kind||(BF.kind==='d')===!!r.kind); });
     var emails={}; rows.forEach(function(r){ emails[r.email]=r.name; });
     var sum=function(o){ return Object.keys(o).reduce(function(s,k){ return s+o[k]; },0); };
     var sel=BOPEN&&rows.filter(function(r){ return r.src+':'+r.id===BOPEN; })[0], isNew=BFORM&&!BFORM.id, td=B.today;
@@ -247,15 +254,16 @@
         return '<div class="order item odetail tf-'+fam+'"><div class="odh"><button class="btn sm oback" type="button" data-bback>‹ كل الفواتير</button><span class="code" dir="ltr">'+esc(r.no)+'</span><span class="tag">'+esc(BST[r.state]||r.state)+'</span><b>'+esc(r.name||r.email)+'</b>'+
           '<span class="muted small">'+esc(r.title||'')+(r.project?' · '+esc(r.project):'')+(r.src==='order'?' · طلب '+esc(r.code):'')+' · <span dir="ltr">'+esc(mny(r.total,r.currency))+'</span>'+(r.balance&&r.balance!==r.total?' · متبقٍ <span dir="ltr">'+esc(mny(r.balance,r.currency))+'</span>':'')+'</span></div>'+
           '<div class="body">'+(BFORM&&BFORM.id===r.id?bform(r.x):bdetail(r))+'</div></div>'; })(sel)
-      :IMP?impPanel():'<div class="odetail empty-sel">اختر فاتورة من القائمة</div>';
+      :IMP?impPanel():DPV?dpPane():'<div class="odetail empty-sel">اختر فاتورة من القائمة</div>';
     $('#panel').innerHTML='<section class="sec kcsec"><div class="kcs">'+
         kc(fmtMap(out),'مستحق غير مدفوع','wait','k_wait',sum(out)>0)+kc(fmtMap(paidM),'دفعات هذا الشهر','ok','payments',sum(paidM)>0)+kc(nOver,'فواتير متأخرة','bad','k_late')+
         kc(rows.filter(function(r){return r.state==='paid'}).length,'مدفوعة','ok','k_done')+kc(nDraft,'مسودات','off','services')+'</div></section>'+
       '<div class="wbar"><div class="wfl"><select data-bf="status"><option value="">كل الحالات</option>'+['pending','partial','paid','overdue','cancelled','refunded','draft'].map(function(k){ return '<option value="'+k+'"'+(BF.status===k?' selected':'')+'>'+BST[k]+'</option>'; }).join('')+'</select>'+
+        '<select data-bf="kind"><option value="">كل الأنواع</option><option value="c"'+(BF.kind==='c'?' selected':'')+'>المحتوى</option><option value="d"'+(BF.kind==='d'?' selected':'')+'>المواقع والتطبيقات</option></select>'+
         '<select data-bf="source"><option value="">كل المصادر</option><option value="ws"'+(BF.source==='ws'?' selected':'')+'>فواتير العملاء المتعاقدين</option><option value="order"'+(BF.source==='order'?' selected':'')+'>طلبات الموقع</option></select>'+
         '<select data-bf="client"><option value="">كل العملاء</option>'+Object.keys(emails).map(function(e){ return '<option value="'+esc(e)+'"'+(BF.client===e?' selected':'')+'>'+esc(emails[e]||e)+'</option>'; }).join('')+'</select></div>'+
-        '<button class="btn sm" type="button" data-bimp>استيراد فواتير سابقة</button><button class="btn sm primary" type="button" data-bnew>+ فاتورة جديدة</button><button class="btn sm danger" type="button" data-bpurge>حذف كل الفواتير…</button></div>'+
-      '<div class="osplit'+(sel||isNew||IMP?' has-open':'')+'"><ul class="olist">'+(list.length?'<li class="olh">الفواتير · '+list.length+'</li>'+list.map(function(r){ return billRow(r,td); }).join(''):'<li class="olh">لا توجد فواتير هنا</li>')+'</ul>'+panel+'</div>'+
+        '<button class="btn sm" type="button" data-dps>المواقع والتطبيقات</button><button class="btn sm" type="button" data-bimp>استيراد فواتير سابقة</button><button class="btn sm primary" type="button" data-bnew>+ فاتورة جديدة</button><button class="btn sm danger" type="button" data-bpurge>حذف كل الفواتير…</button></div>'+
+      '<div class="osplit'+(sel||isNew||IMP||DPV?' has-open':'')+'"><ul class="olist">'+(list.length?'<li class="olh">الفواتير · '+list.length+'</li>'+list.map(function(r){ return billRow(r,td); }).join(''):'<li class="olh">لا توجد فواتير هنا</li>')+'</ul>'+panel+'</div>'+
       '<p class="hint bhint">الفوترة يدوية: لا بوابة دفع. تُصدر فاتورة للعميل المتعاقد، وتسجّل كل دفعة عند وصولها، فتتغيّر الحالة تلقائياً: بانتظار الدفع ← مدفوعة جزئياً ← مدفوعة، وتصبح «متأخرة» بعد تاريخ الاستحقاق ويصل العميلَ تذكير واحد. طلبات الموقع تظهر هنا للاطلاع فقط، ودفعاتها من تبويب الطلبات كما هي.</p>';
     var f=$('#panel').querySelector('.bform'); if(f){ if(!f.querySelector('.btk')){ var tk=document.createElement('aside'); tk.className='btk'; tk.setAttribute('aria-live','polite'); f.appendChild(tk); } bInit(f,BFORM&&BFORM.id?BILL.invoices.filter(function(x){return x.id===BFORM.id})[0]:null); }
   }
@@ -268,13 +276,15 @@
     if(s.hasAttribute('data-xt')) s.removeAttribute('data-auto');
     if(s.closest&&s.closest('[data-owxi]')) return;
     if(/^owa\d+$/.test(s.name)){ var ox=s.closest('.bow-a').querySelector('[data-owx]'); ox.hidden=s.value!=='other'; if(!ox.hidden) ox.focus(); bOweUnits(s.closest('.bform')); return; }
-    var f=s.closest&&s.closest('.bform'); if(f){ if(s.name==='email'){ if(BFORM) BFORM.items=null; f._sc={all:false,keys:{}}; f._init=[]; f.querySelector('.bgroups').innerHTML=''; bInit(f,null); return; } bformSync(f); } });
+    var f=s.closest&&s.closest('.bform'); if(f){ if(s.name==='email'){ if(BFORM){ BFORM.items=null; if(BFORM.dp){ f.elements.title.value=''; BFORM.dp=BFORM.ds=''; } } f._sc={all:false,keys:{}}; f._init=[]; f.querySelector('.bgroups').innerHTML=''; bInit(f,null); return; } bformSync(f); } });
   document.addEventListener('submit',function(e){ var f=e.target; if(!f.classList||!f.classList.contains('bform')) return; e.preventDefault(); var E=f.elements;
     var items=[].map.call(f.querySelectorAll('.bitem'),function(r){ return {desc:r.children[0].value.trim(),qty:nn(r.children[1].value)||1,unit:nn(r.children[2].value),project:r.closest('.bgrp').dataset.proj||'',group:r.dataset.grp||undefined}; }).filter(function(i){ return i.desc; });
     var IM=!f.dataset.bid&&BFORM&&BFORM.imported; if(IM){ var st=items.reduce(function(a,i){ return a+i.qty*i.unit; },0)-nn(E.discount.value), ot=E.itot.value;
       if(!E.ino.value.trim()){ E.ino.focus(); return toast('اكتب رقم الفاتورة الأصلي',true); }
       if(ot!==''&&Math.abs(st-nn(ot))>0.009){ E.itot.focus(); return toast('مجموع البنود ('+st+') لا يساوي الإجمالي في الأصل ('+ot+'). صحّح البنود أو الإجمالي',true); } }
+    if(E.rcv&&E.rcv.checked&&noMeth(E.rmeth)) return;
     bpost({action:'invoice',id:f.dataset.bid||undefined,no:f.dataset.bid&&E.no&&+E.no.value>0?'INV-'+E.no.dataset.yr+'-'+String(Math.round(+E.no.value)).padStart(4,'0'):undefined,imported:IM?{key:IM.key,no:E.ino.value.trim()}:undefined,client_email:E.email.value,scope:f._sc&&f._sc.all&&bPN(f).length>1?'all':undefined,title:E.title.value.trim(),period:E.period.value.trim(),currency:E.currency.value.trim()||'$',items:items,discount:E.discount.value,issue_date:E.issue.value,due_date:E.due.value,note:E.note.value.trim(),send:E.send.checked,
+      dproject:!f.dataset.bid&&BFORM&&BFORM.dp||undefined,dstage:!f.dataset.bid&&BFORM&&BFORM.dp&&BFORM.ds!=='extra'?BFORM.ds:undefined,
       links:!f.dataset.bid&&BFORM&&BFORM.links||undefined,annex:!f.dataset.bid&&BFORM&&BFORM.annex||undefined,credit:E.credit?E.credit.value:undefined,received:E.rcv&&E.rcv.checked?{date:E.rdate.value,method:E.rmeth.value}:undefined},
       f.querySelector('button[type=submit]'),IM?'حُفظت الفاتورة السابقة في مساحة العميل':E.send.checked?'حُفظت الفاتورة وأُرسلت إلى العميل':'حُفظت الفاتورة').then(function(j){ if(j.ok){ delete OWE[E.email.value]; BFORM=null;
         if(IM&&IMP){ IMP.files[IM.i].st='saved'; loadBilling(); renderBilling(); return; } BOPEN='ws:'+j.id; route(true); } }).catch(function(e){ if(/no taken/.test(String(e&&e.message))) toast('هذا الرقم مستخدم لفاتورة أخرى',true); }); });
@@ -294,8 +304,8 @@
     if(b.hasAttribute('data-bimb')){ BFORM=null; renderBilling(); return; }
     if(b.dataset.bimr){ impReview(+b.dataset.bimr); return; }
     if(b.hasAttribute('data-bnew')){ IMP=null; BFORM={}; BOPEN=null; route(); renderBilling(); if(!matchMedia('(min-width:1001px)').matches) scrollTo(0,0); return; }
-    if(b.hasAttribute('data-bx')){ BFORM=null; renderBilling(); return; }
-    if(b.hasAttribute('data-bback')){ BOPEN=null; BFORM=null; route(); renderBilling(); return; }
+    if(b.hasAttribute('data-bx')){ if(!BFORM||!BFORM.id) DPV=null; BFORM=null; renderBilling(); return; }
+    if(b.hasAttribute('data-bback')){ BOPEN=null; BFORM=null; DPV=null; route(); renderBilling(); return; }
     if(b.hasAttribute('data-badd')){ var d=bRow({}); b.closest('.bgrp').querySelector('.bitems').appendChild(d); d.firstChild.focus(); return; }
     if(b.hasAttribute('data-brm')){ var f=b.closest('.bform'), g=b.closest('.bgrp'); if(g.querySelectorAll('.bitem').length>1) b.closest('.bitem').remove(); else g.querySelectorAll('.bitem input').forEach(function(i){ i.value=i.name==='qty'?1:''; }); bSug(f); bformSync(f); return; }
     if(b.dataset.bsc!==undefined){ var f2=b.closest('.bform'), sc=f2._sc, k=b.dataset.bsc, P=bPN(f2);
@@ -318,7 +328,10 @@
       fetch(API+'/work?admin=1&invoiceDoc='+encodeURIComponent(id),{headers:headers({}),cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){ BPREV[id]=t.replace(/src="\/assets\//g,'src="../assets/'); renderBilling(); }); return; }
     if(b.dataset.bsend){ bpost({action:'invoiceSend',id:b.dataset.bsend},b,'أُرسلت الفاتورة إلى العميل'); return; }
     if(b.dataset.bremind){ bpost({action:'invoiceRemind',id:b.dataset.bremind},b,'أُرسل التذكير إلى العميل'); return; }
-    if(b.dataset.bpay){ var bx=b.closest('.bpay'); bpost({action:'invoicePay',id:b.dataset.bpay,amount:bx.querySelector('[data-pamt]').value,method:bx.querySelector('[data-pmeth]').value.trim(),date:bx.querySelector('[data-pdate]').value,note:bx.querySelector('[data-pnote]').value.trim()},b,'سُجّلت الدفعة وأُبلغ العميل'); return; }
+    if(b.dataset.bpe!==undefined){ BPE=b.dataset.bpe; renderBilling(); return; }
+    if(b.dataset.bpes){ var be=b.closest('.bpe'); if(noMeth(be.querySelector('[data-emeth]'))) return;
+      bpost({action:'invoicePayEdit',id:b.dataset.bpes,index:+b.dataset.i,method:be.querySelector('[data-emeth]').value,date:be.querySelector('[data-edate]').value,note:be.querySelector('[data-enote]').value.trim()},b,'عُدّلت الدفعة على الفاتورة، بلا رسالة للعميل').then(function(j){ if(j.ok) BPE=''; }); return; }
+    if(b.dataset.bpay){ var bx=b.closest('.bpay'); if(noMeth(bx.querySelector('[data-pmeth]'))) return; bpost({action:'invoicePay',id:b.dataset.bpay,amount:bx.querySelector('[data-pamt]').value,method:bx.querySelector('[data-pmeth]').value.trim(),date:bx.querySelector('[data-pdate]').value,note:bx.querySelector('[data-pnote]').value.trim()},b,'سُجّلت الدفعة وأُبلغ العميل'); return; }
     if(b.dataset.bunpay){ if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='متأكد؟'; return; } bpost({action:'invoiceUnpay',id:b.dataset.bunpay,index:+b.dataset.i},b,'حُذفت الدفعة'); return; }
     if(b.dataset.bst){ var st=b.dataset.bst, body={action:'invoiceStatus',id:b.dataset.id,status:st};
       if(st==='refunded'){ var ri=b.parentNode.querySelector('[data-ramt]'); if(ri.hidden){ ri.hidden=false; ri.focus(); b.textContent='أكّد الاسترداد'; return; } body.amount=ri.value; }
