@@ -11,7 +11,7 @@ export async function monthReport(D, p, month){
   const dl = (await D.prepare("SELECT d.task_id, d.label, d.status, d.is_final, d.created_at FROM deliverables d WHERE d.project_id=?").bind(p.id).all()).results;
   const versions = dl.filter(x => monthOf(x.created_at) === month), rounds = versions.filter(x => x.status === "changes").length;
   const withDate = done.filter(t => t.confirmed_date), onTime = withDate.filter(t => String(t.completed_at).slice(0, 10) <= t.confirmed_date).length;
-  const inv = (await D.prepare("SELECT no, title, currency, total, paid, status, due_date, issue_date, payments, sent_at FROM invoices WHERE (project_id=? OR scope LIKE ? OR scope=?) AND client_email=? AND sent_at IS NOT NULL").bind(p.id, '%"' + p.id + '"%', '"all"', p.client_email).all()).results.map(x => parseI(x));
+  const inv = (await D.prepare("SELECT no, title, currency, total, paid, status, due_date, issue_date, payments, sent_at FROM invoices WHERE (project_id=? OR scope LIKE ? OR scope=?) AND client_email=? AND sent_at IS NOT NULL AND dproject_id IS NULL").bind(p.id, '%"' + p.id + '"%', '"all"', p.client_email).all()).results.map(x => parseI(x));
   const issued = inv.filter(x => monthOf(x.issue_date) === month), paidIn = {};
   inv.forEach(x => x.payments.forEach(y => { if (monthOf(y.date || y.at) === month) paidIn[x.currency] = money((paidIn[x.currency] || 0) + y.amount); }));
   const open = tasks.filter(t => OPEN.includes(t.status)).length;
@@ -125,7 +125,8 @@ async function periodReport(D, email, from, to, c){
   const horizon = dAdd(to, c.every || 14);
   R.next = tasks.filter(t => !["completed","rejected","cancelled"].includes(t.status) && t.confirmed_date && t.confirmed_date > to && t.confirmed_date <= horizon)
     .sort((a, b) => a.confirmed_date < b.confirmed_date ? -1 : 1).slice(0, 12).map(t => ({ title: t.title, project: pn[t.project_id].name, date: t.confirmed_date }));
-  if (c.inc.money) { const inv = (await D.prepare("SELECT no, total, currency, payments, issue_date FROM invoices WHERE client_email=? AND sent_at IS NOT NULL").bind(email).all()).results.map(x => parseI(x));
+  // the content's invoices: a site's or an app's installments are not part of this report
+  if (c.inc.money) { const inv = (await D.prepare("SELECT no, total, currency, payments, issue_date FROM invoices WHERE client_email=? AND sent_at IS NOT NULL AND dproject_id IS NULL").bind(email).all()).results.map(x => parseI(x));
     const paid = {}; inv.forEach(x => x.payments.forEach(y => { if (inR(y.date || y.at)) paid[x.currency] = money((paid[x.currency] || 0) + y.amount); }));
     const cr = await creditOf(D, email); R.money = { issued: inv.filter(x => inR(x.issue_date)).map(x => ({ no: x.no, total: fmt(x.total, x.currency) })), paid: Object.keys(paid).map(k => fmt(paid[k], k)), credit: cr > 0 ? fmt(cr, "$") : "" }; }
   // the client's package in the month the report ends in: what was used of each unit (with the carried units)

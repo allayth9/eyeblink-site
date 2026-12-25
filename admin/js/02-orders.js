@@ -415,9 +415,10 @@
     if(!keep){ b.revisions=D.rounds!=null?D.rounds:DDIG.rounds; b.days=D.days||0; } b.warranty=D.warranty!=null?D.warranty:DDIG.warranty; b.testDays=D.testDays||DDIG.testDays;
     b.includes=L.includes.slice(); b.excludes=L.excludes.slice(); return b; }
   // Laith sets any stage's percentage; the stages after it share what is left, in whole numbers (35 → 33 and 32)
-  function dSplit(sc,from){ var used=0, i; for(i=0;i<=from;i++) used+=+sc[i].pct||0; var n=sc.length-from-1; if(n<1) return;
-    var left=Math.max(0,100-used), each=Math.floor(left/n), extra=Math.round((left-each*n)*100)/100, one=Math.min(1,extra);
-    for(i=from+1;i<sc.length;i++){ one=Math.min(1,extra); sc[i].pct=Math.round((each+one)*100)/100; extra=Math.round((extra-one)*100)/100; } }
+  // (a digital project's stage that has an invoice is locked: it keeps its share)
+  function dSplit(sc,from){ var rest=sc.filter(function(x,i){ return i>from&&!x.lock&&!x.link; }), n=rest.length; if(!n) return;
+    var left=Math.max(0,100-dSum(sc.filter(function(x,i){ return i<=from||x.lock||x.link; }))), each=Math.floor(left/n), extra=Math.round((left-each*n)*100)/100;
+    rest.forEach(function(x){ var one=Math.min(1,extra); x.pct=Math.round((each+one)*100)/100; extra=Math.round((extra-one)*100)/100; }); }
   function dSum(sc){ return Math.round((sc||[]).reduce(function(a,x){ return a+(+x.pct||0); },0)*100)/100; }
   // the agreement's kind, in the editor: video, or one of the four digital kinds
   function dKindSeg(D){ var k=D.b.dkind||'', pk=dkindOf(D.o);

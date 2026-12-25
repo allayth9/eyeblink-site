@@ -87,7 +87,7 @@
     ['[data-del]',DEL('يُزال من الموقع بعد النشر، ويمكنك استعادته بـ«تراجع» قبل النشر')],
     ['#publishBtn,[data-pbpub]',function(){ var n=changes(); return n?{tone:'go',title:'نشر التعديلات على الموقع',text:'تظهر للزوار فوراً',rows:[['عدد التعديلات',n]],ok:'انشر'}:null; }],
     ['[data-pbundo]',function(){ return {tone:'bad',title:'رجوع لآخر نسخة منشورة',text:'تُحذف التعديلات غير المنشورة',rows:[['عدد التعديلات',changes()]],ok:'ارجع'}; }],
-    ['[data-bpay]',function(b){ var i=cfInv(b.dataset.bpay); if(i&&i.x.sent_at) return null; var bx=b.closest('.bpay'), g=function(k){ var e=bx.querySelector(k); return e?e.value.trim():''; };
+    ['[data-bpay]',function(b){ var i=cfInv(b.dataset.bpay); if(i&&i.x.sent_at) return null; var bx=b.closest('.bpay'), g=function(k){ var e=bx.querySelector(k); return e?e.value.trim():''; }; if(!g('[data-pmeth]')) return null;
       return {tone:'warn',title:'تسجيل دفعة وصلت',text:'يصل العميلَ إشعارٌ بالدفعة، وتتغيّر الحالة تلقائياً',rows:[['الفاتورة',i&&i.x.no],['المبلغ',i?mny(nn(g('[data-pamt]')),i.x.currency):g('[data-pamt]')],['الطريقة',g('[data-pmeth]')],['التاريخ',g('[data-pdate]')&&wd(g('[data-pdate]'))]],ok:'سجّلها'}; }],
     ['[data-bst]',function(b){ var st=b.dataset.bst, i=cfInv(b.dataset.id), ri=b.parentNode.querySelector('[data-ramt]');
       if(st==='refunded'&&ri&&ri.hidden) return null;   // the first click only shows the amount box

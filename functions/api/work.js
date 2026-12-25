@@ -45,7 +45,8 @@ import { studioPost, isStudioAction } from "../_lib/work/studio/actions.js";
 //   client: GET ?view=invoices | ?invoiceDoc=ID (printable page)
 //   studio: GET ?admin=1&view=billing | ?admin=1&invoiceDoc=ID | ?admin=1&view=reports&from=&to= | ?admin=1&profile=EMAIL
 //           POST { action:"invoice", id?, client_email, project_id, title, period, items:[{desc,qty,unit}], currency, discount, issue_date, due_date, note, send }
-//                { action:"invoicePay", id, amount, method, date, note }  { action:"invoiceUnpay", id, index }
+//                { action:"invoicePay", id, amount, method, date, note }  { action:"invoiceUnpay", id, index }  { action:"invoicePayEdit", id, index, method, date, note }
+//                { action:"dprojectSave", id, email, kind, name, value, currency, schedule:[{id,label,pct,link}] }  { action:"dprojectDelete", id }  { action:"invoiceKind", id, dproject, dstage }
 //                { action:"invoiceStatus", id, status:"cancelled"|"refunded"|"reopen", amount, note }  { action:"invoiceSend", id }  { action:"invoiceDelete", id }
 // Extensions (Phase 7): monthly quota per project (tasks beyond it are flagged, not blocked), a creative brief on each task,
 // recurring tasks made by the studio (weekly / monthly), a monthly report per project (page + PDF, sent by hand or on the 1st),

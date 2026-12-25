@@ -117,7 +117,7 @@ in parts, each using only the parts before it (no part imports a later one, so t
 | `jobs.js` | What runs by itself, started by ordinary traffic (there is no timer): recurring tasks, automatic messages, the morning digest, the clients' reports |
 | `clients.js` | The studio's client records, and removing a client's or a project's data |
 | `client/views.js`, `client/actions.js` | What a client reads, and what a client does |
-| `studio/views.js`, `studio/actions.js` | What the studio reads, and what it does: `tasks.js`, `money.js`, `messages.js`, `records.js` |
+| `studio/views.js`, `studio/actions.js` | What the studio reads, and what it does: `tasks.js`, `money.js`, `digital.js` (sites and apps, and the installments they are paid in), `messages.js`, `records.js` |
 
 How a request travels:
 

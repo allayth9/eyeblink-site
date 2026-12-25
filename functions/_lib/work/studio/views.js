@@ -9,13 +9,15 @@ import { prefsOf, waConfig, waReady, tgTok, tgConf } from "../notify.js";
 import { deliverablesOf, commentsOf, spaceOf } from "../space.js";
 import { runRules } from "../jobs.js";
 import { clientsList, agreementsAll, clientRow, ensureClients, clientsOverview } from "../clients.js";
+import { dprojectsOf } from "./digital.js";
 export async function studioGet(request, env, q){
   if (!(await isAdmin(request, env))) return json({ ok: false }, 401);
   const D = await db(env); if (!D) return json({ ok: false, error: "db" }, 503);
   if (q.get("view") === "billing") {
     const invoices = await workBadges(D, (await D.prepare("SELECT i.*, p.name AS project_name FROM invoices i LEFT JOIN projects p ON p.id=i.project_id ORDER BY COALESCE((SELECT MAX(json_extract(value,'$.date')) FROM json_each(i.payments)), i.issue_date) DESC, i.created_at DESC LIMIT 1000").all()).results.map(x => parseI(x)));
     const projects = (await D.prepare("SELECT id, name, client_email, status, in_pkg, single FROM projects ORDER BY updated_at DESC").all()).results;
-    return json({ ok: true, invoices, projects, agreements: await agreementsAll(D), clients: await clientsList(env), today: today() });
+    const clients = await clientsList(env), dprojects = await dprojectsOf(D, Object.fromEntries(clients.map(c => [c.email, c.lang])));
+    return json({ ok: true, invoices, projects, dprojects, agreements: await agreementsAll(D), clients, today: today() });
   }
   if (q.get("brandZip")) { const em = clip(q.get("brandZip"), 254).toLowerCase(), c = await clientRow(D, em), uu = await userOf(env, em);
     return brandZip(env, await brandKit(D, em), (c && (c.company || c.name)) || (uu && uu.name) || em.split("@")[0]); }
@@ -51,7 +53,7 @@ export async function studioGet(request, env, q){
     const P = await prefsOf(D, em);
     const ag = await agreementOf(D, em), credits = (await D.prepare("SELECT * FROM credits WHERE email=? ORDER BY created_at DESC LIMIT 60").bind(em).all()).results;
     return json({ ok: true, client: cr, credits, credit: await creditOf(D, em), agreement: ag ? { ...ag.terms, carry: ag.carry, use: await usageOf(D, em, cycleOf(ag)) } : null, account: !!u0, files, delivered, brand: await brandOf(D, em), today: today(), user: { name: u.name, email: u.email, role: u.role || "customer", clientSince: u.clientSince || null, clientVia: u.clientVia || null, lang: u.lang || "ar", created: u.created || u.createdAt || null, google: !!u.google, log: (u.log || []).slice(-20) },
-      projects, tasks, invoices, activity, sends, prefs: { email_cats: P.email_cats, wa_cats: P.wa_cats, consent: P.consent, wa_phone: P.wa_phone ? "+" + P.wa_phone.replace(/\d(?=\d{4})/g, "•") : "", wa_consent_at: P.wa_consent_at, wa_withdrawn_at: P.wa_withdrawn_at } });
+      projects, tasks, invoices, dprojects: await dprojectsOf(D, { [em]: u.lang }, em), activity, sends, prefs: { email_cats: P.email_cats, wa_cats: P.wa_cats, consent: P.consent, wa_phone: P.wa_phone ? "+" + P.wa_phone.replace(/\d(?=\d{4})/g, "•") : "", wa_consent_at: P.wa_consent_at, wa_withdrawn_at: P.wa_withdrawn_at } });
   }
   if (q.get("view") === "notify") {
     const inbox = (await D.prepare("SELECT * FROM notifications WHERE recipient='studio' ORDER BY id DESC LIMIT 60").all()).results.map(parseA);

@@ -229,6 +229,13 @@ test("the workspace, from the first project to the clean-up", async ({ browser, 
   await S("invoicePay: too much", { action: "invoicePay", id: I1, amount: 5000 }, 400);
   await S("invoiceUnpay", { action: "invoiceUnpay", id: I1, index: 1 });
   expect((await S("invoicePay: again", { action: "invoicePay", id: I1, amount: 100, method: "Cash" })).status).toBe("overdue");
+  // a payment written down wrongly (26 Dec: a bank transfer saved as PayPal) is corrected where it is: same amount, same state
+  await S("invoicePayEdit", { action: "invoicePayEdit", id: I1, index: 1, method: "Bank transfer", date: day(-1), note: "By bank" });
+  await S("invoicePayEdit: no method", { action: "invoicePayEdit", id: I1, index: 1, method: "" }, 400);
+  await S("invoicePayEdit: prepaid credit", { action: "invoicePayEdit", id: I1, index: 0, method: "Cash" }, 409);
+  await S("invoicePayEdit: no such payment", { action: "invoicePayEdit", id: I1, index: 9, method: "Cash" }, 404);
+  const fixed = (await get("studio: the corrected payment", studio, "?admin=1&view=billing")).invoices.find(i => i.id === I1);
+  expect(fixed.payments[1]).toMatchObject({ amount: 100, method: "Bank transfer", date: day(-1), note: "By bank" }); expect(fixed.paid).toBe(250);
   await S("invoiceRemind", { action: "invoiceRemind", id: I1 });
   await S("invoiceSend", { action: "invoiceSend", id: I1 });
   await S("invoiceCover: list", { action: "invoiceCover", id: I1 });
