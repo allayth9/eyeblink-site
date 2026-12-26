@@ -6,8 +6,8 @@ import { json, randHex, SITE, h, siteSettings, later, rulesOf, RULES } from "../
 import { STATUSES, today, isDate, clip, parse, userOf, ST_LABEL, isMonth, gulf } from "../core.js";
 import { money, effStatus, cleanItems, invoiceWork, billPage, invoiceOf, invoiceArgs } from "../billing.js";
 import { monthReport, prevMonth, RINC, rcfgOf, dAdd, rNext, reportArgs, makeReport } from "../reports.js";
-import { CAT, waCard, ESSENTIAL, normPhone, prefsOf, waConfig, waReady, tgTok, tgApi, shortText, logSend, waSend, composeMail, tellData, tellAdmin, projWhere, tellClient, tplSample, retryRow } from "../notify.js";
-import { sendReport, runRules, digestData, digestMail, runDigest } from "../jobs.js";
+import { CAT, waCard, ESSENTIAL, normPhone, prefsOf, waConfig, waReady, tgTok, tgApi, shortText, logSend, waSend, composeMail, tellData, tellAdmin, projWhere, tplSample, retryRow } from "../notify.js";
+import { sendReport, runRules, digestData, digestMail, runDigest, dropStale, sendScheduled } from "../jobs.js";
 async function sendMonthReport({ ctx, d, env, D }) { const p = await D.prepare("SELECT * FROM projects WHERE id=?").bind(clip(d.project, 40)).first(); if (!p) return json({ ok: false }, 404);
   const month = isMonth(d.month) ? d.month : prevMonth(); await sendReport(ctx, env, D, p, month); return json({ ok: true, month }); }
 async function notifyPreview({ d, env, D }) {   // the send sheet: the exact e-mail, the WhatsApp text to copy, and which channels reach this client
@@ -85,16 +85,17 @@ async function rulesSave({ d, env }) {
 }
 async function rulesRun({ env, D }) { return json({ ok: true, ...(await runRules(env, D, true)) }); }   // "check now", outside the hour and the quiet hours
 async function pendingAnswer({ ctx, d, env, D, at }) {
+  await dropStale(D);
   const p = await D.prepare("SELECT * FROM pending_sends WHERE id=? AND done_at IS NULL").bind(+d.id || 0).first(); if (!p) return json({ ok: false, error: "gone" }, 404);
-  await D.prepare("UPDATE pending_sends SET done_at=?, outcome=? WHERE id=?").bind(at, d.action === "pendingSend" ? "sent" : "skipped", p.id).run();
+  const c = await D.prepare("UPDATE pending_sends SET done_at=?, outcome=? WHERE id=? AND done_at IS NULL").bind(at, d.action === "pendingSend" ? "sent" : "skipped", p.id).run(); if (!(c.meta && c.meta.changes)) return json({ ok: false, error: "gone" }, 404);   // two taps send once
   await D.prepare("UPDATE rule_log SET outcome=?, at=? WHERE rule=? AND key=?").bind(d.action === "pendingSend" ? "sent" : "skipped", at, p.rule, p.key).run();
   if (d.action === "pendingSend") later(ctx, tellAdmin(ctx, env, JSON.parse(p.t), p.kind, JSON.parse(p.extra)));
   return json({ ok: true, scheduled: !!(ctx.notify && ctx.notify.at) });
 }
 async function logView({ d, D }) { const r = await D.prepare("SELECT channel, payload FROM notify_log WHERE id=?").bind(+d.id || 0).first(); let p = null; try { p = JSON.parse(r && r.payload || "null"); } catch {}
   return p && p.html ? json({ ok: true, subject: p.subject, html: p.html }) : json({ ok: false, error: "gone" }, 404); }
-async function scheduledNow({ ctx, d, env, D, at }) { const r = await D.prepare("SELECT * FROM scheduled_sends WHERE id=? AND sent_at IS NULL AND cancelled_at IS NULL").bind(+d.id || 0).first(); if (!r) return json({ ok: false, error: "gone" }, 404);
-  await D.prepare("UPDATE scheduled_sends SET sent_at=? WHERE id=?").bind(at, r.id).run(); later(ctx, tellClient(env, JSON.parse(r.t), r.kind, JSON.parse(r.extra))); return json({ ok: true }); }
+async function scheduledNow({ ctx, d, env, D, at }) { await dropStale(D); const r = await D.prepare("SELECT * FROM scheduled_sends WHERE id=? AND sent_at IS NULL AND cancelled_at IS NULL").bind(+d.id || 0).first(); if (!r) return json({ ok: false, error: "gone" }, 404);
+  await D.prepare("UPDATE scheduled_sends SET sent_at=? WHERE id=?").bind(at, r.id).run(); later(ctx, sendScheduled(env, D, r)); return json({ ok: true }); }
 async function tplPreview({ d }) { const m = tplSample(clip(d.kind, 20), d.lang === "en" ? "en" : "ar"); return m ? json({ ok: true, ...m }) : json({ ok: false }, 400); }
 async function digestPreview({ env, D }) { const m = digestMail(await digestData(env, D)); return json({ ok: true, ...m }); }
 async function digestNow({ env, D }) { return json({ ok: true, ...(await runDigest(env, D, true)) }); }

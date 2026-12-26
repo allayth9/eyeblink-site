@@ -133,7 +133,7 @@
     if(r.tab==='tasks'){ var ts=!!r.sub&&/^T-/.test(r.sub); WOPEN=ts?r.sub:null; WSUB=ts||!r.sub?'tasks':r.sub; } if(r.tab==='billing') BOPEN=r.sub; if(r.tab==='support'){ SOPEN=r.sub; SPICK=!!r.sub; } if(r.tab==='team') teamRoute(r.sub); if(r.tab==='clients'&&!r.sub) PROF=null; if(r.tab==='orders'){ OPENCODE=r.sub; if(!r.sub){ OOPEN=null; OPICK=false; } }
     go(r.tab); if(r.tab==='clients'&&r.sub) loadProfile(r.sub); ROUTING=false; });
   function go(tab){ if($('#tsheet')) closeT(); if($('#dsheet')){ DED=null; closeDoc(); }   // a sheet left open never covers the next section (the phone's back button)
-    TAB=tab; route(); render(); if(tab==='orders') loadOrders(); if(tab==='clients') loadUsers(); if(tab==='tasks') loadWork(); if(tab==='notify') loadNotify(); if(tab==='billing') loadBilling(); if(tab==='reports') loadReports(); if(tab==='team') loadTeam(); if(tab==='support') loadSupport(); if(tab==='today'){ loadOrders(); loadTeam(); } scrollTo(0,0); }
+    TAB=tab; route(); render(); if(tab==='orders') loadOrders(); if(tab==='clients') loadUsers(); if(tab==='tasks') loadWork(); if(tab==='notify') loadNotify(); if(tab==='billing') loadBilling(); if(tab==='reports') loadReports(); if(tab==='team') loadTeam(); if(tab==='support') loadSupport(); if(tab==='today'){ loadOrders(); loadTeam(); loadWork(); loadBilling(); } scrollTo(0,0); }
   function goOrder(key){ TAB='orders'; OFILTER='all'; OOPEN=key; OPICK=true; render(); var d=document.querySelector('[data-okey="'+key+'"]'); if(d){ d.open=true; setTimeout(function(){ d.scrollIntoView({block:'start',behavior:'smooth'}); },40); d.classList.add('flash'); setTimeout(function(){ d.classList.remove('flash'); },1600); } }
 
   /* ---------- «Today»: what needs you, ranked; the week ahead; where the pipeline stands ---------- */
@@ -188,11 +188,13 @@
     var t0=todayISO(), now=new Date(), h=now.getHours(), al=alerts(), crit=al.filter(function(a){return a.lvl==='crit'}).length, warn=al.filter(function(a){return a.lvl==='warn'}).length;
     var live=ORDERS.filter(function(o){ return !o.demo; }), cur=(C.packages&&C.packages.currency)||'$';
     var open=live.filter(function(o){ return OPEN_ST.indexOf(o.status)>=0; }), pv=open.reduce(function(a,o){ return a+pnum(o.price||o.total); },0);
-    // money that came in, by month (the invoices of site requests: deposit and final), the last six months
-    var paidIn=function(mk){ var s=0; live.forEach(function(o){ [o.deposit&&o.deposit.invoice,o.invoice].forEach(function(v){ if(v&&String(v.at||'').slice(0,7)===mk) s+=+v.amount||0; }); }); return s; };
+    // money that came in, by month, the last six months: the invoices of site requests (deposit and final), the clients' payments less what was refunded, and their advances (counted when they came, not when an invoice uses them)
+    var paidIn=function(mk){ var s=0; live.forEach(function(o){ [o.deposit&&o.deposit.invoice,o.invoice].forEach(function(v){ if(v&&String(v.at||'').slice(0,7)===mk) s+=+v.amount||0; }); });
+      ((BILL&&BILL.invoices)||[]).forEach(function(x){ var k=x.paid?1-(+x.refunded||0)/x.paid:1; if(x.currency===cur) (x.payments||[]).forEach(function(p){ if(!p.credit&&String(p.date||'').slice(0,7)===mk) s+=(+p.amount||0)*k; }); });
+      ((BILL&&BILL.advances)||[]).forEach(function(a){ if(a.currency===cur&&String(a.date||'').slice(0,7)===mk) s+=+a.amount||0; }); return Math.round(s*100)/100; };
     var months=[]; for(var i=5;i>=0;i--){ var d=new Date(now.getFullYear(),now.getMonth()-i,1); months.push({k:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2),l:d.toLocaleDateString('ar-u-nu-latn',{month:'short'})}); }
     months.forEach(function(m){ m.v=paidIn(m.k); }); var month=months[5].v, prev=months[4].v, mmax=Math.max.apply(null,months.map(function(m){return m.v}))||1;
-    var delta=prev?Math.round((month-prev)*100/prev):null;
+    var inAll=!LIVE||(ORD_READY&&BILL&&BILL.invoices), delta=inAll&&prev?Math.round((month-prev)*100/prev):null;   // both halves have arrived: until then «—», never a part of the sum
     // what clients still owe (workspace invoices)
     var invs=(BILL&&BILL.invoices)||[], ic=(invs[0]&&invs[0].currency)||cur, due=0, over=0, overN=0;
     invs.forEach(function(x){ var b=pnum(x.balance); if(x.state==='overdue'){ over+=b; overN++; } else if(x.state==='pending'||x.state==='partial') due+=b; });
@@ -231,7 +233,7 @@
         '<p>'+(crit?'<b class="lv crit">'+crit+' '+(crit>1?'أمور عاجلة':'أمر عاجل')+'</b> ':'')+(warn?'<b class="lv warn">'+warn+' بحاجة إلى انتباه</b> ':'')+(!crit&&!warn&&(ORD_READY||!LIVE)?'<b class="lv good">كل شيء تحت السيطرة</b>':'')+'</p></div>'+
         '<div class="tdy-act"><button class="btn primary" type="button" data-gonew>+ فرصة جديدة</button></div></section>'+
       '<div class="td2-kpis">'+
-        card('', '<div class="td2-ch"><h3>المقبوض هذا الشهر</h3>'+(delta!==null?'<span class="tag '+(delta>=0?'c-good':'c-crit')+'">'+(delta>=0?'+':'')+delta+'% عن الشهر الماضي</span>':'')+'</div><b class="td2-big" dir="ltr">'+esc(pfmt(month,cur))+'</b>'+
+        card('', '<div class="td2-ch"><h3>المقبوض هذا الشهر</h3>'+(delta!==null?'<span class="tag '+(delta>=0?'c-good':'c-crit')+'">'+(delta>=0?'+':'')+delta+'% عن الشهر الماضي</span>':'')+'</div><b class="td2-big" dir="ltr">'+(inAll?esc(pfmt(month,cur)):'—')+'</b>'+
           '<div class="td2-bars">'+months.map(function(m,i){ return '<div><i style="height:'+Math.max(4,Math.round(m.v/mmax*58))+'px"'+(i===5?' class="on"':'')+'></i><span>'+esc(m.l)+'</span></div>'; }).join('')+'</div>')+
         card('', '<div class="td2-ch"><h3>مستحق ومتأخر</h3><button type="button" class="td2-lnk" data-go=\'{"tab":"billing"}\'>الفوترة</button></div><b class="td2-big c-warn" dir="ltr">'+(BILL?esc(pfmt(due,ic)):'—')+'</b><small class="muted">مستحق من فواتير العملاء</small>'+
           (over?'<button type="button" class="td2-over" data-go=\'{"tab":"billing"}\'><i></i><b dir="ltr">'+esc(pfmt(over,ic))+'</b><span>متأخر · '+overN+(overN>1?' فواتير':' فاتورة')+'</span></button>':'<span class="td2-ok"><i></i>لا شيء متأخر</span>'))+

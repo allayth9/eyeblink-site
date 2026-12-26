@@ -416,8 +416,8 @@
     b.includes=L.includes.slice(); b.excludes=L.excludes.slice(); return b; }
   // Laith sets any stage's percentage; the stages after it share what is left, in whole numbers (35 → 33 and 32)
   // (a digital project's stage that has an invoice is locked: it keeps its share)
-  function dSplit(sc,from){ var rest=sc.filter(function(x,i){ return i>from&&!x.lock&&!x.link; }), n=rest.length; if(!n) return;
-    var left=Math.max(0,100-dSum(sc.filter(function(x,i){ return i<=from||x.lock||x.link; }))), each=Math.floor(left/n), extra=Math.round((left-each*n)*100)/100;
+  function dSplit(sc,from){ var rest=sc.filter(function(x,i){ return i>from&&!x.lock&&!x.fix; }), n=rest.length; if(!n) return;
+    var left=Math.max(0,100-dSum(sc.filter(function(x,i){ return i<=from||x.lock||x.fix; }))), each=Math.floor(left/n), extra=Math.round((left-each*n)*100)/100;
     rest.forEach(function(x){ var one=Math.min(1,extra); x.pct=Math.round((each+one)*100)/100; extra=Math.round((extra-one)*100)/100; }); }
   function dSum(sc){ return Math.round((sc||[]).reduce(function(a,x){ return a+(+x.pct||0); },0)*100)/100; }
   // the agreement's kind, in the editor: video, or one of the four digital kinds
