@@ -28,15 +28,20 @@ test("an invoice says what it is for: a site's or an app's installment, extra wo
   await expect(row(I0.no).locator(".kd"), "an older invoice counts as content").toHaveText("محتوى");
 
   // from a new invoice: the project does not exist yet, so it is written down first, and its first installment is the invoice above
+  const amounts = (...want) => expect.poll(() => panel.locator(".dsch [data-dpa], .dsch .dpk .dsamt").evaluateAll(L => L.map(e => +(e.value || e.textContent).replace(/[^\d.]/g, "")))).toEqual(want);
   await panel.click("[data-bnew]"); await panel.selectOption(".bform [name=email]", EM);
   await panel.click(".bkind [data-dpnew]");
   await panel.fill('[data-dpv="name"]', "موقع لمسة"); await panel.fill('[data-dpv="value"]', "6000");
-  await expect(panel.locator(".dsch .dsamt")).toHaveText(["$3000", "$1500", "$1500"]);
-  await panel.fill('[data-dpp="0"]', "40"); await expect(panel.locator(".dsch .dsamt"), "the later ones share the rest").toHaveText(["$2400", "$1800", "$1800"]);
+  await amounts(3000, 1500, 1500);
+  // an amount typed as agreed stays to the cent, and the later ones share the rest; a percentage works as before
+  await panel.fill('[data-dpa="0"]', "1450"); await amounts(1450, 2275, 2275); await expect(panel.locator('[data-dpp="0"]')).toHaveValue("24.17"); await expect(panel.locator(".dssum")).toHaveText("المجموع 100%");
+  await panel.fill('[data-dpa="2"]', "2000"); await expect(panel.locator(".dssum"), "what is missing, in money").toContainText("ينقص $275");
+  await panel.fill('[data-dpp="0"]', "40"); await amounts(2400, 1600, 2000);   // the third was typed: it stays
+  await panel.fill('[data-dpa="2"]', ""); await panel.fill('[data-dpp="0"]', "40"); await amounts(2400, 1800, 1800);   // emptied, it shares again
   // the older invoice is not 40% of the value: the installment takes its amount, the others share the rest; let go, the percentages come back
-  await panel.check('[data-dpk="0"]'); await expect(panel.locator(".dsch .dsamt")).toHaveText(["$3000", "$1500", "$1500"]);
+  await panel.check('[data-dpk="0"]'); await amounts(3000, 1500, 1500);
   await expect(panel.locator('[data-dpp="0"]')).toHaveValue("50"); await expect(panel.locator('[data-dpp="0"]')).toBeDisabled();
-  await panel.uncheck('[data-dpk="0"]'); await expect(panel.locator(".dsch .dsamt")).toHaveText(["$2400", "$1800", "$1800"]); await expect(panel.locator('[data-dpp="0"]')).toBeEnabled();
+  await panel.uncheck('[data-dpk="0"]'); await amounts(2400, 1800, 1800); await expect(panel.locator('[data-dpp="0"]')).toBeEnabled();
   await panel.check('[data-dpk="0"]');
   await expect(panel.locator('[data-dpl="0"] option')).toHaveText([I0.no + " · $3000"]);
   await panel.click(".dpf [type=submit]");
@@ -71,22 +76,22 @@ test("an invoice says what it is for: a site's or an app's installment, extra wo
   await post({ ...one, dproject: site.id, dstage: "ds_none" }, 404);
   await post({ ...one, currency: "€", dproject: site.id, dstage: s3 }, 409);   // not the project's currency
   await post({ ...one, client_email: OTHER, dproject: site.id, dstage: s3 }, 404);   // another client's project
-  const cut = { action: "dprojectSave", id: site.id, kind: "site", name: "موقع لمسة", currency: "€" }, was = site.stages.map(s => ({ id: s.id, label: s.label, pct: s.pct }));
+  const cut = { action: "dprojectSave", id: site.id, kind: "site", name: "موقع لمسة", currency: "€" }, was = site.stages.map(s => ({ id: s.id, label: s.label, amount: s.amount }));
   await post({ ...cut, value: 6000, schedule: was.slice(0, 1).concat(was[2]) }, 409);   // an invoiced installment is not removed
   await post({ ...cut, value: 4000, schedule: was }, 400);   // less than what is invoiced
-  await post({ ...cut, value: 6000, schedule: was.map((s, i) => i === 2 ? { ...s, pct: 10 } : s) }, 400);   // does not add up
+  await post({ ...cut, value: 6000, schedule: was.map((s, i) => i === 2 ? { ...s, amount: 10 } : s) }, 400);   // does not add up
   // a larger value: the invoiced installments keep their amounts, the rest goes to the others
-  await post({ ...cut, value: 8000, schedule: [was[0], was[1], { ...was[2], pct: 20 }, { label: "عند اكتمال التطوير البرمجي", pct: 23.75 }] });
+  await post({ ...cut, value: 8000, schedule: [was[0], was[1], { ...was[2], amount: 1600 }, { label: "عند اكتمال التطوير البرمجي", amount: 1900 }] });
   const after = (await bill()).dprojects.find(p => p.id === site.id);
   expect(after.stages.map(s => s.amount)).toEqual([3000, 1500, 1600, 1900]); expect(after.currency, "amounts already invoiced keep their currency").toBe("$");
   const titles = async (...ids) => { const L = (await bill()).invoices; return ids.map(id => L.find(x => x.id === id).title); };
   expect(await titles(I0.id, I2.id), "the invoices follow the new number of installments").toEqual(["موقع لمسة · الدفعة 1 من 4", "موقع لمسة · الدفعة 2 من 4"]);
   // an older invoice of another amount, linked: the installment takes it and the rest is shared again; two linked to one invoice, or another currency, are refused
   const old = await post({ ...one, items: [{ desc: "x", qty: 1, unit: 700 }] }), two = { action: "dprojectSave", email: EM, kind: "store", name: "متجر لمسة", value: 1000, currency: "$" };
-  await post({ ...two, schedule: [{ label: "أولى", pct: 50, link: old.id }, { label: "ثانية", pct: 50, link: old.id }] }, 409);
-  await post({ ...two, currency: "€", schedule: [{ label: "أولى", pct: 70, link: old.id }, { label: "ثانية", pct: 30 }] }, 409);
-  await post({ ...two, schedule: [{ label: "أولى", pct: 50, link: old.id }, { label: "ثانية", pct: 50 }] }, 400);
-  const shop = await post({ ...two, schedule: [{ label: "أولى", pct: 70, link: old.id }, { label: "ثانية", pct: 30 }] });
+  await post({ ...two, schedule: [{ label: "أولى", link: old.id }, { label: "ثانية", link: old.id }] }, 409);
+  await post({ ...two, currency: "€", schedule: [{ label: "أولى", link: old.id }, { label: "ثانية", amount: 300 }] }, 409);
+  await post({ ...two, schedule: [{ label: "أولى", link: old.id }, { label: "ثانية", amount: 500 }] }, 400);
+  const shop = await post({ ...two, schedule: [{ label: "أولى", link: old.id }, { label: "ثانية", amount: 300 }] });
   expect((await bill()).dprojects.find(p => p.id === shop.id).stages.map(s => [s.amount, s.invoice && s.invoice.total])).toEqual([[700, 700], [300, null]]);
   // moved to another client, an invoice leaves the project behind and its installment is free
   await post({ ...one, id: old.id, client_email: OTHER });
@@ -102,7 +107,7 @@ test("an invoice says what it is for: a site's or an app's installment, extra wo
   await post({ action: "invoicePay", id: again.id, amount: 500, method: "تحويل بنكي" });
   expect((await bill()).dprojects.find(p => p.id === site.id).stages[1].invoice.state).toBe("partial");
   // an existing invoice changes what it is for: its own title follows, and back to content it lets go
-  const app = await post({ action: "dprojectSave", email: EM, kind: "app", name: "تطبيق لمسة", value: 90, currency: "$", schedule: [{ label: "كامل المبلغ", pct: 100 }] });
+  const app = await post({ action: "dprojectSave", email: EM, kind: "app", name: "تطبيق لمسة", value: 90, currency: "$", schedule: [{ label: "كامل المبلغ", amount: 90 }] });
   const free = await post({ ...one, items: [{ desc: "Reel", qty: 1, unit: 90 }], send: true }), kind = async () => { const x = (await bill()).invoices.find(v => v.id === free.id); return [x.dproject_id, x.dstage_id, x.title]; };
   const full = (await bill()).dprojects.find(p => p.id === app.id).stages[0].id;
   expect((await post({ action: "invoiceKind", id: free.id, dproject: site.id, dstage: s3 }, 409)).error, "not that installment's amount").toBe("stage amount");
@@ -125,6 +130,14 @@ test("an invoice says what it is for: a site's or an app's installment, extra wo
 
   // the projects' own page, on a phone as well: nothing wider than the screen
   await panel.reload(); await panel.click("[data-dps]"); await expect(panel.locator(".dpc", { hasText: "موقع لمسة" }).locator(".inst .r")).toHaveCount(4);
+  // an amount changed there is kept as typed, and saving again with nothing changed moves nothing
+  const site2 = async () => (await bill()).dprojects.find(p => p.id === site.id).stages.map(s => s.amount), edit = panel.locator(`[data-dpe="${site.id}"]`);
+  await edit.click(); await panel.fill('[data-dpa="2"]', "1450.5"); await amounts(3000, 1500, 1450.5, 2049.5); await panel.click(".dpf [type=submit]"); await expect(edit).toBeVisible({ timeout: 10_000 });
+  await edit.click(); await panel.click(".dpf [type=submit]"); await expect(edit).toBeVisible({ timeout: 10_000 }); expect(await site2()).toEqual([3000, 1500, 1450.5, 2049.5]);
+  // typed cents survive a stage added on a later visit (1450 of 4333 reads 33.46%, which is 1449.82)
+  const odd = await post({ action: "dprojectSave", email: EM, kind: "app", name: "تطبيق ثانٍ", value: 4333, currency: "$", schedule: [{ label: "أ", amount: 1450 }, { label: "ب", amount: 2883 }] });
+  await panel.reload(); await panel.locator("[data-dps]").click(); await panel.locator(`[data-dpe="${odd.id}"]`).click(); await panel.click("[data-dpadd]"); expect(await panel.locator('[data-dpa="0"]').inputValue()).toBe("1450");
+  await panel.click(".dpf [data-dpx] >> nth=0");
   await panel.setViewportSize({ width: 390, height: 844 }); expect(await panel.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

@@ -35,6 +35,27 @@ export async function sendReport(ctx, env, D, p, month){
   await D.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("rep:" + p.id + ":" + month, now()).run();
   return R;
 }
+// a message that waits (for the studio's yes in Today, or for the hour it was given) goes only while its reason stands: the invoice is still
+// owed, the version unanswered, the details missing. An invoice that changed since is let go too, and the rules ask again with its new numbers
+export async function dropStale(D){
+  const at = now(), TASK = s => "SELECT id FROM tasks WHERE status IN (" + s + ")";
+  const gone = (await D.prepare(`SELECT id, rule, key FROM pending_sends p WHERE done_at IS NULL AND (
+      (rule IN ('invSoon','invDue','invFollow') AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.id=p.key AND i.status IN ('pending','partial') AND i.sent_at IS NOT NULL AND i.updated_at<=p.created_at AND (p.rule<>'invSoon' OR i.due_date>=?)))
+      OR (rule='review' AND key NOT IN (SELECT id FROM deliverables WHERE status='sent' AND task_id IN (${TASK("'feedback','final'")})))
+      OR (rule='info' AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.status='info' AND p.key=t.id||':'||t.updated_at)))`).bind(gulf().toISOString().slice(0, 10)).all()).results;
+  await D.batch([...gone.flatMap(p => [D.prepare("UPDATE pending_sends SET done_at=?, outcome='stale' WHERE id=? AND done_at IS NULL").bind(at, p.id), D.prepare("DELETE FROM rule_log WHERE rule=? AND key=? AND outcome='asked'").bind(p.rule, p.key)]),
+    D.prepare(`UPDATE scheduled_sends SET cancelled_at=? WHERE sent_at IS NULL AND cancelled_at IS NULL AND (
+      (kind IN ('invoiceSoon','invoiceDue','invoiceFollow') AND json_extract(extra,'$.no') NOT IN (SELECT no FROM invoices WHERE status IN ('pending','partial')))
+      OR (kind='invoice' AND json_extract(extra,'$.no') IN (SELECT no FROM invoices WHERE status='cancelled'))
+      OR (kind='reviewWaiting' AND json_extract(t,'$.id') NOT IN (${TASK("'feedback','final'")})) OR (kind='infoWaiting' AND json_extract(t,'$.id') NOT IN (${TASK("'info'")})))`).bind(at)]);
+}
+// a scheduled message, when its hour comes: an invoice is read again, so it says what is owed today
+export async function sendScheduled(env, D, r){
+  let t = JSON.parse(r.t), extra = JSON.parse(r.extra);
+  if (/^invoice(Soon|Due|Follow)?$/.test(r.kind)) { const row = await D.prepare("SELECT i.*, p.name AS project_name FROM invoices i LEFT JOIN projects p ON p.id=i.project_id WHERE i.no=?").bind(extra.no || "").first();
+    if (row) { const a = invoiceArgs(parseI(row), r.kind); t = a.t; extra = { ...a.extra, ch: extra.ch, studioNote: extra.studioNote }; } }
+  return tellClient(env, t, r.kind, extra);
+}
 // ---- automatic messages (Phase 3): each rule fires once per item (rule_log), inside the quiet hours (Gulf time),
 // at most one message a day per client (the next run sends the rest). "ask" rules wait in Today (pending_sends). ----
 export async function runRules(env, D, force, dry){
@@ -43,6 +64,7 @@ export async function runRules(env, D, force, dry){
   if (!force) { const last = await D.prepare("SELECT v FROM meta WHERE k='rsweep'").first(); if (last && Date.now() - +last.v < 3600e3) return { wait: true };
     await D.prepare("INSERT INTO meta (k, v) VALUES ('rsweep', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(Date.now())).run();
     await D.prepare("UPDATE notify_log SET payload=NULL WHERE status='sent' AND payload IS NOT NULL AND at<?").bind(new Date(Date.now() - 60 * 864e5).toISOString()).run(); }
+  if (!dry) await dropStale(D);
   const dayStart = new Date(Date.parse(td + "T00:00:00Z") - 4 * 3600e3).toISOString(), out = [];
   const told = new Set((await D.prepare("SELECT DISTINCT recipient FROM rule_log WHERE at>=? AND outcome='sent'").bind(dayStart).all()).results.map(r => r.recipient));
   const got = async (rule, key) => (await D.prepare("SELECT outcome, at FROM rule_log WHERE rule=? AND key=?").bind(rule, key).first()) || null;
@@ -163,9 +185,10 @@ export async function sweepNotify(env){ try {
   const rows = (await D.prepare("SELECT * FROM notify_log WHERE status='retry' AND next_try_at<=? ORDER BY id LIMIT 10").bind(now()).all()).results;
   for (const r of rows) await retryRow(env, D, r);
   // sends the admin scheduled for later (claimed first, so two sweeps never send twice)
+  await dropStale(D);
   const sch = (await D.prepare("SELECT * FROM scheduled_sends WHERE sent_at IS NULL AND cancelled_at IS NULL AND at<=? ORDER BY at LIMIT 10").bind(now()).all()).results;
   for (const r of sch) { const c = await D.prepare("UPDATE scheduled_sends SET sent_at=? WHERE id=? AND sent_at IS NULL").bind(now(), r.id).run();
-    if (c.meta && c.meta.changes) await tellClient(env, JSON.parse(r.t), r.kind, JSON.parse(r.extra)).catch(() => {}); }
+    if (c.meta && c.meta.changes) await sendScheduled(env, D, r).catch(() => {}); }
   // the automatic messages (Notifications → rules): at most hourly, inside the quiet hours; then the studio's morning digest
   await runRules(env, D);
   await runDigest(env, D);

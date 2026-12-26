@@ -55,17 +55,28 @@
     DPV={id:p?p.id:'',email:p?p.client_email:em||'',kind:p?p.kind:'site',name:p?p.name:'',value:p?p.value:'',cur:p?p.currency:'$',extras:p?p.extras:0,back:back||'',
       sc:p?p.stages.map(function(s){ return {id:s.id,h:s.label,pct:s.pct,amount:s.amount,lock:!!s.invoice,inv:s.invoice}; }):!en&&D&&D.length?JSON.parse(JSON.stringify(D)):dStages(en?'en':'ar',DDIG.schedule)};
     dpWeigh(); BFORM=null; BOPEN=null; IMP=null; route(); renderBilling(); scrollTo(0,0); }
-  function dpWeigh(){ DPV.sc.forEach(function(x){ x.w=+x.pct||0; }); }
-  function dpFix(x){ return x.lock||x.link; }
-  // a new value, or an older invoice linked: an installment that has an invoice carries its amount, the others share the rest in the proportions they had
-  function dpScale(){ var S=DPV.sc, v=pnum(DPV.value), held=S.filter(dpFix), open=S.filter(function(x){ return !dpFix(x); }), r2=function(n){ return Math.round(n*100)/100; }; if(!held.length){ S.forEach(function(x){ x.pct=x.w; }); return; }
-    held.forEach(function(x){ x.pct=v?r2(x.amount/v*100):0; }); var left=Math.max(0,100-dSum(held)), w=open.reduce(function(a,x){ return a+x.w; },0), got=0;
-    open.forEach(function(x,i){ x.pct=i===open.length-1?r2(left-got):r2(w?left*x.w/w:left/open.length); got+=x.pct; }); }
-  function dpSumHTML(){ var s=dSum(DPV.sc), ok=Math.abs(s-100)<=.1; return '<span class="small dssum'+(ok?'':' bad')+'">المجموع <b dir="ltr">'+(ok?100:s)+'%</b>'+(ok?'':' · يجب أن يكون 100%')+'</span>'; }
-  function dpRowAmt(x){ return mny(dpFix(x)?x.amount:pnum(DPV.value)*(+x.pct||0)/100,DPV.cur||'$'); }
+  // an installment holds an amount; its percentage is read from it. Fixed (lock: it has an invoice; fix: its amount was typed, or came with an
+  // older invoice) keeps that amount, the others share the rest of the value by their weights, and the last of them takes the cents
+  function dpFix(x){ return x.lock||x.fix; }
+  function r2(n){ return Math.round(n*100)/100; }
+  function dpTot(){ return r2(DPV.sc.reduce(function(a,x){ return a+(+x.amount||0); },0)); }
+  function dpWeigh(){ var v=pnum(DPV.value); DPV.sc.forEach(function(x){ x.w=v?+x.amount||0:+x.pct||0; }); }
+  function dpShare(from){ var S=DPV.sc, v=pnum(DPV.value), open=S.filter(function(x,i){ return i>from&&!dpFix(x); }), W=open.reduce(function(a,x){ return a+x.w; },0), left, got=0;
+    if(!v){ S.forEach(function(x){ if(!dpFix(x)){ x.pct=x.w; x.amount=0; } }); return; }
+    left=Math.max(0,r2(v-S.reduce(function(a,x){ return open.indexOf(x)<0?a+(+x.amount||0):a; },0)));
+    open.forEach(function(x,i){ x.amount=i===open.length-1?r2(left-got):r2(W?left*x.w/W:left/open.length); got=r2(got+x.amount); });
+    S.forEach(function(x){ x.pct=r2(x.amount/v*100); });
+    var last=S.filter(function(x){ return !dpFix(x); }).pop(); if(last&&dpTot()===r2(v)) last.pct=r2(last.pct+100-dSum(S)); }
+  // the percentages as typed or split, turned into amounts; an amount that already reads as its percentage stays to the cent
+  function dpMoney(){ var S=DPV.sc, v=pnum(DPV.value), open=S.filter(function(x){ return !dpFix(x); }), last=open[open.length-1]; open.forEach(function(x){ if(!v||r2((+x.amount||0)/v*100)!==r2(+x.pct||0)) x.amount=r2(v*(+x.pct||0)/100); });
+    if(last&&Math.abs(dSum(S)-100)<=.1) last.amount=r2(v-dpTot()+last.amount); dpWeigh(); }
+  function dpSumHTML(){ var v=r2(pnum(DPV.value)), d=r2(v-dpTot()), ok=v?!d:Math.abs(dSum(DPV.sc)-100)<=.1;
+    return '<span class="small dssum'+(ok?'':' bad')+'">المجموع <b dir="ltr">'+(ok?100:dSum(DPV.sc))+'%</b>'+(ok?'':' · '+(v?(d>0?'ينقص ':'يزيد ')+'<bdi dir="ltr">'+esc(mny(Math.abs(d),DPV.cur||'$'))+'</bdi> عن قيمة المشروع':'يجب أن يكون 100%'))+'</span>'; }
+  function dpRowAmt(x){ return mny(+x.amount||0,DPV.cur||'$'); }
   // installments whose invoice was made before the project was written down: each can take one of the client's invoices
   function dpOld(){ return (BILL.invoices||[]).filter(function(x){ return x.client_email===DPV.email&&!x.dstage_id&&x.status!=='cancelled'&&x.status!=='refunded'&&x.currency===(DPV.cur||'$'); }); }
-  function dpTie(x,v){ if(v){ x.link=v.id; x.amount=v.total; } else delete x.link; dpScale(); }
+  function dpFree(){ DPV.sc.forEach(function(x){ if(x.link){ delete x.link; delete x.fix; } }); }
+  function dpTie(x,v){ if(v){ x.link=v.id; x.fix=1; x.amount=v.total; } else { delete x.link; delete x.fix; } dpShare(-1); }
   function dpLinks(){ var V=DPV, open=V.sc.filter(function(x){ return !x.lock; }), C=dpOld();
     if(!C.length||!open.length) return '';
     return '<div class="field"><label>دفعات وصلت قبل اليوم</label><div class="inst">'+V.sc.map(function(x,i){ if(x.lock) return '';
@@ -80,30 +91,32 @@
         '<div class="field"><label>العملة</label><input data-dpv="cur" dir="ltr" maxlength="8" value="'+esc(V.cur)+'"'+(held?' disabled':'')+'></div></div>'+
       '<div class="field"><label>جدول الدفعات</label><div class="ditems dsch"><div class="dih"><span>المرحلة</span><span>النسبة %</span><span>المبلغ</span><span></span></div>'+
         V.sc.map(function(x,i){ return x.lock?'<div class="dirow dpk"><span class="dpn">'+esc(x.h)+'<small>'+dpSay({invoice:x.inv,amount:x.amount})+' · <bdi dir="ltr">'+esc(x.inv.no)+'</bdi></small></span><span class="dpp" dir="ltr">'+x.pct+'%</span><b class="dsamt" dir="ltr">'+esc(dpRowAmt(x))+'</b><span></span></div>'
-          :'<div class="dirow"><input class="dpn" data-dph="'+i+'" dir="auto" maxlength="140" value="'+esc(x.h)+'" placeholder="متى تُدفع، مثال: عند اعتماد التصميم" aria-label="مرحلة الدفعة '+DORD[i]+'"><input data-dpp="'+i+'" type="number" min="0" max="100" step="any" value="'+esc(x.pct)+'" dir="ltr" aria-label="نسبة الدفعة '+DORD[i]+'"'+(x.link?' disabled':'')+'><b class="dsamt" dir="ltr">'+esc(dpRowAmt(x))+'</b>'+(V.sc.length>1?'<button class="btn sm" type="button" data-dpdel="'+i+'" aria-label="حذف الدفعة '+DORD[i]+'">×</button>':'<span></span>')+'</div>'; }).join('')+
+          :'<div class="dirow"><input class="dpn" data-dph="'+i+'" dir="auto" maxlength="140" value="'+esc(x.h)+'" placeholder="متى تُدفع، مثال: عند اعتماد التصميم" aria-label="مرحلة الدفعة '+DORD[i]+'"><input data-dpp="'+i+'" type="number" min="0" max="100" step="any" value="'+esc(x.pct)+'" dir="ltr" aria-label="نسبة الدفعة '+DORD[i]+'"'+(x.link?' disabled':'')+'><input class="dsa" data-dpa="'+i+'" type="number" min="0" step="any" value="'+esc(x.amount||'')+'" placeholder="0" dir="ltr" aria-label="مبلغ الدفعة '+DORD[i]+'"'+(x.link?' disabled':'')+'>'+(V.sc.length>1?'<button class="btn sm" type="button" data-dpdel="'+i+'" aria-label="حذف الدفعة '+DORD[i]+'">×</button>':'<span></span>')+'</div>'; }).join('')+
         '<div class="actions">'+(V.sc.length<DORD.length?'<button class="btn sm" type="button" data-dpadd>+ دفعة</button>':'')+'<span class="dps">'+dpSumHTML()+'</span></div>'+
-        '<p class="small muted dsnote">'+(held?'الدفعة التي صدرت فاتورتها ثابتة، والباقي يتوزّع على ما بعدها.':'اكتب نسبة أي دفعة، وتتوزّع الدفعات التي بعدها على الباقي وحدها.')+'</p></div></div>'+
+        '<p class="small muted dsnote">'+(held?'الدفعة التي صدرت فاتورتها ثابتة، والباقي يتوزّع على ما بعدها.':'اكتب نسبة أي دفعة أو مبلغها، ويتوزّع الباقي على ما بعدها.')+'</p></div></div>'+
       '<div class="dplk">'+dpLinks()+'</div>'+
       '<div class="actions"><button class="btn primary sm" type="submit">احفظ المشروع</button><button class="btn sm" type="button" data-dpx>إلغاء</button>'+(V.id&&!held&&!V.extras?'<button class="btn sm danger" type="button" data-dprm>حذف المشروع</button>':'')+'</div></form></div></div>'; }
   function dpPane(){ return DPV.list?dpList():dpEdit(); }
   // the numbers follow what is typed, without redrawing the field being typed in
-  function dpSync(){ var f=document.querySelector('.dpf'); if(!f) return; var am=f.querySelectorAll('.dsamt'), pp=f.querySelectorAll('.dpk .dpp'), h=0;
-    DPV.sc.forEach(function(x,i){ am[i].textContent=dpRowAmt(x); if(x.lock) pp[h++].textContent=x.pct+'%'; else { var n=f.querySelector('[data-dpp="'+i+'"]'); if(n!==document.activeElement) n.value=x.pct; n.disabled=!!x.link; } });
+  function dpSync(){ var f=document.querySelector('.dpf'); if(!f) return; var A=document.activeElement, am=f.querySelectorAll('.dpk .dsamt'), pp=f.querySelectorAll('.dpk .dpp'), h=0;
+    DPV.sc.forEach(function(x,i){ if(x.lock){ am[h].textContent=dpRowAmt(x); pp[h++].textContent=x.pct+'%'; return; }
+      [['p',x.pct],['a',x.amount||'']].forEach(function(k){ var n=f.querySelector('[data-dp'+k[0]+'="'+i+'"]'); if(n!==A) n.value=k[1]; n.disabled=!!x.link; }); });
     f.querySelector('.dps').innerHTML=dpSumHTML(); f.querySelector('.dplk').innerHTML=dpLinks(); }
   document.addEventListener('input',function(e){ var t=e.target; if(TAB!=='billing'||!DPV||!t.closest('.dpf')) return;
-    if(t.dataset.dpv){ DPV[t.dataset.dpv]=t.value; if(t.dataset.dpv==='cur') DPV.sc.forEach(function(x){ delete x.link; }); if(t.dataset.dpv!=='name'){ dpScale(); dpSync(); } return; }
+    if(t.dataset.dpv){ DPV[t.dataset.dpv]=t.value; if(t.dataset.dpv==='cur') dpFree(); if(t.dataset.dpv!=='name'){ dpShare(-1); dpSync(); } return; }
     if(t.dataset.dph){ DPV.sc[+t.dataset.dph].h=t.value; return; }
-    if(t.dataset.dpp){ var i=+t.dataset.dpp; DPV.sc[i].pct=Math.max(0,Math.min(100,parseFloat(t.value)||0)); dSplit(DPV.sc,i); dpWeigh(); dpSync(); } });
+    if(t.dataset.dpp){ var i=+t.dataset.dpp; delete DPV.sc[i].fix; DPV.sc[i].pct=Math.max(0,Math.min(100,parseFloat(t.value)||0)); dSplit(DPV.sc,i); dpMoney(); dpSync(); return; }
+    if(t.dataset.dpa){ var k=+t.dataset.dpa, y=DPV.sc[k]; if(t.value) y.fix=1; else delete y.fix; y.amount=r2(Math.max(0,parseFloat(t.value)||0)); dpShare(k); dpSync(); } });
   document.addEventListener('change',function(e){ var t=e.target; if(TAB!=='billing') return;
     if(t.name==='bds'){ bKindPick(t.closest('.bform'),BFORM.dp,t.value); return; }
     if(!DPV||!t.closest('.dpf')) return;
-    if(t.hasAttribute('data-dpc')){ DPV.email=t.value; DPV.sc.forEach(function(x){ delete x.link; }); dpScale(); renderBilling(); return; }
+    if(t.hasAttribute('data-dpc')){ DPV.email=t.value; dpFree(); dpShare(-1); renderBilling(); return; }
     if(t.dataset.dpk){ dpTie(DPV.sc[+t.dataset.dpk],t.checked&&dpOld().filter(function(v){ return !DPV.sc.some(function(y){ return y.link===v.id; }); })[0]);
       dpSync(); var c=document.querySelector('[data-dpk="'+t.dataset.dpk+'"]'); if(c) c.focus(); return; }
     if(t.dataset.dpl){ var k=t.dataset.dpl; dpTie(DPV.sc[+k],dpOld().filter(function(v){ return v.id===t.value; })[0]); dpSync(); var s=document.querySelector('[data-dpl="'+k+'"]'); if(s) s.focus(); } });
   document.addEventListener('submit',function(e){ var f=e.target; if(!f.classList||!f.classList.contains('dpf')) return; e.preventDefault(); var V=DPV;
     if(!V.email){ f.querySelector('[data-dpc]').focus(); toast('اختر العميل',true); return; }
-    bpost({action:'dprojectSave',id:V.id||undefined,email:V.email,kind:V.kind,name:V.name,value:V.value,currency:V.cur,schedule:V.sc.map(function(x){ return {id:x.id,label:x.h,pct:x.pct,link:x.link}; })},f.querySelector('[type=submit]'),'حُفظ المشروع')
+    bpost({action:'dprojectSave',id:V.id||undefined,email:V.email,kind:V.kind,name:V.name,value:V.value,currency:V.cur,schedule:V.sc.map(function(x){ return {id:x.id,label:x.h,amount:x.amount,link:x.link}; })},f.querySelector('[type=submit]'),'حُفظ المشروع')
       .then(function(j){ if(!j.ok) return; if(V.back){ DPN=j.id; DPV=null; } else DPV={list:1}; }); });
   document.addEventListener('click',function(e){ if(TAB!=='billing') return; var b=e.target.closest('button'); if(!b) return; var D=b.dataset;
     if(D.bkd!==undefined){ bKindPick(b.closest('.bform'),D.bkd); return; }
@@ -114,8 +127,8 @@
     if(b.hasAttribute('data-dpx')){ if(DPV.list) DPV=null; else if(DPV.back){ BFORM={email:DPV.email}; DPV=null; } else DPV={list:1}; renderBilling(); return; }
     if(D.dpt){ DPV.kind=D.dpt; renderBilling(); var t=document.querySelector('[data-dpt="'+D.dpt+'"]'); if(t) t.focus(); return; }
     if(b.hasAttribute('data-dpadd')){ var S=DPV.sc, used=S.map(function(x){ return x.h; }), last=S.reduce(function(a,x,i){ return dpFix(x)?i+1:a; },0);
-      S.splice(Math.max(1,last,S.length-1),0,{h:DSTAGEMORE.ar.filter(function(n){ return used.indexOf(n)<0; })[0]||'',pct:0}); dSplit(S,0); dpWeigh(); renderBilling(); return; }
-    if(D.dpdel){ var L=DPV.sc; L.splice(+D.dpdel,1); if(L.length===1&&!dpFix(L[0])) L[0].pct=100; else dSplit(L,0); dpWeigh(); renderBilling(); return; }
+      S.splice(Math.max(1,last,S.length-1),0,{h:DSTAGEMORE.ar.filter(function(n){ return used.indexOf(n)<0; })[0]||'',pct:0}); dSplit(S,0); dpMoney(); renderBilling(); return; }
+    if(D.dpdel){ var L=DPV.sc; L.splice(+D.dpdel,1); if(L.length===1&&!dpFix(L[0])) L[0].pct=100; else dSplit(L,0); dpMoney(); renderBilling(); return; }
     if(b.hasAttribute('data-dprm')){ if(D.armed!=='1'){ D.armed='1'; b.textContent='متأكد؟ اضغط مرة أخرى'; return; } bpost({action:'dprojectDelete',id:DPV.id},b,'حُذف المشروع').then(function(j){ if(j.ok) DPV={list:1}; }); return; }
     if(D.bkc!==undefined){ BKC=D.bkc; renderBilling(); return; }
     if(D.bkok){ var v=b.closest('.bkl').querySelector('[data-bks]').value.split('|'); bpost({action:'invoiceKind',id:D.bkok,dproject:v[0]||undefined,dstage:v[1]||undefined},b,'حُدّث نوع الفاتورة، بلا رسالة للعميل').then(function(j){ if(j.ok) BKC=''; }); } });

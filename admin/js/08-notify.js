@@ -246,7 +246,7 @@
       return '<div class="pnd-r"><div class="pnd-w">'+esc(p.title)+'<small>'+esc(p.sub||p.recipient)+'</small></div><div class="pnd-a"><button class="btn sm primary" type="button" data-pds="'+p.id+'">أرسل</button><button class="btn sm" type="button" data-pdr="'+p.id+'">راجع</button><button class="btn sm" type="button" data-pdk="'+p.id+'">تخطَّ</button></div></div>'; }).join('')+'</section>'; }
   function pendingDo(id,action,notify,btn){ if(btn) btn.disabled=true;
     return rpost(Object.assign({action:action,id:id},notify?{notify:notify}:{})).then(function(j){ if(!j.ok&&j.error!=='gone'){ if(btn) btn.disabled=false; toast('تعذّر التنفيذ',true); return; }
-      if(WORK) WORK.pending=(WORK.pending||[]).filter(function(p){ return String(p.id)!==String(id); }); toast(action==='pendingSkip'?'تُخطّيت الرسالة':sndSay(notify,'أُرسلت الرسالة')); if(TAB==='today') renderToday(true); if(TAB==='notify') loadNotify(); }); }
+      if(WORK) WORK.pending=(WORK.pending||[]).filter(function(p){ return String(p.id)!==String(id); }); toast(j.error==='gone'?'لم تعد هذه الرسالة مطلوبة، فلم تُرسل':action==='pendingSkip'?'تُخطّيت الرسالة':sndSay(notify,'أُرسلت الرسالة')); if(TAB==='today') renderToday(true); if(TAB==='notify') loadNotify(); }); }
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-pds],[data-pdr],[data-pdk]'); if(!b) return;
     if(b.dataset.pds) return pendingDo(b.dataset.pds,'pendingSend',null,b);
     if(b.dataset.pdk) return pendingDo(b.dataset.pdk,'pendingSkip',null,b);

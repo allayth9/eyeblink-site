@@ -36,7 +36,7 @@ export const stageTaken = (D, sid, self) => D.prepare("SELECT 1 FROM invoices WH
 async function hasContent(D, x){ let L = x.links || {}; try { if (typeof L === "string") L = JSON.parse(L) || {}; } catch { L = {}; }
   return !!(x.annex.length || (L.extra || []).length || Object.keys(L.cover || {}).length || await D.prepare("SELECT 1 FROM tasks WHERE invoice_id=?1 UNION ALL SELECT 1 FROM pkg_billed WHERE invoice_id=?1 UNION ALL SELECT 1 FROM pkg_pay WHERE invoice_id=?1").bind(x.id).first()); }
 const langOf = async (env, email) => ({ [email]: ((await userOf(env, email)) || {}).lang });
-// the project, saved whole. An installment that has an invoice stays exactly as it is; the others share what is left of the value by their percentages.
+// the project, saved whole: the installments' amounts, which add up to its value. One that has an invoice stays exactly as it is.
 // «link» on an installment ties it to an invoice that was there before the project was written down, and the installment takes that invoice's amount
 async function dprojectSave({ d, env, D, at, studio }) {
   const old = d.id ? await D.prepare("SELECT * FROM dprojects WHERE id=?").bind(clip(d.id, 40)).first() : null; if (d.id && !old) return json({ ok: false }, 404);
@@ -46,17 +46,15 @@ async function dprojectSave({ d, env, D, at, studio }) {
   const prev = old ? (await dprojectsOf(D, langs, email)).find(p => p.id === old.id) : null, was = prev ? prev.stages : [];
   const cur = was.some(s => s.invoice) ? old.currency : clip(d.currency, 8).trim() || "$";   // amounts already invoiced keep the currency they were made in
   const list = (Array.isArray(d.schedule) ? d.schedule : []).slice(0, ORD.length).map(r => { const s = was.find(v => v.id === (r && r.id));
-    return s && s.invoice ? { ...s, held: true } : { id: s ? s.id : "ds_" + randHex(6), label: clip(r && r.label, 140).trim(), pct: +(r && r.pct) || 0, link: clip(r && r.link, 40) }; });
+    return s && s.invoice ? { ...s, held: true } : { id: s ? s.id : "ds_" + randHex(6), label: clip(r && r.label, 140).trim(), amount: money(r && r.amount), link: clip(r && r.link, 40) }; });
   const links = list.filter(s => s.link); if (new Set(links.map(s => s.link)).size !== links.length) return json({ ok: false, error: "link" }, 409);
   for (const s of links) { const x = await invoiceOf(D, s.link); if (!x || x.client_email !== email || x.status === "cancelled" || x.dstage_id) return json({ ok: false, error: "link" }, 409);
     if (x.currency !== cur) return json({ ok: false, error: "dcur" }, 409); if (await hasContent(D, x)) return json({ ok: false, error: "content work" }, 409);
     s.from = x; s.amount = money(x.total); }
-  const open = list.filter(s => !s.held && !s.from), held = money(list.reduce((a, s) => a + (s.held || s.from ? s.amount : 0), 0)), left = money(value - held), share = open.reduce((a, s) => a + s.pct, 0);
   if (new Set(list.map(s => s.id)).size !== list.length || was.some(s => s.invoice && !list.some(v => v.id === s.id))) return json({ ok: false, error: "stage used" }, 409);
-  if (left < 0) return json({ ok: false, error: "below invoiced" }, 400);
-  if (!list.length || list.some(s => !s.label) || open.some(s => !(s.pct > 0)) || (open.length ? Math.abs(held / value * 100 + share - 100) > 0.1 || !(left > 0) : left !== 0)) return json({ ok: false, error: "schedule" }, 400);
-  let rest = left; open.forEach((s, i) => { s.amount = i === open.length - 1 ? rest : money(left * s.pct / share); rest = money(rest - s.amount); });
-  if (list.some(s => !(s.amount > 0))) return json({ ok: false, error: "schedule" }, 400);
+  const sum = L => money(L.reduce((a, s) => a + s.amount, 0));
+  if (sum(list.filter(s => s.held || s.from)) > value) return json({ ok: false, error: "below invoiced" }, 400);
+  if (!list.length || list.some(s => !s.label || !(s.amount > 0)) || sum(list) !== value) return json({ ok: false, error: "schedule" }, 400);
   const id = old ? old.id : "d_" + randHex(6), en = langs[email] === "en", run = [];
   for (const s of links) { const x = s.from; run.push(D.prepare("UPDATE invoices SET dproject_id=?, dstage_id=?, title=?, updated_at=? WHERE id=?").bind(id, s.id, x.title && !(prev && x.title === prev.extraTitle) ? x.title : titleOf(name, list.indexOf(s), list.length, en), at, x.id)); }
   // the project's name or the number of installments changed: its invoices follow in the title and line written for them (never in the studio's own words)

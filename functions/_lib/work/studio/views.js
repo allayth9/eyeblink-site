@@ -7,7 +7,7 @@ import { parseI, invoiceWork, workBadges, billPage, invoiceOf } from "../billing
 import { monthReport, reportPage, periodPage } from "../reports.js";
 import { prefsOf, waConfig, waReady, tgTok, tgConf } from "../notify.js";
 import { deliverablesOf, commentsOf, spaceOf } from "../space.js";
-import { runRules } from "../jobs.js";
+import { runRules, dropStale } from "../jobs.js";
 import { clientsList, agreementsAll, clientRow, ensureClients, clientsOverview } from "../clients.js";
 import { dprojectsOf } from "./digital.js";
 export async function studioGet(request, env, q){
@@ -17,7 +17,8 @@ export async function studioGet(request, env, q){
     const invoices = await workBadges(D, (await D.prepare("SELECT i.*, p.name AS project_name FROM invoices i LEFT JOIN projects p ON p.id=i.project_id ORDER BY COALESCE((SELECT MAX(json_extract(value,'$.date')) FROM json_each(i.payments)), i.issue_date) DESC, i.created_at DESC LIMIT 1000").all()).results.map(x => parseI(x)));
     const projects = (await D.prepare("SELECT id, name, client_email, status, in_pkg, single FROM projects ORDER BY updated_at DESC").all()).results;
     const clients = await clientsList(env), dprojects = await dprojectsOf(D, Object.fromEntries(clients.map(c => [c.email, c.lang])));
-    return json({ ok: true, invoices, projects, dprojects, agreements: await agreementsAll(D), clients, today: today() });
+    const advances = (await D.prepare("SELECT date, amount, currency FROM credits WHERE invoice_id IS NULL AND amount>0").all()).results;   // paid ahead: Today counts them in the month they came
+    return json({ ok: true, invoices, projects, dprojects, advances, agreements: await agreementsAll(D), clients, today: today() });
   }
   if (q.get("brandZip")) { const em = clip(q.get("brandZip"), 254).toLowerCase(), c = await clientRow(D, em), uu = await userOf(env, em);
     return brandZip(env, await brandKit(D, em), (c && (c.company || c.name)) || (uu && uu.name) || em.split("@")[0]); }
@@ -63,6 +64,7 @@ export async function studioGet(request, env, q){
     const log = (await D.prepare(`SELECT id, at, channel, recipient, target, kind, status, attempts, error, next_try_at, delivery, (channel='email' AND payload IS NOT NULL) AS view FROM notify_log ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY id DESC LIMIT 200`).bind(...args).all()).results;
     const stats = (await D.prepare("SELECT channel, status, COUNT(*) AS n FROM notify_log WHERE at>=? GROUP BY channel, status").bind(new Date(Date.now() - 30 * 864e5).toISOString()).all()).results;
     const cfg = await waConfig(env);
+    await dropStale(D);
     const scheduled = (await D.prepare("SELECT id, at, recipient, kind, t, extra FROM scheduled_sends WHERE sent_at IS NULL AND cancelled_at IS NULL ORDER BY at LIMIT 50").all()).results
       .map(r => { let t = {}, x = {}; try { t = JSON.parse(r.t); x = JSON.parse(r.extra); } catch {} return { id: r.id, at: r.at, recipient: r.recipient, kind: r.kind, title: t.title || x.no || "", ch: x.ch || null }; });
     const pending = (await D.prepare("SELECT id, rule, recipient, kind, title, sub, created_at FROM pending_sends WHERE done_at IS NULL ORDER BY id LIMIT 50").all()).results;
@@ -98,6 +100,7 @@ export async function studioGet(request, env, q){
     if (t) { activity = (await D.prepare("SELECT * FROM activity WHERE task_id=? ORDER BY id DESC LIMIT 80").bind(t.id).all()).results.map(parseA); deliverables = await deliverablesOf(D, t.id); comments = await commentsOf(D, "task", t.id); } }
   const clients = await clientsList(env);
   const inboxUnread = (await D.prepare("SELECT COUNT(*) AS n FROM notifications WHERE recipient='studio' AND read_at IS NULL").first()).n;
+  await dropStale(D);
   const pending = (await D.prepare("SELECT id, rule, recipient, kind, title, sub, created_at FROM pending_sends WHERE done_at IS NULL ORDER BY id LIMIT 50").all()).results;   // "ask me first" messages, for Today
   return json({ ok: true, tasks, projects, clients, agreements: await agreementsAll(D), activity, deliverables, comments, inboxUnread, pending, today: today() });
 }
