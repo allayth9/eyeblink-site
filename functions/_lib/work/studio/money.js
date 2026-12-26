@@ -189,7 +189,10 @@ async function creditDel({ d, D }) { const r = await D.prepare("SELECT * FROM cr
 async function clientTerms({ d, env, D, at, studio }) {
   const email = clip(d.email, 254).toLowerCase(); if (!isEmail(email)) return json({ ok: false, error: "email" }, 400);
   if (!(await clientRow(D, email))) { const u = await userOf(env, email); if (!u) return json({ ok: false, error: "client" }, 404); await ensureClients(D, [{ email, name: u.name }]); }
-  await D.prepare("UPDATE clients SET terms=?, updated_at=? WHERE email=?").bind(cleanTerms(d.terms), at, email).run();
+  const was = await agreementOf(D, email), terms = cleanTerms(d.terms);
+  await D.prepare("UPDATE clients SET terms=?, updated_at=? WHERE email=?").bind(terms, at, email).run();
+  // a renamed unit takes its tasks along: a task's kind is its unit's name
+  for (const u of (terms && JSON.parse(terms).units) || []) { const o = was && was.terms.units.find(x => x.id === u.id); if (o && o.name !== u.name) await D.prepare("UPDATE tasks SET type=? WHERE client_email=? AND unit=? AND type=?").bind(u.name, email, u.id, o.name).run(); }
   await act(D, { ...studio, client_email: email, kind: "terms_set", data: { mode: d.terms && d.terms.mode || null } });
   return json({ ok: true });
 }
@@ -207,7 +210,7 @@ async function carry({ d, D, at, studio }) {
   }
   const used = (await usageOf(D, email, pm)).used, pc = carryOf(a, pm);
   return json({ ok: true, email, month, prev: pm, current: carryOf(a, month),
-    units: a.terms.units.map(u => ({ id: u.id, name: u.name, left: Math.max(0, u.inc + (+pc[u.id] || 0) - (used[u.id] || 0)) })) });
+    units: a.terms.units.filter(u => u.inc).map(u => ({ id: u.id, name: u.name, left: Math.max(0, u.inc + (+pc[u.id] || 0) - (used[u.id] || 0)) })) });
 }
 // a clean start for billing (test invoices): every client invoice, and the invoices on requests (the requests stay); the numbering starts again.
 // preview first; with confirm a JSON copy goes to R2 before anything is removed
