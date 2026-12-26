@@ -25,7 +25,10 @@ export function extraCost(x, unit, sec){
   const over = Math.max(0, (+sec || 0) - x.max), steps = Math.ceil(over / x.step);
   return { amount: amt(steps * x.amount), detail: steps ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} · +${steps * x.step}s` : "" };
 }
-export const unitOf = (terms, name) => { const n = String(name || "").trim().toLowerCase(); return terms && n ? (terms.units.find(u => u.name.toLowerCase() === n) || null) : null; };
+// a kind the package names with none included is outside it (single posters beside a package of carousels): the client picks it by
+// name, its tasks carry no unit so no balance counts them, and the studio values them in the invoice like any one-off work
+export const outside = (terms, u) => terms.mode === "package" && !u.inc;
+export const unitOf = (terms, name) => { const n = String(name || "").trim().toLowerCase(); return terms && n ? (terms.units.find(u => u.name.toLowerCase() === n && !outside(terms, u)) || null) : null; };
 // the client's agreement (clients.terms / clients.carry); projects with in_pkg=1 draw from it
 export async function agreementOf(D, email){ const r = await D.prepare("SELECT terms, carry FROM clients WHERE email=?").bind(String(email || "").toLowerCase()).first(); if (!r || !r.terms) return null;
   let terms, carry; try { terms = JSON.parse(r.terms); } catch { return null; } try { carry = r.carry ? JSON.parse(r.carry) : {}; } catch { carry = {}; } return { terms, carry }; }
@@ -58,7 +61,7 @@ export async function creditOf(D, email){ return amt((await D.prepare("SELECT SU
 // what is still in progress (shown, not billed); and their prepaid credit
 export async function unbilledOf(D, email){
   const a = await agreementOf(D, email), t = a && a.terms, cur = (t && t.cur) || "$";
-  const rows = (await D.prepare(`SELECT k.id, k.ref, k.title, k.unit, k.status, k.created_at, k.completed_at, k.extras, k.invoice_id, k.project_id, p.name AS pname, p.in_pkg, p.single
+  const rows = (await D.prepare(`SELECT k.id, k.ref, k.title, k.type, k.unit, k.status, k.created_at, k.completed_at, k.extras, k.invoice_id, k.project_id, p.name AS pname, p.in_pkg, p.single
       FROM tasks k JOIN projects p ON p.id=k.project_id WHERE p.client_email=? AND k.status NOT IN ('cancelled','rejected') ORDER BY k.created_at`).bind(email).all()).results.map(parse);
   const pn = r => r.single ? "أعمال منفردة" : r.pname, inPkg = r => t && r.in_pkg !== 0 && r.unit && t.units.some(u => u.id === r.unit), out = { cur, pkg: !!(t && t.mode === "package"), months: [], pkgTasks: [], extras: [], others: [], units: [], open: [], credit: await creditOf(D, email) };
   // a package is paid toward as the work goes (one can take three weeks or two months): no calendar months here, just its price
@@ -73,7 +76,7 @@ export async function unbilledOf(D, email){
     if (r.extras && r.extras.state === "accepted") out.extras.push({ id: r.id, title: r.title, pname: pn(r), pid: r.project_id, items: r.extras.items.map(e => ({ name: e.name, detail: e.detail || "", amount: e.amount })) });
     if (r.status !== "completed") { out.open.push({ title: r.title, pname: pn(r), status: r.status, pkg: !!inPkg(r) }); continue; }
     if (t && t.mode === "unit" && inPkg(r)) { const u = t.units.find(x => x.id === r.unit); out.units.push({ id: r.id, title: r.title, pname: pn(r), unit: u.name, price: u.price, pid: r.project_id }); }
-    else if (!inPkg(r)) out.others.push({ id: r.id, title: r.title, pname: pn(r), pid: r.project_id, date: String(r.completed_at || "").slice(0, 10) }); }
+    else if (!inPkg(r)) out.others.push({ id: r.id, title: r.title, type: r.type || "", pname: pn(r), pid: r.project_id, date: String(r.completed_at || "").slice(0, 10) }); }
   return out;
 }
 // the month's invoice lines for one client: the package (or the units done), units past the package, and the extras the client approved (under their project)

@@ -509,7 +509,7 @@
      scroll: what and how many, the idea, the review; then «the road». One task, a batch of the same kind numbered by itself (a
      program's episodes) on its own rhythm of dates, or both in one sending. It sends the same request the page sent before. ---- */
   var NW=AR?{x:'إغلاق',steps:['المهمة','الفكرة','المراجعة'],h0:'مهمة جديدة',h0b:'مهمة أخرى',prj:'المشروع',single:'أعمال منفردة',lock:function(p){ return 'في «'+p+'»، وتُرسَل مع ما قبلها'; },
-      typeP:'نوع العمل · من باقتك هذا الشهر',type:'نوع العمل',other:'أخرى',same:'مهام من النوع نفسه',
+      typeP:'نوع العمل · من باقتك هذا الشهر',outP:'خارج الباقة',type:'نوع العمل',other:'أخرى',same:'مهام من النوع نفسه',
       hint:function(p,d){ return '«'+p+'» برنامج يُنشر '+d+'، فتتوزع المهام على مواعيده'; },
       over:function(o,n,pr){ return (o===n?(n===1?'هذه المهمة':'كلها'):o===1?'واحدة منها':o===2?'اثنتان منها':o+' منها')+' خارج باقتك لهذا الشهر، وتُحتسب بسعر الوحدة الإضافية'+(pr?' ('+pr+')':''); },
       h1:'ما الذي تريد أن نصنعه؟',title:'عنوان المهمة',titlePh:'مثال: ريل افتتاح الفرع',needT:'اكتب عنواناً للمهمة لنكمل',idea:'الفكرة',ideaPh:'الفكرة والمدة والأسلوب، مثال: ريل 30 ثانية بأسلوب هادئ…',
@@ -528,7 +528,7 @@
       track:'تابع المهمة',trackN:'تابع المهام',again:'مهمة أخرى',
       totP:function(u){ return u+' · من باقتك'; },totQ:'هذا الشهر من حصتك',totN:'في هذا الإرسال',limit:'وصلت إلى الحد اليومي للمهام.',drop:'أفلت الملفات هنا'}
     :{x:'Close',steps:['Task','Idea','Review'],h0:'New task',h0b:'Another task',prj:'Project',single:'One-off work',lock:function(p){ return 'In “'+p+'”, sent together with the ones before'; },
-      typeP:'Kind of work · from your package this month',type:'Kind of work',other:'Other',same:'tasks of the same kind',
+      typeP:'Kind of work · from your package this month',outP:'outside the package',type:'Kind of work',other:'Other',same:'tasks of the same kind',
       hint:function(p,d){ return '“'+p+'” is a program published '+d+', so the tasks follow its dates'; },
       over:function(o,n,pr){ return (o===n?(n===1?'This one is':'All of them are'):o+' of them are')+' past your package for this month, and count at the extra unit price'+(pr?' ('+pr+')':''); },
       h1:'What would you like us to make?',title:'Task title',titlePh:'e.g. Branch opening reel',needT:'Write a title for the task to go on',idea:'The idea',ideaPh:'The idea, length and style, e.g. a calm 30-second reel…',
@@ -559,7 +559,7 @@
   function cap(s){ return AR?s:s.charAt(0).toUpperCase()+s.slice(1); }
   // what the client picks as the kind of work: the package's units (with this month's use), the studio's task types, or nothing
   function ntKinds(){ var a=agOf(ntPrj());
-    if(a&&a.units&&a.units.length) return {a:a,list:a.units.map(function(u){ return {id:u.id,name:u.name,inc:a.mode==='package'?(+u.inc||0)+(+((a.carried||{})[u.id])||0):0,used:+((a.used||{})[u.id])||0,price:u.price?u.price+(a.cur||''):''}; })};
+    if(a&&a.units&&a.units.length) return {a:a,list:a.units.map(function(u){ return {id:u.id,name:u.name,inc:a.mode==='package'?(+u.inc||0)+(+((a.carried||{})[u.id])||0):0,used:+((a.used||{})[u.id])||0,price:u.price?u.price+(a.cur||''):'',out:a.mode==='package'&&!u.inc}; })};
     return {a:null,list:(L((C().workspace||{}).taskTypes)||[]).filter(Boolean).map(function(x){ return {id:x,name:x}; })}; }
   function ntGroup(){ var k=ntKinds(); return {unit:k.a&&k.list[0]?k.list[0].id:'',n:1,title:'',from:1,idea:'',date:null,every:ntDays(ntPrj()).length?'p':'w',over:{},gone:{},prio:'normal',details:'',notes:'',brief:{},link:'',files:[],brand:true,bad:0}; }
   // the date of a batch's k-th task: the first date, then the rhythm (the program's days, a week, a day, or the same date), at the same hour
@@ -655,7 +655,7 @@
   function ntShot0(){ var g=NS.groups[NS.cur], p=ntPrj(), lock=NS.cur>0, k=ntKinds(), n=ntLive(g), room=ntRoom(g), us=ntUse(g.unit), qt=ntQuota(), ds=ntDays(p);
     var act=ntActive(), list=act.filter(function(x){ return !x.single; }).map(function(x){ return [x.id,x.name]; }).concat([['__single',NW.single]]);
     var kinds=k.a?'<div class="ow-adw"><span class="ow-lab">'+(k.a.mode==='package'?NW.typeP:NW.type)+'</span><ul class="ow-ads">'+k.list.concat([{id:'',name:NW.other}]).map(function(x){
-        return '<li><label><input type="radio" name="ntu" value="'+esc(x.id)+'"'+(x.id===g.unit?' checked':'')+'><i class="ow-ck">'+NTCK+'</i><span>'+esc(x.name)+'</span>'+(x.inc?'<b'+(x.used>=x.inc?' class="nt-over"':'')+'>'+x.used+' / '+x.inc+'</b>':'')+'</label></li>'; }).join('')+'</ul></div>'
+        return '<li><label><input type="radio" name="ntu" value="'+esc(x.id)+'"'+(x.id===g.unit?' checked':'')+'><i class="ow-ck">'+NTCK+'</i><span>'+esc(x.name)+'</span>'+(x.inc?'<b'+(x.used>=x.inc?' class="nt-over"':'')+'>'+x.used+' / '+x.inc+'</b>':x.out?'<b class="nt-of">'+NW.outP+'</b>':'')+'</label></li>'; }).join('')+'</ul></div>'
       :k.list.length?'<fieldset class="ow-plats"><legend>'+NW.type+'</legend><div class="opts">'+k.list.map(function(x){ return '<label class="ow-chip"><input type="checkbox" data-kind value="'+esc(x.id)+'"'+(x.id===g.unit?' checked':'')+'><span>'+esc(x.name)+'</span></label>'; }).join('')+'</div></fieldset>':'';
     var o=us?Math.min(us.over,n):0;
     return '<span class="ow-eb"><b>01</b><i>'+NW.steps[0]+'</i></span><h3 tabindex="-1">'+(lock?NW.h0b:NW.h0)+'</h3>'+

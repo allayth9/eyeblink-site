@@ -62,11 +62,13 @@
         ((D.delivered||[]).length?'<div class="small muted" style="margin-top:8px">التسليمات ('+D.delivered.length+')</div>'+D.delivered.map(function(d){ return '<div class="wfi"><span class="wver'+(d.is_final?' fin':'')+'">'+esc(d.is_final?'Final':d.label)+'</span> '+wlinks([{url:d.url,label:(d.title||d.task_title)}])+' <span class="small muted">'+esc(d.ref)+'</span></div>'; }).join(''):'')+'</div>'+
         '<div class="row"><div class="field"><label>التصنيف</label><select data-wfc>'+Object.keys(WFC).map(function(k){ return '<option value="'+k+'">'+WFC[k]+'</option>'; }).join('')+'</select></div><div class="field"><label>الاسم</label><input data-wft dir="auto"></div></div>'+
         '<div class="field"><label>الرابط</label><input data-wfu dir="ltr" placeholder="https://"></div><div class="actions"><button class="btn sm primary" type="button" data-wfa="'+esc(p.id)+'">أضف الملف للعميل</button></div></div></div></section>'; }
+  // fresh data draws the page again, except while a new project's name is being typed on it
+  function redrawWork(){ if(TAB==='tasks'&&!document.querySelector('.wmv-f:not([hidden])')) renderWork(); }
   function loadWork(){
     if(!LIVE){ WORK={err:'live'}; if(TAB==='tasks') renderWork(); return; }
     var q='?admin=1'+(WOPEN?'&task='+encodeURIComponent(WOPEN):'');
     fetch(API+'/work'+q,{headers:headers({}),cache:'no-store'}).then(function(r){ return r.json().then(function(j){ j._s=r.status; return j; }); })
-      .then(function(j){ WORK= j.ok? j : {err:j.error||'fail'}; renderTabs(); if(TAB==='tasks') renderWork(); }).catch(function(){ WORK={err:'net'}; if(TAB==='tasks') renderWork(); });
+      .then(function(j){ WORK= j.ok? j : {err:j.error||'fail'}; renderTabs(); redrawWork(); }).catch(function(){ WORK={err:'net'}; if(TAB==='tasks') renderWork(); });
   }
   function wreq(body,btn,ok){
     if(btn) btn.disabled=true; if(NEXT_NOTIFY){ body.notify=NEXT_NOTIFY; ok=sndSay(NEXT_NOTIFY,ok); }   // the send sheet's choice
@@ -138,7 +140,7 @@
         '<div class="field"><label>بداية الباقة الحالية</label><input name="t_start" type="date" value="'+esc(t&&t.start&&t.start.length===10?t.start:'')+'"><p class="hint">العدّاد يحسب من هذا اليوم. عند بدء باقة جديدة غيّره إلى يومها</p></div><div class="field"><label>العملة</label><input name="t_cur" dir="ltr" value="'+esc(t&&t.cur||'$')+'"></div></div>'+
         '<div class="small muted">الوحدات <span class="wt-uh">'+(m==='unit'?'(الاسم · السعر)':'(الاسم · العدد بالباقة · سعر الوحدة الإضافية)')+'</span></div><div class="wt-units">'+((t&&t.units)||[{}]).map(function(u){ return tUnit(u,m); }).join('')+'</div><button type="button" class="btn sm" data-tadd="u">+ وحدة</button>'+
         '<div class="small muted">الطلبات الإضافية <span>(اختيارية، يوافق عليها العميل قبل التنفيذ)</span></div><div class="wt-extras">'+((t&&t.extras)||[]).map(tExtra).join('')+'</div><button type="button" class="btn sm" data-tadd="x">+ طلب إضافي</button>'+
-        '<p class="hint">الوحدات تظهر للعميل عند إنشاء أي مهمة في مشروع ضمن الباقة، ويرى ما استهلكه وسعر الوحدة الإضافية فقط. ترحيل غير المستهلك يدويّ، من «الرصيد المرحّل».</p></div></details>'; }
+        '<p class="hint">الوحدات تظهر للعميل عند إنشاء أي مهمة في مشروع ضمن الباقة، ويرى ما استهلكه وسعر الوحدة الإضافية فقط. العدد 0 يعني نوعاً خارج الباقة: يختاره العميل باسمه ولا يُخصم من رصيده، وتقيّمه أنت في الفاتورة. ترحيل غير المستهلك يدويّ، من «الرصيد المرحّل».</p></div></details>'; }
   function termsOf(f){ var m=(f.querySelector('input[name=t_mode]:checked')||{}).value; if(!m) return null;
     var row=function(r){ var o={}; r.querySelectorAll('[data-k]').forEach(function(i){ o[i.dataset.k]=i.value.trim(); }); return o; };
     return {mode:m,price:f.elements.t_price.value,cur:f.elements.t_cur.value,start:f.elements.t_start?f.elements.t_start.value:'',
@@ -152,11 +154,19 @@
     if(b.hasAttribute('data-trm')){ b.closest('.wt-row').remove(); return; }
     var m=(f.querySelector('input[name=t_mode]:checked')||{}).value, box=f.querySelector(b.dataset.tadd==='u'?'.wt-units':'.wt-extras'), d=document.createElement('div'); d.innerHTML=b.dataset.tadd==='u'?tUnit({},m):tExtra(); box.appendChild(d.firstChild); });
   // a task's unit and extras (from its project's agreement)
-  document.addEventListener('change',function(e){ var s=e.target; if(!s.dataset||!s.dataset.wunit) return; wreq({action:'taskUnit',task:s.dataset.wunit,unit:s.value},null,'حُفظت الوحدة').catch(function(){}); });
+  document.addEventListener('change',function(e){ var s=e.target; if(!s.dataset||!s.dataset.wunit) return; wreq({action:'taskUnit',task:s.dataset.wunit,unit:s.value},null,'حُفظ نوع المهمة').catch(function(){}); });
   var XST={pending:'بانتظار موافقة العميل',accepted:'وافق العميل',declined:'طلب العميل الالتزام بالإطار المتفق عليه'};
-  function wterms(t){ var p=(WORK.projects||[]).filter(function(x){ return x.id===t.project_id; })[0], T=p&&p.in_pkg!==0&&(WORK.agreements||{})[t.client_email]; if(!T) return '';
+  // the kinds of a client's agreement; one with none included is outside the package (its tasks carry the name, never the unit)
+  function unitOpts(A,t){ t=t||{}; return '<option value="">—</option>'+A.units.map(function(u){ var out=A.mode==='package'&&!u.inc;
+    return '<option value="'+esc(u.id)+'"'+((out?!t.unit&&t.type===u.name:u.id===t.unit)?' selected':'')+'>'+esc(u.name+(out?' · خارج الباقة':''))+'</option>'; }).join(''); }
+  // where the task belongs and what it is: both change here, quietly (the client gets no message)
+  function wterms(t){ var p=(WORK.projects||[]).filter(function(x){ return x.id===t.project_id; })[0], T=p&&p.in_pkg!==0&&(WORK.agreements||{})[t.client_email];
+    var L=(WORK.projects||[]).filter(function(x){ return x.client_email===t.client_email&&(x.status!=='archived'||x.id===t.project_id); });
+    var place='<div class="wxt"><div class="row"><div class="field"><label>المشروع</label><select data-wmove="'+esc(t.ref)+'">'+L.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.project_id?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'<option value="">مشروع جديد…</option></select>'+
+      '<span class="wren-f wmv-f" hidden><input dir="auto" maxlength="140" placeholder="اسم المشروع الجديد" aria-label="اسم المشروع الجديد"><button class="btn sm primary" type="button" data-wmvs="'+esc(t.ref)+'">نقل</button></span></div>';
+    if(!T) return place+'</div></div>';
     var ex=t.extras, done=ex&&ex.state==='accepted', on={}, dur=T.extras.some(function(x){ return x.kind==='dur'; }); (ex&&ex.items||[]).forEach(function(x){ on[x.id]=1; });
-    return '<div class="wxt"><div class="row"><div class="field"><label>الوحدة</label><select data-wunit="'+esc(t.ref)+'"><option value="">—</option>'+T.units.map(function(u){ return '<option value="'+esc(u.id)+'"'+(u.id===t.unit?' selected':'')+'>'+esc(u.name)+'</option>'; }).join('')+'</select></div></div>'+
+    return place+'<div class="field"><label>نوع العمل</label><select data-wunit="'+esc(t.ref)+'">'+unitOpts(T,t)+'</select></div></div>'+
       (ex?'<div class="wx-now"><span class="tag '+(ex.state==='accepted'?'ok':ex.state==='declined'?'':'pr-high')+'">'+esc(XST[ex.state]||ex.state)+'</span> '+ex.items.map(function(x){ return esc(x.name+(x.detail?' ('+x.detail+')':'')+' · '+x.amount+(ex.cur||'')); }).join('، ')+'</div>':'')+
       (T.extras.length&&!done?'<div class="small muted">الطلبات الإضافية على هذه المهمة</div><div class="wx-list">'+T.extras.map(function(x){ return '<label class="check"><input type="checkbox" data-wx value="'+esc(x.id)+'"'+(on[x.id]?' checked':'')+'> '+esc(x.name)+' <span class="small muted">'+(x.kind==='pct'?x.amount+'%':x.kind==='dur'?'حتى '+x.max+' ث، ثم '+x.amount+' لكل '+x.step+' ث':x.amount)+'</span></label>'; }).join('')+'</div>'+
         (dur?'<div class="row"><div class="field"><label>مدة القطعة (ثوانٍ أو دقائق:ثوانٍ)</label><input data-wsec dir="ltr" placeholder="1:20"></div></div>':'')+
@@ -178,7 +188,7 @@
     var tasksView='<div class="osplit'+(sel?' has-open':'')+'"><ul class="olist">'+
         (queued.length?'<li class="olh">بانتظار قرارك · '+queued.length+'</li>'+queued.map(wtaskRow).join('')+(list.length?'<li class="olh">كل المهام · '+list.length+'</li>':''):'')+list.map(wtaskRow).join('')+
         (rows.length?'':'<li class="olh">لا مهام هنا</li>')+'</ul>'+
-        (sel?'<div class="order item odetail wt tf-'+(TFAM[sel.status]||'new')+'" data-wref="'+esc(sel.ref)+'"><div class="odh"><button class="btn sm oback" type="button" data-wback>‹ كل المهام</button><span class="code">'+esc(sel.ref)+'</span><span class="tag">'+esc(WST[sel.status]||sel.status)+'</span><b>'+esc(sel.title)+'</b><button class="wren" type="button" data-wren="'+esc(sel.ref)+'" data-wrn="'+esc(sel.title)+'" aria-label="تعديل اسم المهمة" title="تعديل الاسم">✎</button><span class="muted small">'+esc(sel.project_name||'')+'<button class="wren" type="button" data-wmove="'+esc(sel.ref)+'" data-wmc="'+esc(sel.client_email)+'" data-wmp="'+esc(sel.project_id)+'" aria-label="نقل المهمة إلى مشروع آخر" title="نقل إلى مشروع آخر">⇄</button> · المطلوب '+esc(wd(sel.requested_date))+(sel.confirmed_date?' · المؤكد '+esc(wd(sel.confirmed_date)):'')+'</span></div><div class="body">'+wtaskBody(sel)+'</div></div>'
+        (sel?'<div class="order item odetail wt tf-'+(TFAM[sel.status]||'new')+'" data-wref="'+esc(sel.ref)+'"><div class="odh"><button class="btn sm oback" type="button" data-wback>‹ كل المهام</button><span class="code">'+esc(sel.ref)+'</span><span class="tag">'+esc(WST[sel.status]||sel.status)+'</span><b>'+esc(sel.title)+'</b><button class="wren" type="button" data-wren="'+esc(sel.ref)+'" data-wrn="'+esc(sel.title)+'" aria-label="تعديل اسم المهمة" title="تعديل الاسم">✎</button><span class="muted small">'+esc(sel.project_name||'')+' · المطلوب '+esc(wd(sel.requested_date))+(sel.confirmed_date?' · المؤكد '+esc(wd(sel.confirmed_date)):'')+'</span></div><div class="body">'+wtaskBody(sel)+'</div></div>'
           :'<div class="odetail empty-sel">اختر مهمة من القائمة</div>')+'</div>';
     $('#panel').innerHTML='<section class="sec kcsec"><div class="kcs">'+
         kc(cnt(function(t){return t.status==='new'||t.status==='review'}),'طلبات جديدة','new','orders')+kc(cnt(function(t){return ['accepted','progress','revision'].indexOf(t.status)>=0}),'قيد التنفيذ','prod','k_play')+
@@ -204,15 +214,11 @@
   document.addEventListener('click',function(e){ if(TAB!=='tasks') return; var b=e.target.closest('[data-wsel],[data-wback],[data-wsub]'); if(!b) return;
     if(b.dataset.wsub){ WSUB=b.dataset.wsub; WOPEN=null; route(); renderWork(); return; }
     WOPEN=b.dataset.wsel||null; route(); renderWork(); if(WOPEN) loadWork(); if(!matchMedia('(min-width:1001px)').matches) scrollTo(0,0); });
-  // moving a task: another project of the same client, or a new one named here
-  document.addEventListener('click',function(e){ if(TAB!=='tasks') return; var b=e.target.closest('[data-wmove],[data-wmvs],[data-wmvc]'); if(!b) return;
-    if(b.hasAttribute('data-wmove')){ var t={ref:b.dataset.wmove,client_email:b.dataset.wmc,project_id:b.dataset.wmp};
-      var L=((WORK&&WORK.projects)||[]).filter(function(p){ return p.client_email===t.client_email&&p.id!==t.project_id&&p.status!=='archived'; }), f=document.createElement('span'); f.className='wren-f wmv-f'; f.dataset.ref=t.ref; b.hidden=true; f._b=b;
-      f.innerHTML='<select aria-label="المشروع الجديد للمهمة">'+L.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'; }).join('')+'<option value="">مشروع جديد…</option></select><input dir="auto" maxlength="140" placeholder="اسم المشروع الجديد" aria-label="اسم المشروع الجديد"'+(L.length?' hidden':'')+'><button class="btn sm primary" type="button" data-wmvs>نقل</button><button class="btn sm" type="button" data-wmvc>إلغاء</button>';
-      b.after(f); var sl=f.querySelector('select'); if(!L.length) sl.value=''; sl.onchange=function(){ var i=f.querySelector('input'); i.hidden=sl.value!==''; if(!i.hidden) i.focus(); }; sl.focus(); return; }
-    var f2=b.closest('.wmv-f'); if(b.hasAttribute('data-wmvc')){ f2._b.hidden=false; f2.remove(); return; }
-    var pv=f2.querySelector('select').value, nm=f2.querySelector('input').value.trim(); if(!pv&&!nm){ f2.querySelector('input').focus(); return toast('اكتب اسم المشروع الجديد',true); }
-    wreq(pv?{action:'taskMove',task:f2.dataset.ref,project:pv}:{action:'taskMove',task:f2.dataset.ref,newName:nm},b,pv?'نُقلت المهمة إلى المشروع':'أُنشئ المشروع ونُقلت المهمة إليه').catch(function(){}); });
+  // moving a task: another project of the same client moves it at once; «new project» asks for its name first
+  document.addEventListener('change',function(e){ var s=e.target; if(!s.dataset||!s.dataset.wmove) return; var f=s.parentNode.querySelector('.wmv-f'); f.hidden=s.value!==''; if(!s.value){ f.querySelector('input').focus(); return; }
+    wreq({action:'taskMove',task:s.dataset.wmove,project:s.value},null,'نُقلت المهمة إلى المشروع').catch(function(){ renderWork(); }); });
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-wmvs]'); if(!b) return; var i=b.previousElementSibling, nm=i.value.trim(); if(!nm){ i.focus(); return toast('اكتب اسم المشروع الجديد',true); }
+    wreq({action:'taskMove',task:b.dataset.wmvs,newName:nm},b,'أُنشئ المشروع ونُقلت المهمة إليه').then(function(){ b.parentNode.hidden=true; }).catch(function(){}); });
   // renaming in place: the name turns into a field; Enter or «حفظ» saves, Escape or «إلغاء» leaves it as it was
   function wrenSave(f){ var v=f.querySelector('input').value.trim(), b=f._b; if(!v&&!b.dataset.wrd) return toast('اكتب الاسم',true);
     wreq({action:'taskRename',task:b.dataset.wren,deliverable:b.dataset.wrd||undefined,title:v},f.querySelector('[data-wrs]'),'حُفظ الاسم').catch(function(){}); }
@@ -280,7 +286,7 @@
   });
 
   // the team tasks working on this client task: who has it and where it stands (opens the team task)
-  function teamLinks(t){ if(TEAM===null&&LIVE){ TEAM=undefined; loadTeam(); setTimeout(function(){ if(TAB==='tasks') renderWork(); },900); }
+  function teamLinks(t){ if(TEAM===null&&LIVE){ TEAM=undefined; loadTeam(); setTimeout(redrawWork,900); }
     var L=((TEAM&&TEAM.tasks)||[]).filter(function(x){ return x.workTask===t.ref; }); if(!L.length) return '';
     return '<div class="wteam">'+L.map(function(x){ return '<button type="button" class="wteam-c tt-'+esc(x.status)+'" data-wteam="'+esc(x.id)+'"><i></i>الفريق: لدى '+esc(memName(x.member))+' · '+esc(TTST[x.status]||x.status)+'</button>'; }).join('')+'</div>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-wteam]'); if(!b) return; var id=b.dataset.wteam; TAB='team'; TSUB='tasks'; route(); render(); setTimeout(function(){ openTTask(id); },60); });

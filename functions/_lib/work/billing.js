@@ -143,7 +143,7 @@ function extraState(e, T){ const ids = extraIds(e), mine = T.filter(r => ids.inc
   return mine.length === e.n ? { st, done, wip } : all(st); }
 // the lists: a small work state for each invoice that covers package units («work 10 of 18» / «work complete»)
 // «two videos and 5 posters»: Arabic number agreement for the usual unit names, «name: n» for any other
-const UNF = { "فيديو": ["فيديوان", "فيديوهات"], "بوستر": ["بوستران", "بوسترات"], "ستوري": ["ستوريان", "ستوريات"], "تصميم": ["تصميمان", "تصاميم"], "حلقة": ["حلقتان", "حلقات"], "ريل": ["ريلان", "ريلز"], "صورة": ["صورتان", "صور"], "إعلان": ["إعلانان", "إعلانات"], "منشور": ["منشوران", "منشورات"] };
+const UNF = { "فيديو": ["فيديوان", "فيديوهات"], "بوستر": ["بوستران", "بوسترات"], "كاروسيل": ["كاروسيلان", "كاروسيلات"], "ستوري": ["ستوريان", "ستوريات"], "تصميم": ["تصميمان", "تصاميم"], "حلقة": ["حلقتان", "حلقات"], "ريل": ["ريلان", "ريلز"], "صورة": ["صورتان", "صور"], "إعلان": ["إعلانان", "إعلانات"], "منشور": ["منشوران", "منشورات"] };
 function unitsLeft(L, en){ const one = c => { if (en) return "<bdi>" + c.left + " " + h(c.name) + "</bdi>"; const f = UNF[String(c.name).trim()];
     if (!f) return h(c.name) + ": " + c.left; return c.left === 1 ? h(c.name) + (/ة$/.test(c.name) ? " واحدة" : " واحد") : c.left === 2 ? f[0] : c.left + " " + (c.left <= 10 ? f[1] : h(c.name)); };
   const p = L.map(one); return p.length < 2 ? p.join("") : en ? p.slice(0, -1).join(", ") + " and " + p[p.length - 1] : p.slice(0, -1).join("، ") + " و" + p[p.length - 1]; }

@@ -3,7 +3,7 @@
 // at the end names each the way the panel sends it (studio/actions.js gathers the tables).
 import { json, randHex, fmt, later, unlinkTeam } from "../../shared.js";
 import { STATUSES, PRIORITIES, PTYPES, cadenceOf, today, isDate, clip, cleanLinks, parse, parseD, PT_ST, cleanPoints, isUrl, newRef, act, userOf } from "../core.js";
-import { extraCost, agreementOf, SINGLE, singlesOf } from "../agreement.js";
+import { extraCost, agreementOf, outside, SINGLE, singlesOf } from "../agreement.js";
 import { tellAdmin } from "../notify.js";
 import { addComment, addFile } from "../space.js";
 import { firstRun, runRecurring } from "../jobs.js";
@@ -60,7 +60,7 @@ async function taskRename({ d, D, at }) { const title = clip(String(d.title || "
   if (d.deliverable) { const r = await D.prepare("UPDATE deliverables SET title=? WHERE id=?").bind(title, clip(d.deliverable, 40)).run(); return json({ ok: !!r.meta.changes }, r.meta.changes ? 200 : 404); }
   if (!title) return json({ ok: false, error: "title" }, 400);
   const r = await D.prepare("UPDATE tasks SET title=?, updated_at=? WHERE ref=?").bind(title, at, clip(d.task, 20)).run(); return json({ ok: !!r.meta.changes }, r.meta.changes ? 200 : 404); }
-// a task filed under the wrong project: move it (with its deliveries) to another project of the same client, or to a new one named here
+// a task filed under the wrong project: move it (with its deliveries and its files) to another project of the same client, or to a new one named here
 async function taskMove({ d, D, at }) { const t = await D.prepare("SELECT id, client_email, project_id FROM tasks WHERE ref=?").bind(clip(d.task, 20)).first(); if (!t) return json({ ok: false, error: "task" }, 404);
   let pid = clip(d.project, 40);
   if (d.newName !== undefined) { const name = clip(String(d.newName || "").trim(), 140); if (!name) return json({ ok: false, error: "name" }, 400);
@@ -68,14 +68,14 @@ async function taskMove({ d, D, at }) { const t = await D.prepare("SELECT id, cl
     pid = "p_" + randHex(6); await D.prepare("INSERT INTO projects (id, client_email, name, type, status, in_pkg, created_at, updated_at) VALUES (?,?,?,?,'active',?,?,?)")
       .bind(pid, t.client_email, name, src.single ? "custom" : (src.type || "custom"), src.in_pkg === 0 ? 0 : 1, at, at).run(); }
   else if (!(await D.prepare("SELECT 1 FROM projects WHERE id=? AND client_email=?").bind(pid, t.client_email).first())) return json({ ok: false, error: "project" }, 404);
-  await D.batch([D.prepare("UPDATE tasks SET project_id=?, updated_at=? WHERE id=?").bind(pid, at, t.id), D.prepare("UPDATE deliverables SET project_id=? WHERE task_id=?").bind(pid, t.id)]);
+  await D.batch([D.prepare("UPDATE tasks SET project_id=?, updated_at=? WHERE id=?").bind(pid, at, t.id), D.prepare("UPDATE deliverables SET project_id=? WHERE task_id=?").bind(pid, t.id), D.prepare("UPDATE files SET project_id=? WHERE task_id=?").bind(pid, t.id)]);
   return json({ ok: true, project: pid }); }
 async function priceTask({ ctx, d, env, D, at, studio }) {
   const t = parse(await D.prepare("SELECT * FROM tasks WHERE ref=?").bind(clip(d.task, 20)).first()); if (!t) return json({ ok: false, error: "task" }, 404);
   const p = await D.prepare("SELECT in_pkg FROM projects WHERE id=?").bind(t.project_id).first(), ag = p && p.in_pkg !== 0 ? await agreementOf(D, t.client_email) : null, terms = ag && ag.terms;
   if (!terms) return json({ ok: false, error: "terms" }, 409);
   if (d.action === "taskUnit") { const un = terms.units.find(x => x.id === d.unit) || null;
-    await D.prepare("UPDATE tasks SET unit=?, type=COALESCE(?, type), updated_at=? WHERE id=?").bind(un ? un.id : null, un ? un.name : null, at, t.id).run(); return json({ ok: true }); }
+    await D.prepare("UPDATE tasks SET unit=?, type=COALESCE(?, type), updated_at=? WHERE id=?").bind(un && !outside(terms, un) ? un.id : null, un ? un.name : null, at, t.id).run(); return json({ ok: true }); }
   if (t.extras && t.extras.state === "accepted") return json({ ok: false, error: "accepted" }, 409);   // the client already approved these: leave them be
   const un = terms.units.find(x => x.id === t.unit) || null, sec = Math.max(0, Math.min(36000, Math.round(+d.sec || 0)));
   const items = (Array.isArray(d.items) ? d.items : []).map(id => terms.extras.find(x => x.id === id)).filter(Boolean)
@@ -103,7 +103,7 @@ async function studioTask({ ctx, d, env, D, at, studio }) {
   for (let i = 0; i < n; i++) {
     const id = "t_" + randHex(8), ref = await newRef(D), tt = names[i] || (n > 1 ? title + " " + (i + 1) : title);
     await D.prepare(`INSERT INTO tasks (id, ref, project_id, client_email, title, type, description, priority, confirmed_date, status, assignee, created_by, created_at, updated_at, completed_at, unit) VALUES (?,?,?,?,?,?,?,?,?,?,?,'studio',?,?,?,?)`)
-      .bind(id, ref, p.id, p.client_email, tt, un ? un.name : clip(d.type, 60), clip(d.description, 4000), pr, cd || null, st, clip(d.assignee, 80) || null, born, born, d.done ? born : null, un ? un.id : null).run();
+      .bind(id, ref, p.id, p.client_email, tt, un ? un.name : clip(d.type, 60), clip(d.description, 4000), pr, cd || null, st, clip(d.assignee, 80) || null, born, born, d.done ? born : null, un && !outside(ag.terms, un) ? un.id : null).run();
     await act(D, { ...studio, client_email: p.client_email, project_id: p.id, task_id: id, kind: "task_created", data: { ref, title: tt, by_studio: true, confirmed_date: cd || null, priority: pr, done_before: d.done ? dd : undefined } });
     refs.push(ref);
   }
